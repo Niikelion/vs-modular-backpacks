@@ -1,0 +1,17 @@
+{
+    "type": "content",
+    "modid": "modularbackpacksmeadow",
+    "name": "Modular Backpacks: Meadow Reskin",
+    "authors": [
+        "Niikelion"
+    ],
+    "contributors": [
+        "MeadowTealeaf"
+    ],
+    "description": "Restores MeadowTealeaf's backpack and pouch models as an optional reskin for Modular Backpacks.",
+    "version": "1.0.0",
+    "dependencies": {
+        "game": "",
+        "immersivemodularbackpacks": ""
+    }
+}

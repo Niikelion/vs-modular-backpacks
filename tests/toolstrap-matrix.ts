@@ -91,8 +91,7 @@ try {
 
   const arena = await world.arena(7);
   const bagPos = await placeConfiguredBag(world, arena);
-  const toolSlot = (await cargoSlots(world, bagPos)) - 1;
-  if (toolSlot < 0) throw new Error("Toolstrap did not contribute a cargo slot.");
+  const toolSlots = await toolstrapSlots(world, bagPos);
 
   // Close three-quarter view of the placed bag keeps the slot anchor and long tools readable.
   // Camera sits half a block below the bag base so the bag reads higher in frame.
@@ -105,22 +104,17 @@ try {
   const manifest: MatrixEntry[] = [];
   for (let i = 0; i < ITEMS.length; i++) {
     const item = ITEMS[i];
-    const result = await world.act<SlotAcceptance & { ok: boolean; error?: string; code?: string }>("ib_matrix_set_tool", {
-      ...bagPos,
-      slot: toolSlot,
-      code: item.code,
-      preset: item.preset,
-    });
-    if (!result.ok) throw new Error(`${item.code}: ${result.error}`);
-
-    if (typeof result.accepted !== "boolean" || typeof result.available !== "boolean" || !result.reason)
-      throw new Error("Matrix fixture did not report slot acceptance. Rebuild the fixture before generating the matrix.");
+    const left = await setTool(bagPos, "left_strap", item);
+    const right = await setTool(bagPos, "right_strap", item);
+    const result = mergeResults(left, right);
 
     await world.waitFor(`${item.code} slot acceptance to synchronize`, async () => {
       const state = await world!.inspectBlock(bagPos);
       if (!state.container) return false;
-      const stack = state.container.slots.find((slot) => slot.slot === toolSlot)?.stack;
-      return result.accepted ? stack?.code === item.code : !stack;
+      return (["left_strap", "right_strap"] as const).every((point) => {
+        const stack = state.container!.slots.find((slot) => slot.slot === toolSlots[point])?.stack;
+        return result.accepted ? stack?.code === item.code : !stack;
+      });
     });
     await world.look(focus);
     await world.wait(6);
@@ -142,6 +136,37 @@ try {
   await world?.close();
 }
 
+async function setTool(bagPos: Vec3, point: "left_strap" | "right_strap", item: MatrixItem) {
+  const result = await world!.act<SlotAcceptance & { ok: boolean; error?: string; code?: string; slot?: number }>(
+    "ib_matrix_set_tool",
+    {
+      ...bagPos,
+      point,
+      code: item.code,
+      preset: item.preset,
+    },
+  );
+  if (!result.ok) throw new Error(`${item.code} at ${point}: ${result.error}`);
+
+  if (typeof result.accepted !== "boolean" || typeof result.available !== "boolean" || !result.reason)
+    throw new Error("Matrix fixture did not report slot acceptance. Rebuild the fixture before generating the matrix.");
+
+  return result;
+}
+
+function mergeResults(left: SlotAcceptance, right: SlotAcceptance): SlotAcceptance {
+  const accepted = left.accepted && right.accepted;
+  const available = left.available && right.available;
+  const inventoryAccepted = left.inventoryAccepted && right.inventoryAccepted;
+  const attachmentAccepted = left.attachmentAccepted && right.attachmentAccepted;
+  const moved = (left.moved ?? 0) + (right.moved ?? 0);
+  const reason = left.reason === right.reason
+    ? `Both straps: ${left.reason}`
+    : `Left: ${left.reason} Right: ${right.reason}`;
+
+  return { accepted, available, inventoryAccepted, attachmentAccepted, moved, reason };
+}
+
 async function placeConfiguredBag(
   activeWorld: VsWorld,
   arena: Awaited<ReturnType<VsWorld["arena"]>>,
@@ -155,12 +180,22 @@ async function placeConfiguredBag(
 
   const attachResult = await activeWorld.act<{ ok: boolean; error?: string }>("ib_matrix_attach_toolstrap", { ...bagPos });
   if (!attachResult.ok) throw new Error(`Toolstrap setup failed: ${attachResult.error}`);
-  await activeWorld.waitFor("the toolstrap to attach", async () =>
-    (await attachedAt(activeWorld, bagPos, "left_strap"))?.includes("toolstrap") ?? false,
+  await activeWorld.waitFor("both toolstraps to attach", async () =>
+    ((await attachedAt(activeWorld, bagPos, "left_strap"))?.includes("toolstrap") ?? false)
+      && ((await attachedAt(activeWorld, bagPos, "right_strap"))?.includes("toolstrap") ?? false),
   );
   await activeWorld.breakBlock(pedestal);
 
   return bagPos;
+}
+
+async function toolstrapSlots(activeWorld: VsWorld, bagPos: Vec3): Promise<Record<"left_strap" | "right_strap", number>> {
+  const slots = await cargoSlots(activeWorld, bagPos);
+  if (slots < 2) throw new Error("Toolstraps did not contribute two cargo slots.");
+  return {
+    left_strap: slots - 2,
+    right_strap: slots - 1,
+  };
 }
 
 function slug(value: string): string {

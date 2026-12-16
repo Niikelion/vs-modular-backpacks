@@ -1,0 +1,51 @@
+{
+	"code": "backpack",
+	"class": "ImmersiveBag",
+	"variantgroups": [
+		{ "code": "type", "states": [ "frame" ] }
+	],
+	"maxstacksize": 1,
+	"storageFlags": 3,
+	"creativeinventory": {
+		"general": [ "*" ]
+	},
+	"shape": { "base": "immersivemodularbackpacks:item/bag/backpack-{type}" },
+	"behaviors": [
+		{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.25, "y1": 0, "z1": 0.25, "x2": 0.75, "y2": 0.375, "z2": 0.75 } } },
+		{ "name": "HeldBag" },
+		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:cargo-dialog-title" } },
+		{ "name": "ImmersiveBackpackPlacement" }
+	],
+	"guiTransform": {
+		"translation": { "x": 0, "y": 2.2, "z": 0 },
+		"rotation": { "x": -25, "y": 23, "z": 180 },
+		"origin": { "x": 0.5, "y": 0.36, "z": 0.5 },
+		"scale": 2.7,
+		"rotate": true
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.7, "y": -0.45, "z": -0.6 },
+		"rotation": { "x": -4, "y": 47, "z": -17 },
+		"scale": 0.81
+	},
+	"attributes": {
+		"handbook": {
+			"extraSections": [
+				{ "title": "immersivemodularbackpacks:handbook-backpack-title", "text": "immersivemodularbackpacks:handbook-frame-text" }
+			]
+		},
+		"backpack": { "quantitySlots": 0, "storageFlags": 189 },
+		"immersiveBackpack": {
+			"attachmentPoints": [
+				{ "code": "upper_basket", "categories": [ "basket" ], "tags": [ "top" ], "placed": { "scale": 0.58 }, "worn": { "scale": 0.58 } },
+				{ "code": "middle_basket", "categories": [ "basket" ], "tags": [ "middle" ], "placed": { "scale": 0.58 }, "worn": { "scale": 0.58 } },
+				{ "code": "lower_basket", "categories": [ "basket" ], "tags": [ "bottom" ], "placed": { "scale": 0.58 }, "worn": { "scale": 0.58 } },
+				{ "code": "bottom_toolstrap", "categories": [ "toolstrap" ], "tags": [ "bottom" ], "placed": { "scale": 0.92 }, "worn": { "scale": 0.92 } }
+			]
+		},
+		"attachableToEntity": {
+			"categoryCode": "backpack",
+			"attachedShape": { "base": "immersivemodularbackpacks:item/bag/backpack-frame-attached" }
+		}
+	}
+}

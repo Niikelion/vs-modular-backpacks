@@ -1,0 +1,13 @@
+[
+	{
+		"ingredientPattern": "STS,S S,STS",
+		"ingredients": {
+			"S": { "type": "item", "code": "game:stick" },
+			"T": { "type": "item", "code": "game:flaxtwine" }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "backpack-frame",
+		"output": { "type": "item", "code": "backpack-frame" }
+	}
+]

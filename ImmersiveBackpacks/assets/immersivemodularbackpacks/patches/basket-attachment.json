@@ -1,0 +1,14 @@
+[
+	{
+		"op": "add",
+		"path": "/attributes/immersiveBackpackAttachment",
+		"value": { "category": "basket" },
+		"file": "game:itemtypes/wearable/bag/handbasket.json"
+	},
+	{
+		"op": "add",
+		"path": "/attributes/immersiveAttachedTransform",
+		"value": { "scale": 0.58 },
+		"file": "game:itemtypes/wearable/bag/handbasket.json"
+	}
+]

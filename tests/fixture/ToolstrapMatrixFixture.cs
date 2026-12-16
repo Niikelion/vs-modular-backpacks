@@ -16,7 +16,39 @@ public sealed class ToolstrapMatrixFixtureMod : ModSystem
     public override void Start(ICoreAPI api)
     {
         VsmcpApi.RegisterAction("ib_matrix_attach_toolstrap", ActionSide.Server, AttachToolstrap,
-            "Attach a toolstrap to the placed backpack's left strap point for matrix setup.",
+            "Attach toolstraps to the placed backpack's left and right strap points for matrix setup.",
+            new
+            {
+                type = "object",
+                properties = new
+                {
+                    x = new { type = "integer" },
+                    y = new { type = "integer" },
+                    z = new { type = "integer" },
+                    attachments = new { type = "boolean" }
+                },
+                required = new[] { "x", "y", "z" }
+            }, module: "toolstrapmatrixfixture");
+
+        VsmcpApi.RegisterAction("ib_matrix_set_tool", ActionSide.Server, SetTool,
+            "Attempt inserting a tool into an attached toolstrap, reporting inventory and attachment acceptance.",
+            new
+            {
+                type = "object",
+                properties = new
+                {
+                    x = new { type = "integer" },
+                    y = new { type = "integer" },
+                    z = new { type = "integer" },
+                    point = new { type = "string" },
+                    code = new { type = "string" },
+                    preset = new { type = "string" }
+                },
+                required = new[] { "x", "y", "z", "point", "code" }
+            }, module: "toolstrapmatrixfixture");
+
+        VsmcpApi.RegisterAction("ib_frame_preview_setup", ActionSide.Server, SetupFramePreview,
+            "Initialize a placed backpack frame with three baskets and a bottom toolstrap for screenshots.",
             new
             {
                 type = "object",
@@ -27,23 +59,6 @@ public sealed class ToolstrapMatrixFixtureMod : ModSystem
                     z = new { type = "integer" }
                 },
                 required = new[] { "x", "y", "z" }
-            }, module: "toolstrapmatrixfixture");
-
-        VsmcpApi.RegisterAction("ib_matrix_set_tool", ActionSide.Server, SetTool,
-            "Attempt inserting a tool into the attached left toolstrap, reporting inventory and attachment acceptance.",
-            new
-            {
-                type = "object",
-                properties = new
-                {
-                    x = new { type = "integer" },
-                    y = new { type = "integer" },
-                    z = new { type = "integer" },
-                    slot = new { type = "integer", minimum = 0 },
-                    code = new { type = "string" },
-                    preset = new { type = "string" }
-                },
-                required = new[] { "x", "y", "z", "slot", "code" }
             }, module: "toolstrapmatrixfixture");
     }
 
@@ -66,17 +81,23 @@ public sealed class ToolstrapMatrixFixtureMod : ModSystem
             container.MeshAngleRad = GameMath.PI * 1.5f;
             container.MarkDirty(true);
 
-            int pointIndex = Array.FindIndex(container.AttachmentPoints, point => point.Code == "left_strap");
-            if (pointIndex < 0) return new { ok = false, error = "Bag has no left_strap point." };
-            if (container.AttachedItems[pointIndex] != null) return new { ok = true, attached = true };
-
             var item = context.Server.World.GetItem(new AssetLocation("immersivemodularbackpacks:toolstrap"));
             if (item == null) return new { ok = false, error = "Toolstrap item was not found." };
 
-            var slot = new DummySlot(new ItemStack(item));
             var player = context.Server.World.AllOnlinePlayers.FirstOrDefault();
-            AttachMethod.Invoke(container, new object[] { pointIndex, slot, player });
-            return new { ok = container.AttachedItems[pointIndex] != null, attached = container.AttachedItems[pointIndex] != null };
+            foreach (string pointCode in new[] { "left_strap", "right_strap" })
+            {
+                int pointIndex = Array.FindIndex(container.AttachmentPoints, point => point.Code == pointCode);
+                if (pointIndex < 0) return new { ok = false, error = $"Bag has no {pointCode} point." };
+                if (container.AttachedItems[pointIndex] != null) continue;
+
+                var slot = new DummySlot(new ItemStack(item));
+                AttachMethod.Invoke(container, new object[] { pointIndex, slot, player });
+                if (container.AttachedItems[pointIndex] == null)
+                    return new { ok = false, error = $"Failed to attach toolstrap at {pointCode}." };
+            }
+
+            return new { ok = true, attached = true };
         }
         catch (Exception exception)
         {
@@ -96,24 +117,73 @@ public sealed class ToolstrapMatrixFixtureMod : ModSystem
         }
     }
 
+    private static object SetupFramePreview(ActionArgs args, ActionContext context)
+    {
+        try
+        {
+            var pos = new BlockPos(args.GetInt("x"), args.GetInt("y"), args.GetInt("z"));
+            if (context.Server.World.BlockAccessor.GetBlockEntity(pos) is not BlockEntityImmersiveBackpack container)
+                return new { ok = false, error = "No backpack frame at the requested position." };
+
+            if (container.AttachmentPoints.Length == 0)
+            {
+                var frame = context.Server.World.GetItem(new AssetLocation("immersivemodularbackpacks:backpack-frame"));
+                if (frame == null) return new { ok = false, error = "Backpack frame item was not found." };
+                container.InitFromItemStack(new ItemStack(frame));
+            }
+
+            container.MeshAngleRad = GameMath.PI * 1.5f;
+            container.MarkDirty(true);
+
+            if (!args.GetBool("attachments", true)) return new { ok = true };
+
+            Attach(context, container, "upper_basket", "game:basket-normal-reed");
+            Attach(context, container, "middle_basket", "game:basket-normal-reed");
+            Attach(context, container, "lower_basket", "game:basket-normal-reed");
+            Attach(context, container, "bottom_toolstrap", "immersivemodularbackpacks:toolstrap");
+
+            return new { ok = true };
+        }
+        catch (Exception exception)
+        {
+            return new { ok = false, error = exception.ToString() };
+        }
+    }
+
+    private static void Attach(ActionContext context, BlockEntityImmersiveBackpack container, string pointCode, string itemCode)
+    {
+        int pointIndex = Array.FindIndex(container.AttachmentPoints, point => point.Code == pointCode);
+        if (pointIndex < 0) throw new InvalidOperationException($"Frame has no {pointCode} point.");
+        if (container.AttachedItems[pointIndex] != null) return;
+
+        var item = context.Server.World.GetItem(new AssetLocation(itemCode));
+        if (item == null) throw new InvalidOperationException($"Item '{itemCode}' was not found.");
+        var player = context.Server.World.AllOnlinePlayers.FirstOrDefault();
+        var slot = new DummySlot(new ItemStack(item));
+        AttachMethod.Invoke(container, new object[] { pointIndex, slot, player });
+        if (container.AttachedItems[pointIndex] == null)
+            throw new InvalidOperationException($"Failed to attach {itemCode} at {pointCode}.");
+    }
+
     private static object TrySetTool(ActionArgs args, ActionContext context)
     {
         var pos = new BlockPos(args.GetInt("x"), args.GetInt("y"), args.GetInt("z"));
         if (context.Server.World.BlockAccessor.GetBlockEntity(pos) is not BlockEntityImmersiveBackpack container)
             return new { ok = false, error = "No backpack at the requested position." };
 
-        int slotIndex = args.GetInt("slot");
-        if (slotIndex < 0 || slotIndex >= container.Inventory.Count)
-            return new { ok = false, error = "Cargo slot is out of range." };
-
-        int ownerIndex = Array.FindIndex(container.AttachmentPoints, point => point.Code == "left_strap");
+        string pointCode = args.GetString("point");
+        int ownerIndex = Array.FindIndex(container.AttachmentPoints, point => point.Code == pointCode);
         if (ownerIndex < 0 || container.AttachedItems[ownerIndex] is not { } strapStack)
-            return new { ok = false, error = "No attachment at left_strap." };
+            return new { ok = false, error = $"No attachment at {pointCode}." };
         int baseSlots = container.Inventory.Count - container.AttachedItems.Sum(BackpackSlotLayout.AddonSlotCount);
         var range = BackpackSlotLayout.AddonRanges(baseSlots, container.AttachedItems)[ownerIndex];
         var strap = AttachmentFactory.For(strapStack, context.Server.World, container.AttachmentPoints[ownerIndex]);
-        if (range.count != 1 || slotIndex != range.offset || strap?.Points.Count != 1)
-            return new { ok = false, error = "Requested slot is not the left toolstrap's single tool slot." };
+        if (range.count != 1 || strap?.Points.Count != 1)
+            return new { ok = false, error = $"Attachment at {pointCode} does not expose one tool slot." };
+
+        int slotIndex = range.offset;
+        if (slotIndex < 0 || slotIndex >= container.Inventory.Count)
+            return new { ok = false, error = "Cargo slot is out of range." };
 
         var slot = container.Inventory[slotIndex];
         if (!slot.Empty) slot.TakeOutWhole();
@@ -140,7 +210,7 @@ public sealed class ToolstrapMatrixFixtureMod : ModSystem
             : "Inserted through the inventory transfer path; attachment point accepts it.";
         slot.MarkDirty();
         return new { ok = true, accepted, available = true, inventoryAccepted, attachmentAccepted, moved, reason,
-            slot = slotIndex, code = item.Code.ToString() };
+            point = pointCode, slot = slotIndex, code = item.Code.ToString() };
     }
 
     private static void ApplyPreset(ItemStack stack, string preset)

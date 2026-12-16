@@ -42,11 +42,15 @@ public class BuildContext : FrostingContext
     public const string DragonsProjectName = "ImmersiveBackpacksDragons";
     public const string DragonsModId = "modularbackpacksdragons";
 
+    public const string MeadowProjectName = "ImmersiveBackpacksMeadow";
+    public const string MeadowModId = "modularbackpacksmeadow";
+
     public string BuildConfiguration { get; }
     public string Version { get; }
     public string Name { get; }
     public string EquusVersion { get; }
     public string DragonsVersion { get; }
+    public string MeadowVersion { get; }
     public bool SkipJsonValidation { get; }
 
     public BuildContext(ICakeContext context)
@@ -59,6 +63,7 @@ public class BuildContext : FrostingContext
         Name = modInfo.ModID;
         EquusVersion = context.DeserializeJsonFromFile<ModInfo>($"../{EquusProjectName}/modinfo.json").Version;
         DragonsVersion = context.DeserializeJsonFromFile<ModInfo>($"../{DragonsProjectName}/modinfo.json").Version;
+        MeadowVersion = context.DeserializeJsonFromFile<ModInfo>($"../{MeadowProjectName}/modinfo.json").Version;
     }
 }
 
@@ -77,26 +82,30 @@ public sealed class PortAttachedShapesTask : FrostingTask<BuildContext>
     // ride along. A shape leaving the game domain must have its texture paths qualified, since unprefixed ones
     // would otherwise resolve against the domain the shape now lives in.
     private sealed record Port(
-        string Variant, double[] RootDelta, double[] Rotation, string StepParent,
+        string Variant, string SourceDir, double[] RootDelta, double[] Rotation, string StepParent,
         string OutDir, string OutSuffix, bool QualifyTextures);
 
     private const string GameBags = $"../{BuildContext.ProjectName}/assets/game/shapes/item/bag";
+    private const string MeadowGameBags = $"../{BuildContext.MeadowProjectName}/assets/game/shapes/item/bag";
 
     private const string EquusBags = $"../{BuildContext.EquusProjectName}/assets/{BuildContext.EquusModId}/shapes/item/bag";
 
     private static readonly Port[] ports =
     [
-        new("normal", [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
-        new("sturdy", [0.1776, -4.572, -4.8957], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
-        new("normal", [2.0, 11.7045, -3.0], [-90, 0, 90], "Hind", EquusBags, "-ferus", true),
-        new("sturdy", [2.1, 11.0, -3.0], [-90, 0, 90], "Hind", EquusBags, "-ferus", true),
+        new("normal", GameBags, [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
+        new("sturdy", GameBags, [0.1776, -4.572, -4.8957], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
+        new("frame", $"../{BuildContext.ProjectName}/assets/immersivemodularbackpacks/shapes/item/bag", [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", $"../{BuildContext.ProjectName}/assets/immersivemodularbackpacks/shapes/item/bag", "-attached", false),
+        new("normal", GameBags, [2.0, 11.7045, -3.0], [-90, 0, 90], "Hind", EquusBags, "-ferus", true),
+        new("sturdy", GameBags, [2.1, 11.0, -3.0], [-90, 0, 90], "Hind", EquusBags, "-ferus", true),
+        new("normal", MeadowGameBags, [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", MeadowGameBags, "-attached", false),
+        new("sturdy", MeadowGameBags, [0.1776, -4.572, -4.8957], [-90, 83, 90], "UpperTorso", MeadowGameBags, "-attached", false),
     ];
 
     public override void Run(BuildContext context)
     {
         foreach (var port in ports)
         {
-            string heldPath = $"{GameBags}/backpack-{port.Variant}.json";
+            string heldPath = $"{port.SourceDir}/backpack-{port.Variant}.json";
             string outPath = $"{port.OutDir}/backpack-{port.Variant}{port.OutSuffix}.json";
             if (!File.Exists(heldPath)) continue;
 
@@ -170,7 +179,8 @@ public sealed class ValidateJsonTask : FrostingTask<BuildContext>
 
         var jsonFiles = context.GetFiles($"../{BuildContext.ProjectName}/assets/**/*.json")
             + context.GetFiles($"../{BuildContext.EquusProjectName}/assets/**/*.json")
-            + context.GetFiles($"../{BuildContext.DragonsProjectName}/assets/**/*.json");
+            + context.GetFiles($"../{BuildContext.DragonsProjectName}/assets/**/*.json")
+            + context.GetFiles($"../{BuildContext.MeadowProjectName}/assets/**/*.json");
         foreach (var file in jsonFiles)
         {
             try
@@ -256,6 +266,7 @@ public sealed class PackageTask : FrostingTask<BuildContext>
         context.Zip($"../Releases/{context.Name}", $"../Releases/{context.Name}_{context.Version}.zip");
         PackageEquusCompat(context);
         PackageDragonsCompat(context);
+        PackageMeadowReskin(context);
     }
 
     // The Equus compat mod is content-only: no build, just its assets + modinfo zipped into its own release.
@@ -276,6 +287,15 @@ public sealed class PackageTask : FrostingTask<BuildContext>
         context.CopyDirectory($"../{BuildContext.DragonsProjectName}/assets", $"{staging}/assets");
         context.CopyFile($"../{BuildContext.DragonsProjectName}/modinfo.json", $"{staging}/modinfo.json");
         context.Zip(staging, $"../Releases/{BuildContext.DragonsModId}_{context.DragonsVersion}.zip");
+    }
+
+    private static void PackageMeadowReskin(BuildContext context)
+    {
+        var staging = $"../Releases/{BuildContext.MeadowModId}";
+        context.EnsureDirectoryExists(staging);
+        context.CopyDirectory($"../{BuildContext.MeadowProjectName}/assets", $"{staging}/assets");
+        context.CopyFile($"../{BuildContext.MeadowProjectName}/modinfo.json", $"{staging}/modinfo.json");
+        context.Zip(staging, $"../Releases/{BuildContext.MeadowModId}_{context.MeadowVersion}.zip");
     }
 }
 
