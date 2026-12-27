@@ -32,7 +32,8 @@ public interface IAttachment
     /// <summary>64-bit render-state key, folding this node's stack and its children recursively.</summary>
     ulong RenderKey { get; }
 
-    /// <summary>This node renders geometry in its own local space, children are composed at their points (textures unresolved). Null opts the node out of worn rendering.</summary>
+    /// <summary>This node renders geometry in its own local space, children are composed at their points (textures unresolved). Null opts the node out of worn rendering.
+    /// The caller takes ownership and modifies the result, so return a fresh shape on every call, never a cached one.</summary>
     Shape? GetShape(ICoreAPI api);
 
     /// <summary>Points this node exposes for children (empty = leaf).</summary>
@@ -41,10 +42,11 @@ public interface IAttachment
     /// <summary>The child occupying a point, or null. Read-only view over tree state.</summary>
     IAttachment? GetAttached(string pointCode);
 
-    /// <summary>Live-host attach; store the host to push invalidation. Not called on value (ItemStack) hosts.</summary>
+    /// <summary>Live-host attach, on both sides and again after a chunk load; store the host to push invalidation.
+    /// Not called on value (ItemStack) hosts, nor on the extra nodes a host builds for rendering.</summary>
     void OnAttached(IAttachmentHost host);
 
-    /// <summary>Live-host detach; clear the host reference. Best-effort.</summary>
+    /// <summary>Live-host detach or unload, on the same instance that was attached; clear the host reference.</summary>
     void OnDetached();
 }
 

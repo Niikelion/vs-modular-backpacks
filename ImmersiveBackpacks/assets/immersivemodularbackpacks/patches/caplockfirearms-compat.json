@@ -1,0 +1,62 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": {
+				"translation": { "x": 0.5, "y": 0, "z": 1.3125 },
+				"rotation": { "x": 0, "y": -90, "z": 0 }
+			}
+		},
+		"file": "mannycaplockfirearms:itemtypes/firearms/musket-caplock.json",
+		"dependsOn": [ { "modid": "mannycaplockfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "mannycaplockfirearms:itemtypes/firearms/musket-caplock.json",
+		"dependsOn": [ { "modid": "mannycaplockfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": {
+				"translation": { "x": 0.5, "y": 0, "z": 1.0625 },
+				"rotation": { "x": 0, "y": -90, "z": 0 }
+			}
+		},
+		"file": "mannycaplockfirearms:itemtypes/firearms/carbine-caplock.json",
+		"dependsOn": [ { "modid": "mannycaplockfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "mannycaplockfirearms:itemtypes/firearms/carbine-caplock.json",
+		"dependsOn": [ { "modid": "mannycaplockfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": {
+				"translation": { "x": 0.546875, "y": -0.03125, "z": 1.0 },
+				"rotation": { "x": -90, "y": -90, "z": 0 }
+			}
+		},
+		"file": "mannycaplockfirearms:itemtypes/firearms/pistol-caplock.json",
+		"dependsOn": [ { "modid": "mannycaplockfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "mannycaplockfirearms:itemtypes/firearms/pistol-caplock.json",
+		"dependsOn": [ { "modid": "mannycaplockfirearms" } ]
+	}
+]

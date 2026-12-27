@@ -5,6 +5,11 @@
     "authors": [
         "Niikelion"
     ],
+    "contributors": [
+        "Marc_IceBlade",
+        "MeadowTealeaf",
+        "Dibbli"
+    ],
     "description": "Makes vanilla backpacks more modular and immersive",
     "version": "2.0.0",
     "dependencies": {

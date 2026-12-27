@@ -81,36 +81,54 @@ public static class AttachmentComposer
     public static void ComposeChildrenInto(ICoreAPI api, Shape parentShape, IAttachment node)
     {
         var points = node.Points;
-        if (points.Count == 0 || parentShape?.Elements == null) return;
+        if (points is not { Count: > 0 } || parentShape?.Elements == null) return;
 
         string? stepParent = RootStepParent(parentShape.Elements);
         int idx = 0;
         foreach (var pt in points)
         {
-            var child = AttachmentFactory.WithPointContext(node.GetAttached(pt.Code), pt);
-            if (child == null) continue;
-
-            // Through the node's own GetShape (not ComposeShape directly) so a child can override how it renders;
-            // the default delegates back here, bringing its own children.
-            var childShape = child.GetShape(api);
-            if (childShape?.Elements == null || childShape.Elements.Length == 0) continue;
-
             // Prefix the whole child subtree so its (already-composed) element/texture codes never collide with
             // ours or a sibling's. Nested prefixes stack (ibN_ibK_...) which stays unique.
             string sub = "ib" + idx++ + "_";
-            PrefixShape(childShape, sub);
-            MergeInto(parentShape.Textures ??= new(), childShape.Textures);
-            MergeInto(parentShape.TextureSizes ??= new(), childShape.TextureSizes);
+            var composed = Guarded(api, node, pt, () => ComposeChild(api, node, pt, sub));
+            if (composed is not { } child) continue;
 
-            var itemTransform = AttachmentTransform.ForItem(child.Stack.Collectible, "worn").Mirrored(pt.Mirror);
-            var tf = pt.Transform.CombinedWith(itemTransform);
-            // Anchor by the child's fixed model origin (16-unit), not its geometry bounds - content-stable.
-            var childOrigin = AttachmentMesh.ModelOrigin(child.Stack.Collectible);
-            var wrapper = WrapAddon(childShape.Elements,
-                [pt.Origin.X * 16.0, pt.Origin.Y * 16.0, pt.Origin.Z * 16.0], tf,
-                [childOrigin.X * 16.0, childOrigin.Y * 16.0, childOrigin.Z * 16.0]);
-            wrapper.StepParentName = stepParent;
-            parentShape.Elements = Append(parentShape.Elements, wrapper);
+            MergeInto(parentShape.Textures ??= new(), child.shape.Textures);
+            MergeInto(parentShape.TextureSizes ??= new(), child.shape.TextureSizes);
+            child.wrapper.StepParentName = stepParent;
+            parentShape.Elements = Append(parentShape.Elements, child.wrapper);
+        }
+    }
+
+    private static (Shape shape, ShapeElement wrapper)? ComposeChild(ICoreAPI api, IAttachment node,
+        IAttachmentPoint pt, string prefix)
+    {
+        var child = AttachmentFactory.WithPointContext(node.GetAttached(pt.Code), pt);
+
+        // Through the node's own GetShape (not ComposeShape directly) so a child can override how it renders;
+        // the default delegates back here, bringing its own children.
+        var childShape = child?.GetShape(api);
+        if (childShape?.Elements is not { Length: > 0 }) return null;
+        PrefixShape(childShape, prefix);
+
+        var itemTransform = AttachmentTransform.ForItem(child!.Stack.Collectible, "worn").Mirrored(pt.Mirror);
+        var tf = pt.Transform.CombinedWith(itemTransform);
+        // Anchor by the child's fixed model origin (16-unit), not its geometry bounds - content-stable.
+        var childOrigin = AttachmentMesh.ModelOrigin(child.Stack.Collectible);
+        return (childShape, WrapAddon(childShape.Elements,
+            [pt.Origin.X * 16.0, pt.Origin.Y * 16.0, pt.Origin.Z * 16.0], tf,
+            [childOrigin.X * 16.0, childOrigin.Y * 16.0, childOrigin.Z * 16.0]));
+    }
+
+    // One broken attachment, often another mod's item, must not take the whole host (or the game) down with it.
+    private static T? Guarded<T>(ICoreAPI api, IAttachment node, IAttachmentPoint point, System.Func<T?> compose)
+    {
+        try { return compose(); }
+        catch (Exception e)
+        {
+            AttachmentLog.WarnOnce(api,
+                $"Not drawing the attachment at {point.Code} on {node.Stack?.Collectible?.Code}: {e}");
+            return default;
         }
     }
 
@@ -125,7 +143,9 @@ public static class AttachmentComposer
     {
         if (node is not IAttachmentMeshSource ms) return ComposeMesh(capi, node);
         var m = ms.GetMesh(capi);
-        return m == null ? null : AttachmentMeshNormalizer.CloneForComposition(m);
+        if (m == null) return null;
+        var atlasPages = node.Stack.Item != null ? capi.ItemTextureAtlas.AtlasTextures : capi.BlockTextureAtlas.AtlasTextures;
+        return AttachmentMesh.TagAtlas(AttachmentMeshNormalizer.CloneForComposition(m), atlasPages[0].TextureId);
     }
 
     /// <summary>
@@ -140,22 +160,15 @@ public static class AttachmentComposer
         if (baseMesh == null) return null;
         baseMesh = AttachmentMeshNormalizer.CloneForComposition(baseMesh);
 
-        var points = node.Points;
-        if (points.Count == 0) return baseMesh;
-
-        var mat = new Matrixf();
-        foreach (var pt in points)
+        foreach (var pt in node.Points ?? [])
         {
-            var child = AttachmentFactory.WithPointContext(node.GetAttached(pt.Code), pt);
-            if (child == null) continue;
-
-            var childMesh = MeshFor(capi, child);
-            if (childMesh == null) continue;
-
-            ChildMatrix(mat, pt, child);
-            childMesh.MatrixTransform(mat.Values);
-
-            baseMesh.AddMeshData(childMesh);
+            var childMesh = Guarded(capi, node, pt, () =>
+            {
+                var child = AttachmentFactory.WithPointContext(node.GetAttached(pt.Code), pt);
+                var mesh = child == null ? null : MeshFor(capi, child);
+                return mesh?.MatrixTransform(PlacementMatrix(pt, child!).Values);
+            });
+            if (childMesh != null) baseMesh.AddMeshData(childMesh);
         }
         return baseMesh;
     }
@@ -166,7 +179,7 @@ public static class AttachmentComposer
     /// </summary>
     public static Cuboidf TransformChildBox(IAttachmentPoint parentPoint, IAttachment child, Cuboidf childBox)
     {
-        var matrix = ChildMatrix(new Matrixf(), parentPoint, child).Values;
+        var matrix = PlacementMatrix(parentPoint, child).Values;
         float minX = float.MaxValue, minY = float.MaxValue, minZ = float.MaxValue;
         float maxX = float.MinValue, maxY = float.MinValue, maxZ = float.MinValue;
 
@@ -188,14 +201,18 @@ public static class AttachmentComposer
         return new(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    private static Matrixf ChildMatrix(Matrixf matrix, IAttachmentPoint point, IAttachment child)
+    /// <summary>
+    /// Child model space to parent model space, for a child at a point in the placed/held context. Hosts that
+    /// draw attachments themselves multiply this onto their own model matrix.
+    /// </summary>
+    public static Matrixf PlacementMatrix(IAttachmentPoint point, IAttachment child)
     {
         // Anchor by the fixed model origin so container contents never move the container itself.
         var origin = AttachmentMesh.ModelOrigin(child.Stack.Collectible);
         var itemTransform = AttachmentTransform.ForItem(child.Stack.Collectible, "placed").Mirrored(point.Mirror);
         var tf = point.Transform.CombinedWith(itemTransform);
         float s = tf.Scale;
-        return matrix.Identity()
+        return new Matrixf().Identity()
             .Translate(point.Origin.X + tf.Origin[0], point.Origin.Y + tf.Origin[1], point.Origin.Z + tf.Origin[2])
             .RotateX(tf.Rotation[0] * D2R)
             .RotateY(tf.Rotation[1] * D2R)
@@ -246,7 +263,7 @@ public static class AttachmentComposer
 
     private static void ApplyAddonTextures(ItemStack addonStack, Shape addonShape)
     {
-        if (addonStack.Collectible is IAttachableToEntity atta)
+        if (addonStack.Collectible.GetCollectibleInterface<IAttachableToEntity>() is { } atta)
         {
             addonShape.Textures ??= new();
             try
@@ -261,6 +278,8 @@ public static class AttachmentComposer
             }
         }
         MergeAddonTextures(addonStack.Collectible, addonShape);
+        foreach (var (code, path) in AttachmentStackTextures.For(addonStack))
+            if (addonShape.Textures!.ContainsKey(code)) addonShape.Textures[code] = path;
     }
 
     private static void MergeAddonTextures(CollectibleObject collectible, Shape addonShape)

@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using Vintagestory.API.Common;
 
 namespace ImmersiveModularBackpacks.Attachments;
@@ -15,7 +16,16 @@ public static class AttachmentFactory
         if (itemStack?.Collectible is not { } collectible) return null;
 
         var builder = collectible.GetCollectibleInterface<IAttachmentBuilder>();
-        IAttachment attachment = builder != null ? builder.Build(itemStack, world) : new ItemAttachment(itemStack);
+        IAttachment? attachment = null;
+        try
+        {
+            attachment = builder?.Build(itemStack, world);
+        }
+        catch (Exception e)
+        {
+            AttachmentLog.WarnOnce(world.Api, $"Attachment builder failed for {collectible.Code}, treating it as a plain item: {e}");
+        }
+        attachment ??= new ItemAttachment(itemStack);
         return attachmentPoint == null ? attachment : WithPointContext(attachment, attachmentPoint);
     }
 

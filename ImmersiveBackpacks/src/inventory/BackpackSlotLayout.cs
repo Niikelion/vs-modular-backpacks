@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 
 namespace ImmersiveBackpacks.inventory;
@@ -78,12 +81,34 @@ public static class BackpackSlotLayout
             HexBackgroundColor = spec.Color
         };
 
+    // Skips temperature and spoilage: they drift constantly and would rebuild models for nothing.
     public static int CargoHash(ITreeAttribute slots)
     {
         if (slots == null) return 0;
         int hash = 17;
         for (int i = 0; slots.HasAttribute("slot-" + i); i++)
-            hash = hash * 31 + ((slots["slot-" + i] as ItemstackAttribute)?.value?.GetHashCode() ?? 0);
+            hash = hash * 31 + StackHash((slots["slot-" + i] as ItemstackAttribute)?.value);
+        return hash;
+    }
+
+    // Vanilla's own stack hash stops ignoring at nested stacks, so a meal spoiling inside a crock would show.
+    private static int StackHash(ItemStack stack)
+        => stack == null ? 0 : HashCode.Combine(stack.Class, stack.Id, TreeHash(stack.Attributes));
+
+    private static int TreeHash(ITreeAttribute tree)
+    {
+        int hash = 0;
+        if (tree == null) return hash;
+        foreach (var (key, value) in tree)
+        {
+            if (GlobalConstants.IgnoredStackAttributes.Contains(key)) continue;
+            hash ^= HashCode.Combine(key, value switch
+            {
+                ItemstackAttribute nested => StackHash(nested.value),
+                ITreeAttribute child => TreeHash(child),
+                _ => value?.GetHashCode() ?? 0
+            });
+        }
         return hash;
     }
 }

@@ -27,6 +27,9 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     private BackpackSlotLayout.SlotSpec[] cargoLayout;   // layout cargoInv was built for; rebuild when it changes
     private BlockEntityImmersiveBackpackRenderer renderer;
     private byte[] lastEmittedLight;
+    private readonly AttachmentRegistry liveNodes;
+
+    public BlockEntityImmersiveBackpack() => liveNodes = new(this);
 
     public AssetLocation BackpackItemCode { get; private set; }
     public CategoryAttachmentPoint[] AttachmentPoints { get; private set; } = [];
@@ -52,7 +55,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         // later addon change can diff against it. Tracked per-side: client and server each run their own
         // lighting engine, so each must diff against what it last emitted.
         lastEmittedLight = ComputeLightHsv();
+        SyncLiveNodes();
     }
+
+    private void SyncLiveNodes() => liveNodes.Sync(Api, AttachmentPoints, AttachedItems, NodeAt);
 
     /// <summary>Brightest light emitted by the attached addons, or null. Read by Block.GetLightHsv.</summary>
     public byte[] ComputeLightHsv()
@@ -118,6 +124,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             }
         }
 
+        SyncLiveNodes();
         UpdateEmittedLight();
         MarkDirty(true);
     }
@@ -249,9 +256,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         RebuildCargo(oldAttached, byPlayer);
         LoadAddonIntoCargo(addon, point.Code);
 
-        var node = NodeAt(pointIndex);
-        node?.OnAttached(this);
-        if (node != null) point.OnAttached(node, this);
+        SyncLiveNodes();
         OnAttachmentContentChanged();
     }
 
@@ -260,9 +265,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         var oldAttached = (ItemStack[])AttachedItems.Clone();
         var point = AttachmentPoints[pointIndex];
         var addon = AttachedItems[pointIndex];
-        var node = NodeAt(pointIndex);
-        point.OnDetached();
-        node?.OnDetached();
+        liveNodes.Detach(Api, point.Code);
 
         if (addon.Collectible?.GetCollectibleInterface<IHeldBag>() != null)
             StoreCargoIntoAddon(addon, point.Code);
@@ -474,6 +477,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
     private void OpenCargoDialog(IPlayer byPlayer)
     {
+        // cargoInv never shrinks below one slot, but a slotless bag would hide whatever is put in it.
+        if (cargoLayout is not { Length: > 0 }) return;
         int cols = Math.Max(1, Math.Min(4, cargoInv.Count));
         string title = Lang.Get("immersivemodularbackpacks:cargo-dialog-title");
         toggleInventoryDialogClient(byPlayer, () =>
@@ -606,16 +611,17 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             slots.Add(i);
         }
 
-        var filled = new Dictionary<string, int>();   // owner -> how many of its new slots are taken
+        // Every stack keeps its position within its owner, so a tool stays in the loop it was put in.
+        var seen = new Dictionary<string, int>();
         int oldCount = cargoInv?.Count ?? 0;
         for (int oldIdx = 0; oldIdx < oldCount; oldIdx++)
         {
+            string owner = oldIdx < oldOwners.Count ? oldOwners[oldIdx] : "";
+            int pos = seen.GetValueOrDefault(owner, 0);
+            seen[owner] = pos + 1;
+
             var stack = cargoInv?[oldIdx]?.Itemstack;
             if (stack == null) continue;
-
-            string owner = oldIdx < oldOwners.Count ? oldOwners[oldIdx] : "";
-            int pos = filled.GetValueOrDefault(owner, 0);
-            filled[owner] = pos + 1;
 
             if (newSlotsByOwner.TryGetValue(owner, out var slots) && pos < slots.Count)
                 newInv[slots[pos]].Itemstack = stack;
@@ -623,7 +629,25 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
                 Expel(stack, byPlayer);
         }
 
+        SwapCargo(newInv);
+    }
+
+    // The old inventory's slots still hold the moved stacks, so anyone who has it open could take them twice.
+    // Move those players to the new inventory and empty the old one.
+    private void SwapCargo(InventoryGeneric newInv)
+    {
+        var old = cargoInv;
         cargoInv = newInv;
+        if (Api?.Side != EnumAppSide.Server || old == null) return;
+
+        string[] viewers = [.. old.openedByPlayerGUIds ?? []];
+        foreach (string uid in viewers)
+        {
+            var manager = Api.World.PlayerByUid(uid)?.InventoryManager;
+            manager?.CloseInventory(old);
+            manager?.OpenInventory(newInv);
+        }
+        foreach (var slot in old) slot.Itemstack = null;
     }
 
     // Attributes of the bag item this block was placed from - the source of both its base slot count and,
@@ -706,6 +730,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         // to client so load-time calls (Api still null) and server are unaffected.
         if (Api?.Side == EnumAppSide.Client)
         {
+            SyncLiveNodes();
             UpdateEmittedLight();
             // The cargo inventory instance was just replaced; an open dialog still points at the old one and
             // shows stale slots. Rebind it to the new inventory so attaching/detaching a slot-bearing addon
@@ -736,6 +761,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     public override void OnBlockUnloaded()
     {
         base.OnBlockUnloaded();
+        liveNodes.Clear(Api);
         renderer?.Dispose();
     }
 
@@ -750,6 +776,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             Api?.World.BlockAccessor.RemoveBlockLight(lastEmittedLight, Pos);
 
         base.OnBlockRemoved();
+        liveNodes.Clear(Api);
         renderer?.Dispose();
     }
 

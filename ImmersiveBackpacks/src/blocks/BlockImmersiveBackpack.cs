@@ -145,6 +145,10 @@ public class BlockImmersiveBackpack : Block, ICustomSelectionBoxRender
         return be?.OnPlayerRightClick(byPlayer, blockSel) ?? false;
     }
 
+    // Holds on to the click until release: otherwise it repeats every 0.25s, and an addon just attached comes off again.
+    public override bool OnBlockInteractStep(float secondsUsed, IWorldAccessor world, IPlayer byPlayer,
+        BlockSelection blockSel) => true;
+
     // Middle-click pick must return the worn bag (with its addons + cargo), not a bare placed-block stack.
     public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos pos)
     {

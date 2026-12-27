@@ -3,8 +3,8 @@ import os from "node:os";
 import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { openWorld, type VsWorld, type Vec3 } from "vsmcp-server/testkit";
-import { MOD_PATHS, attachedAt, cargoSlots } from "./support/bag.js";
-import { matrixHtml, type MatrixItem, type MatrixEntry, type SlotAcceptance } from "./support/toolstrap-matrix-report.js";
+import { MOD_PATHS, attachedAt } from "./support/bag.js";
+import { matrixHtml, type MatrixHolder, type MatrixItem, type MatrixEntry, type SlotAcceptance } from "./support/toolstrap-matrix-report.js";
 
 // One representative per distinct model shape. Material-only texture variants are intentionally omitted.
 const ITEMS: MatrixItem[] = [
@@ -41,6 +41,8 @@ const ITEMS: MatrixItem[] = [
   { group: "Toolsmith", code: "game:pickaxe-iron", label: "Toolsmith — pickaxe", preset: "toolsmith:pickaxe" },
   { group: "Toolsmith", code: "game:shovel-copper", label: "Toolsmith — shovel", preset: "toolsmith:shovel" },
   { group: "Toolsmith", code: "game:scythe-copper", label: "Toolsmith — scythe", preset: "toolsmith:scythe" },
+  { group: "Toolsmith", code: "game:hoe-copper", label: "Toolsmith — hoe", preset: "toolsmith:hoe" },
+  { group: "Toolsmith", code: "game:prospectingpick-copper", label: "Toolsmith — prospecting pick", preset: "toolsmith:prospectingpick" },
   { group: "Dolabra", code: "dolabra:dolabra-axe", label: "Dolabra — axe" },
   { group: "Dolabra", code: "dolabra:dolabra-pick", label: "Dolabra — pick" },
   { group: "Dolabra", code: "dolabra:dolabra-blackbronze-axe", label: "Dolabra — black bronze axe" },
@@ -66,7 +68,33 @@ const ITEMS: MatrixItem[] = [
   { group: "Walking stick", code: "walkingstick:walkingstick-sling", label: "Walking stick — staff sling" },
   { group: "Walking stick", code: "walkingstick:walkingstick-witch", label: "Walking stick — witch" },
   { group: "SoldierSpy Craftworks", code: "soldierspycraftworks:warpick", label: "SoldierSpy — Blackguard Warpick" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-generic-copper", label: "Knife — metal model" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-generic-flint", label: "Knife — stone model" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-dagger-ruined", label: "Ruined dagger" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-stiletto-ruined", label: "Ruined stiletto" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-khanjar-ruined", label: "Ruined khanjar" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-baselard-ruined", label: "Ruined baselard" },
+  { holder: "toolroll", group: "Chisel", code: "game:chisel-copper", label: "Chisel" },
+  { holder: "toolroll", group: "Hammer", code: "game:hammer-copper", label: "Hammer" },
+  { holder: "toolroll", group: "Saw", code: "game:saw-copper", label: "Saw" },
+  { holder: "toolroll", group: "Shears", code: "game:shears-copper", label: "Shears" },
+  { holder: "toolroll", group: "Cleaver", code: "game:cleaver-copper", label: "Cleaver" },
+  { holder: "toolroll", group: "Crowbar", code: "game:crowbar-copper", label: "Crowbar — copper model" },
+  { holder: "toolroll", group: "Crowbar", code: "game:crowbar-iron", label: "Crowbar — iron model" },
+  { holder: "toolroll", group: "Wrench", code: "game:wrench-copper", label: "Wrench" },
+  { holder: "toolroll", group: "Tongs", code: "game:tongs", label: "Tongs" },
+  { holder: "toolroll", group: "Tongs", code: "game:tongsmetal-standard-copper", label: "Metal tongs" },
+  { holder: "toolroll", group: "Soldering iron", code: "game:solderingiron", label: "Soldering iron" },
+  { holder: "toolroll", group: "Toolsmith", code: "game:knife-generic-copper", label: "Toolsmith — knife", preset: "toolsmith:knife" },
+  { holder: "toolroll", group: "Toolsmith", code: "game:hammer-copper", label: "Toolsmith — hammer", preset: "toolsmith:hammer" },
+  { holder: "toolroll", group: "Toolsmith", code: "game:saw-copper", label: "Toolsmith — saw", preset: "toolsmith:saw" },
 ];
+
+// Camera and focus relative to the bag. Rolled tools hang low, so that view sits closer to the ground.
+const VIEWS: Record<MatrixHolder, { eye: Vec3; focus: Vec3 }> = {
+  toolstrap: { eye: { x: -0.5, y: -0.5, z: -0.5 }, focus: { x: 0.5, y: 0.62, z: 0.5 } },
+  toolroll: { eye: { x: -0.3, y: -1, z: -0.3 }, focus: { x: 0.5, y: 0.35, z: 0.5 } },
+};
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -82,6 +110,9 @@ try {
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
 
+  // Temp cleaners empty old unpacked mods but leave the folders, and the game then loads those mods without their dll.
+  await rm(path.join(dataPath, "Cache", "unpack"), { recursive: true, force: true });
+
   world = await openWorld({
     modPaths: [...MOD_PATHS, fixtureModPath],
     dataPath,
@@ -90,29 +121,39 @@ try {
   });
 
   const arena = await world.arena(7);
-  const bagPos = await placeConfiguredBag(world, arena);
-  const toolSlots = await toolstrapSlots(world, bagPos);
+  const bags: Record<MatrixHolder, Vec3> = {
+    toolstrap: await placeConfiguredBag(world, arena.at(-2, 2, 0), "toolstrap"),
+    toolroll: await placeConfiguredBag(world, arena.at(3, 2, 0), "toolroll"),
+  };
 
-  // Close three-quarter view of the placed bag keeps the slot anchor and long tools readable.
-  // Camera sits half a block below the bag base so the bag reads higher in frame.
-  await world.teleport({ x: bagPos.x - 0.5, y: bagPos.y - 0.5, z: bagPos.z - 0.5 });
-  const focus = { x: bagPos.x + 0.5, y: bagPos.y + 0.62, z: bagPos.z + 0.5 };
-  await world.look(focus);
+  for (const command of ["/time set 10:00", "/weather acp 0", "/weather seti clearsky", "/weather stoprain", "/weather setprecip -1"])
+    await world.command(command);
+
   await world.act("hotkey", { code: "togglehud" }); // strip HUD/hotbar/crosshair so shots show only the bag
   await world.wait(320); // let the automatic welcome/chat overlay fade before the first frame
 
   const manifest: MatrixEntry[] = [];
   for (let i = 0; i < ITEMS.length; i++) {
     const item = ITEMS[i];
+    const holder = item.holder ?? "toolstrap";
+    const bagPos = bags[holder];
+    const { eye, focus: focusOffset } = VIEWS[holder];
+    const focus = { x: bagPos.x + focusOffset.x, y: bagPos.y + focusOffset.y, z: bagPos.z + focusOffset.z };
+    if (holder !== (i > 0 ? ITEMS[i - 1].holder ?? "toolstrap" : undefined)) {
+      await world.teleport({ x: bagPos.x + eye.x, y: bagPos.y + eye.y, z: bagPos.z + eye.z });
+      await world.wait(20);
+    }
+
     const left = await setTool(bagPos, "left_strap", item);
     const right = await setTool(bagPos, "right_strap", item);
     const result = mergeResults(left, right);
+    const slots = [...left.slots, ...right.slots];
 
     await world.waitFor(`${item.code} slot acceptance to synchronize`, async () => {
       const state = await world!.inspectBlock(bagPos);
       if (!state.container) return false;
-      return (["left_strap", "right_strap"] as const).every((point) => {
-        const stack = state.container!.slots.find((slot) => slot.slot === toolSlots[point])?.stack;
+      return slots.every((index) => {
+        const stack = state.container!.slots.find((slot) => slot.slot === index)?.stack;
         return result.accepted ? stack?.code === item.code : !stack;
       });
     });
@@ -137,7 +178,7 @@ try {
 }
 
 async function setTool(bagPos: Vec3, point: "left_strap" | "right_strap", item: MatrixItem) {
-  const result = await world!.act<SlotAcceptance & { ok: boolean; error?: string; code?: string; slot?: number }>(
+  const result = await world!.act<SlotAcceptance & { ok: boolean; error?: string; code?: string; slots: number[] }>(
     "ib_matrix_set_tool",
     {
       ...bagPos,
@@ -148,7 +189,7 @@ async function setTool(bagPos: Vec3, point: "left_strap" | "right_strap", item: 
   );
   if (!result.ok) throw new Error(`${item.code} at ${point}: ${result.error}`);
 
-  if (typeof result.accepted !== "boolean" || typeof result.available !== "boolean" || !result.reason)
+  if (typeof result.accepted !== "boolean" || !result.slots || typeof result.available !== "boolean" || !result.reason)
     throw new Error("Matrix fixture did not report slot acceptance. Rebuild the fixture before generating the matrix.");
 
   return result;
@@ -167,35 +208,22 @@ function mergeResults(left: SlotAcceptance, right: SlotAcceptance): SlotAcceptan
   return { accepted, available, inventoryAccepted, attachmentAccepted, moved, reason };
 }
 
-async function placeConfiguredBag(
-  activeWorld: VsWorld,
-  arena: Awaited<ReturnType<VsWorld["arena"]>>,
-): Promise<Vec3> {
-  const pedestal = arena.at(2, 1, 0);
-  const bagPos = arena.at(2, 2, 0);
+async function placeConfiguredBag(activeWorld: VsWorld, bagPos: Vec3, holder: MatrixHolder): Promise<Vec3> {
+  const pedestal = { ...bagPos, y: bagPos.y - 1 };
 
   await activeWorld.place("game:rock-granite", pedestal);
   await activeWorld.place("immersivemodularbackpacks:backpack-placed-normal", bagPos);
   await activeWorld.waitForBlock(bagPos, "backpack-placed-normal");
 
-  const attachResult = await activeWorld.act<{ ok: boolean; error?: string }>("ib_matrix_attach_toolstrap", { ...bagPos });
-  if (!attachResult.ok) throw new Error(`Toolstrap setup failed: ${attachResult.error}`);
-  await activeWorld.waitFor("both toolstraps to attach", async () =>
-    ((await attachedAt(activeWorld, bagPos, "left_strap"))?.includes("toolstrap") ?? false)
-      && ((await attachedAt(activeWorld, bagPos, "right_strap"))?.includes("toolstrap") ?? false),
+  const attachResult = await activeWorld.act<{ ok: boolean; error?: string }>("ib_matrix_attach_holders", { ...bagPos, holder });
+  if (!attachResult.ok) throw new Error(`${holder} setup failed: ${attachResult.error}`);
+  await activeWorld.waitFor(`both ${holder}s to attach`, async () =>
+    ((await attachedAt(activeWorld, bagPos, "left_strap"))?.includes(holder) ?? false)
+      && ((await attachedAt(activeWorld, bagPos, "right_strap"))?.includes(holder) ?? false),
   );
   await activeWorld.breakBlock(pedestal);
 
   return bagPos;
-}
-
-async function toolstrapSlots(activeWorld: VsWorld, bagPos: Vec3): Promise<Record<"left_strap" | "right_strap", number>> {
-  const slots = await cargoSlots(activeWorld, bagPos);
-  if (slots < 2) throw new Error("Toolstraps did not contribute two cargo slots.");
-  return {
-    left_strap: slots - 2,
-    right_strap: slots - 1,
-  };
 }
 
 function slug(value: string): string {

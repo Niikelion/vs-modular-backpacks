@@ -44,6 +44,7 @@ SaveCompatibilityTests.Run();
 BackpackAssetTests.Run();
 AttachmentMeshTests.Run();
 AttachmentOriginTests.Run();
+ApiRobustnessTests.Run();
 
 var sparseShape = new Shape
 {

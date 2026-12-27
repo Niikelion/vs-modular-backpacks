@@ -5,6 +5,7 @@ using Cake.Common;
 using Cake.Common.Diagnostics;
 using Cake.Common.IO;
 using Cake.Common.Tools.DotNet;
+using Cake.Common.Tools.DotNet.Build;
 using Cake.Common.Tools.DotNet.Clean;
 using Cake.Common.Tools.DotNet.Publish;
 using Cake.Common.Tools.DotNet.Run;
@@ -94,7 +95,7 @@ public sealed class PortAttachedShapesTask : FrostingTask<BuildContext>
     [
         new("normal", GameBags, [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
         new("sturdy", GameBags, [0.1776, -4.572, -4.8957], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
-        new("frame", $"../{BuildContext.ProjectName}/assets/immersivemodularbackpacks/shapes/item/bag", [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", $"../{BuildContext.ProjectName}/assets/immersivemodularbackpacks/shapes/item/bag", "-attached", false),
+        new("frame", $"../{BuildContext.ProjectName}/assets/immersivemodularbackpacks/shapes/item/bag", [2.45, -4.7, -6.2], [-90, 85, 90], "UpperTorso", $"../{BuildContext.ProjectName}/assets/immersivemodularbackpacks/shapes/item/bag", "-attached", false),
         new("normal", GameBags, [2.0, 11.7045, -3.0], [-90, 0, 90], "Hind", EquusBags, "-ferus", true),
         new("sturdy", GameBags, [2.1, 11.0, -3.0], [-90, 0, 90], "Hind", EquusBags, "-ferus", true),
         new("normal", MeadowGameBags, [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", MeadowGameBags, "-attached", false),
@@ -201,6 +202,7 @@ public sealed class ValidateJsonTask : FrostingTask<BuildContext>
 [IsDependentOn(typeof(ValidateJsonTask))]
 [IsDependentOn(typeof(CompatibilityAssetTestsTask))]
 [IsDependentOn(typeof(CompatibilityTestsTask))]
+[IsDependentOn(typeof(ApiBoundaryTask))]
 public sealed class BuildTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
@@ -227,6 +229,17 @@ public sealed class CompatibilityTestsTask : FrostingTask<BuildContext>
     {
         context.DotNetRun("../tests/attachment-system/AttachmentSystemTests.csproj",
             new DotNetRunSettings { Configuration = context.BuildConfiguration });
+    }
+}
+
+// Builds the attachment API as its own assembly and the rest of the mod against it, so it stays extractable.
+[TaskName("ApiBoundary")]
+public sealed class ApiBoundaryTask : FrostingTask<BuildContext>
+{
+    public override void Run(BuildContext context)
+    {
+        context.DotNetBuild("../tests/api-boundary/consumer/ApiConsumer.csproj",
+            new DotNetBuildSettings { Configuration = context.BuildConfiguration });
     }
 }
 

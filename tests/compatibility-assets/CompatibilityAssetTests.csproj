@@ -12,5 +12,7 @@
           Link="patches/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../ImmersiveBackpacks/assets/immersivemodularbackpacks/itemtypes/toolstrap.json"
           Link="toolstrap.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../ImmersiveBackpacks/assets/immersivemodularbackpacks/itemtypes/toolroll.json"
+          Link="toolroll.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

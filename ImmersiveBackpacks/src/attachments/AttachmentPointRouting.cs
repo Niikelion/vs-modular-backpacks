@@ -4,8 +4,13 @@ using Vintagestory.API.Common;
 
 namespace ImmersiveModularBackpacks.Attachments;
 
-internal static class AttachmentPointRouting
+/// <summary>
+/// Which point a click means, given what is attached. Points and occupants are parallel lists. A virtual point
+/// has no box of its own: it is reached through its members, and while occupied it blocks all of them.
+/// </summary>
+public static class AttachmentPointRouting
 {
+    /// <summary>Index of the real point behind a selection box, where the point boxes follow the body boxes; -1 if none.</summary>
     public static int PointForSelectionBox(IReadOnlyList<IAttachmentPoint> points, int selectionBoxIndex,
         int bodyBoxCount)
     {
@@ -20,6 +25,7 @@ internal static class AttachmentPointRouting
         return -1;
     }
 
+    /// <summary>The occupied point a real point leads to: itself, or the virtual point covering it; -1 if free.</summary>
     public static int OccupiedPointAt(IReadOnlyList<IAttachmentPoint> points,
         IReadOnlyList<ItemStack?> occupants, int realPointIndex)
     {
@@ -33,6 +39,7 @@ internal static class AttachmentPointRouting
         return -1;
     }
 
+    /// <summary>Where the candidate would attach: the real point first, else the first free virtual point that accepts it; -1 if nowhere.</summary>
     public static int AttachTargetAt(IReadOnlyList<IAttachmentPoint> points,
         IReadOnlyList<ItemStack?> occupants, int realPointIndex, IAttachment? candidate)
     {
@@ -47,6 +54,7 @@ internal static class AttachmentPointRouting
         return -1;
     }
 
+    /// <summary>Every point still free behind a real point, itself first.</summary>
     public static IReadOnlyList<IAttachmentPoint> AvailablePointsAt(IReadOnlyList<IAttachmentPoint> points,
         IReadOnlyList<ItemStack?> occupants, int realPointIndex)
     {

@@ -1,0 +1,610 @@
+{
+	"editor": {
+		"allAngles": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"ropeold": "game:item/resource/ropeold"
+	},
+	"elements": [
+		{
+			"name": "rope1",
+			"from": [
+				5.4,
+				0.0,
+				6.0
+			],
+			"to": [
+				6.1000000000000005,
+				0.7,
+				10.0
+			],
+			"rotationOrigin": [
+				6.9,
+				0.0,
+				8.0
+			],
+			"faces": {
+				"north": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						0.7
+					]
+				},
+				"east": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						4.0,
+						0.7
+					]
+				},
+				"south": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						0.7
+					]
+				},
+				"west": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						4.0,
+						0.7
+					]
+				},
+				"up": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						4.0
+					]
+				},
+				"down": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						4.0
+					]
+				}
+			},
+			"rotationY": 0.0,
+			"children": [
+				{
+					"name": "rope1b",
+					"from": [
+						2.3,
+						0.0,
+						0.0
+					],
+					"to": [
+						3.0,
+						0.7,
+						4.0
+					],
+					"rotationOrigin": [
+						2.3,
+						0.0,
+						0.0
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								4.0,
+								0.7
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								4.0,
+								0.7
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								4.0
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								4.0
+							]
+						}
+					}
+				},
+				{
+					"name": "rope1c",
+					"from": [
+						0.7,
+						0.0,
+						0.0
+					],
+					"to": [
+						2.3,
+						0.7,
+						0.7
+					],
+					"rotationOrigin": [
+						0.7,
+						0.0,
+						0.0
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						}
+					}
+				},
+				{
+					"name": "rope1d",
+					"from": [
+						0.7,
+						0.0,
+						3.3
+					],
+					"to": [
+						2.3,
+						0.7,
+						4.0
+					],
+					"rotationOrigin": [
+						0.7,
+						0.0,
+						3.3
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "rope2",
+			"from": [
+				7.7,
+				0.7,
+				6.1
+			],
+			"to": [
+				8.4,
+				1.4,
+				9.899999999999999
+			],
+			"rotationOrigin": [
+				9.2,
+				0.7,
+				8.0
+			],
+			"faces": {
+				"north": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						0.7
+					]
+				},
+				"east": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						3.8,
+						0.7
+					]
+				},
+				"south": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						0.7
+					]
+				},
+				"west": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						3.8,
+						0.7
+					]
+				},
+				"up": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						3.8
+					]
+				},
+				"down": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.7,
+						3.8
+					]
+				}
+			},
+			"rotationY": -22.5,
+			"children": [
+				{
+					"name": "rope2b",
+					"from": [
+						2.3,
+						0.0,
+						0.0
+					],
+					"to": [
+						3.0,
+						0.7,
+						3.8
+					],
+					"rotationOrigin": [
+						2.3,
+						0.0,
+						0.0
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								3.8,
+								0.7
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								3.8,
+								0.7
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								3.8
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								3.8
+							]
+						}
+					}
+				},
+				{
+					"name": "rope2c",
+					"from": [
+						0.7,
+						0.0,
+						0.0
+					],
+					"to": [
+						2.3,
+						0.7,
+						0.7
+					],
+					"rotationOrigin": [
+						0.7,
+						0.0,
+						0.0
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						}
+					}
+				},
+				{
+					"name": "rope2d",
+					"from": [
+						0.7,
+						0.0,
+						3.1
+					],
+					"to": [
+						2.3,
+						0.7,
+						3.8
+					],
+					"rotationOrigin": [
+						0.7,
+						0.0,
+						3.1
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.7,
+								0.7
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								1.6,
+								0.7
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

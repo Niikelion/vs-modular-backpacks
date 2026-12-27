@@ -139,11 +139,13 @@ public static class AttachmentMesh
     /// </summary>
     public static Dictionary<string, SlotMarker> ReadSlots(ICoreAPI api, string? shapeBasePath, string domain)
     {
-        var result = new Dictionary<string, SlotMarker>();
-        if (string.IsNullOrEmpty(shapeBasePath)) return result;
+        return ReadSlots(AttachmentComposer.LoadShape(api, shapeBasePath, domain));
+    }
 
-        var loc = AssetLocation.Create(shapeBasePath, domain).CopyWithPathPrefixAndAppendixOnce("shapes/", ".json");
-        var shape = Shape.TryGet(api, loc.ToString());
+    /// <summary>Reads the markers of an already loaded shape.</summary>
+    public static Dictionary<string, SlotMarker> ReadSlots(Shape? shape)
+    {
+        var result = new Dictionary<string, SlotMarker>();
         if (shape?.Elements == null) return result;
 
         float[] identity = Mat4f.Create();

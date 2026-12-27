@@ -83,7 +83,6 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
         // that needs both sides drawn. RenderMultiTextureMesh binds each sub-mesh's atlas per draw.
         rpi.GlDisableCullFace();
         transparentDraws.Clear();
-        const float d2r = (float)(Math.PI / 180.0);
         for (int i = 0; i < be.AttachmentPoints.Length; i++)
         {
             var stack = be.AttachedItems[i];
@@ -94,28 +93,13 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
             bool hasTransp = attachmentTransparentRefs.TryGetValue(key.Value, out var transpRef);
             if (!hasOpaque && !hasTransp) continue;                       // addon had no mesh; skip
 
-            var point = be.AttachmentPoints[i];
-            var anchor = point.Origin;                                   // marker pivot, [0,1]
-            var origin = AttachmentMesh.ModelOrigin(stack.Collectible);  // addon's fixed model origin
-
-            // Apply the point's placed transform combined with the item override (no hitbox auto-fit).
-            var itemTransform = AttachmentTransform.ForItem(stack.Collectible, "placed").Mirrored(point.Mirror);
-            var tf = point.Transform.CombinedWith(itemTransform);
-            float scale = tf.Scale;
-
-            // Rotate about the block centre (placement orientation), then position at the point's anchor
-            // (relative to that centre) plus the transform offset, then rotate/scale and align the addon's
-            // model origin. The addon rotation comes from the composed shape slot (X,Y,Z order, as authored).
+            // Placement orientation about the block centre, then the same placement as every other render path.
+            var placement = AttachmentComposer.PlacementMatrix(be.AttachmentPoints[i], new ItemAttachment(stack));
             float[] matrix = modelMat.Identity()
                 .Translate(pos.X - camPos.X + 0.5, pos.Y - camPos.Y, pos.Z - camPos.Z + 0.5)
                 .RotateY(angle)
-                .Translate(anchor.X - 0.5, anchor.Y, anchor.Z - 0.5)
-                .RotateX(tf.Rotation[0] * d2r)
-                .RotateY(tf.Rotation[1] * d2r)
-                .RotateZ(tf.Rotation[2] * d2r)
-                .Scale(scale, scale, scale)
-                // Offset applied here (after the addon rotation) so it follows the addon's local axes.
-                .Translate(tf.Offset[0] - origin.X, tf.Offset[1] - origin.Y, tf.Offset[2] - origin.Z)
+                .Translate(-0.5, 0, -0.5)
+                .Mul(placement.Values)
                 .Values;
 
             if (hasOpaque)
@@ -186,37 +170,45 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
             var stack = be.AttachedItems[i];
             if (stack?.Collectible == null) continue;
 
-            // Key on the node's RenderKey: it folds the addon's cargo children (a toolstrap's tools, which
-            // live in the bag's cargo rather than the addon stack), so a tool swap changes only this key and the
-            // reconcile below re-meshes just this addon instead of every one.
-            var node = BackpackAttachmentFactory.For(
-                stack, capi.World, be.OwnedCargo(i), be.AttachmentPoints[i]);
-            var key = new AttachmentMeshKey(i, node.RenderKey);
-            pointKeys[i] = key;
-            desired.Add(key);
+            // A broken attachment (often another mod's item) is skipped instead of crashing the frame.
+            try
+            {
+                // Key on the node's RenderKey: it folds the addon's cargo children (a toolstrap's tools, which
+                // live in the bag's cargo rather than the addon stack), so a tool swap changes only this key and the
+                // reconcile below re-meshes just this addon instead of every one.
+                var node = BackpackAttachmentFactory.For(
+                    stack, capi.World, be.OwnedCargo(i), be.AttachmentPoints[i]);
+                var key = new AttachmentMeshKey(i, node.RenderKey);
+                pointKeys[i] = key;
+                desired.Add(key);
 
-            if (!builtKeys.Add(key)) continue;                           // already built (or known mesh-less)
+                if (!builtKeys.Add(key)) continue;                           // already built (or known mesh-less)
 
-            // Addons can be items (pouches, toolstrap) or blocks (lantern); compose through the shared core so
-            // a container addon (a toolstrap) folds its own children (tools) into the mesh, while a leaf addon
-            // is just tesselated (honouring per-stack appearance like the lantern's metal).
-            MeshData mesh = AttachmentComposer.MeshFor(capi, node);
-            if (mesh == null) continue;
-
-            // Composed meshes are already atlas-tagged; tag defensively so an IAttachmentMeshSource override
-            // that skips tagging still uploads with per-face atlas ids (single-atlas fallback).
-            mesh = AttachmentMesh.TagAtlas(mesh, stack.Item != null
-                ? capi.ItemTextureAtlas.AtlasTextures[0].TextureId
-                : capi.BlockTextureAtlas.AtlasTextures[0].TextureId);
-
-            var (opaque, transparent) = SplitByTransparency(mesh);
-            if (opaque != null && opaque.VerticesCount > 0)
-                attachmentMeshRefs[key] = capi.Render.UploadMultiTextureMesh(opaque);
-            if (transparent != null && transparent.VerticesCount > 0)
-                attachmentTransparentRefs[key] = capi.Render.UploadMultiTextureMesh(transparent);
+                // Addons can be items (pouches, toolstrap) or blocks (lantern); compose through the shared core so
+                // a container addon (a toolstrap) folds its own children (tools) into the mesh, while a leaf addon
+                // is just tesselated (honouring per-stack appearance like the lantern's metal).
+                UploadAttachment(key, node);
+            }
+            catch (Exception e)
+            {
+                capi.Logger.Error("Not drawing {0} at {1} on the backpack at {2}: {3}",
+                    stack.Collectible.Code, be.AttachmentPoints[i].Code, pos, e);
+            }
         }
 
         PruneStaleMeshes(desired);
+    }
+
+    private void UploadAttachment(AttachmentMeshKey key, IAttachment node)
+    {
+        var mesh = AttachmentComposer.MeshFor(capi, node);
+        if (mesh == null) return;
+
+        var (opaque, transparent) = SplitByTransparency(mesh);
+        if (opaque != null && opaque.VerticesCount > 0)
+            attachmentMeshRefs[key] = capi.Render.UploadMultiTextureMesh(opaque);
+        if (transparent != null && transparent.VerticesCount > 0)
+            attachmentTransparentRefs[key] = capi.Render.UploadMultiTextureMesh(transparent);
     }
 
     // Dispose and forget cached addon meshes whose key is no longer wanted (an addon detached, or its content

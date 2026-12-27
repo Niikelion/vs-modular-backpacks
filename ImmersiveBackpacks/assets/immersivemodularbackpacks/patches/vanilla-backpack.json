@@ -23,7 +23,7 @@
 					{ "code": "front_right_pouch", "categories": ["pouch"], "mirror": ["x"], "tags": ["right"] },
 					{ "code": "lantern",           "categories": ["light", "shield"] },
 					{ "code": "left_strap",        "categories": ["toolstrap"], "tags": ["left"] },
-					{ "code": "right_strap",       "categories": ["toolstrap"], "mirror": ["x"], "tags": ["right"] }
+					{ "code": "right_strap",       "categories": ["toolstrap"], "mirror": ["z"], "tags": ["right"] }
 				]
 			},
 			"*-sturdy": {

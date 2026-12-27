@@ -1,0 +1,50 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "immersivewoodworking:itemtypes/tool/maul.json",
+		"dependsOn": [ { "modid": "immersivewoodworking" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "immersivewoodworking:itemtypes/tool/maul.json",
+		"dependsOn": [ { "modid": "immersivewoodworking" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": { "translation": { "x": 0, "y": -0.42, "z": 0 } }
+		},
+		"file": "immersivewoodworking:itemtypes/tool/pitsaw.json",
+		"dependsOn": [ { "modid": "immersivewoodworking" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "immersivewoodworking:itemtypes/tool/pitsaw.json",
+		"dependsOn": [ { "modid": "immersivewoodworking" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": { "translation": { "x": 0, "y": -0.45, "z": 0 } }
+		},
+		"file": "immersivewoodworking:itemtypes/tool/barkspud.json",
+		"dependsOn": [ { "modid": "immersivewoodworking" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "immersivewoodworking:itemtypes/tool/barkspud.json",
+		"dependsOn": [ { "modid": "immersivewoodworking" } ]
+	}
+]

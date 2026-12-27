@@ -12,7 +12,7 @@
   },
   "textures": {
     "leather": "game:block/leather/plain",
-    "dark": "game:block/leather/black",
+    "dark": "game:block/leather/plain",
     "metal": "game:block/metal/sheet/copper3"
   },
   "elements": [
@@ -42,7 +42,8 @@
             "east": { "texture": "#dark", "uv": [0.0, 0.0, 1.5, 0.5] },
             "south": { "texture": "#dark", "uv": [0.0, 0.0, 5.0, 0.5] },
             "west": { "texture": "#dark", "uv": [0.0, 0.0, 1.5, 0.5] },
-            "up": { "texture": "#leather", "uv": [0.0, 0.0, 5.0, 1.5] }
+            "up": { "texture": "#leather", "uv": [0.0, 0.0, 5.0, 1.5] },
+            "down": { "texture": "#dark", "uv": [0.0, 0.0, 5.0, 1.5] }
           },
           "rotationOrigin": [3.5, 0.25, 0.65],
           "scaleX": 1.0,
@@ -59,7 +60,8 @@
             "east": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
             "south": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.0] },
             "west": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
-            "up": { "texture": "#leather", "uv": [0.0, 0.0, 1.0, 2.5] }
+            "up": { "texture": "#leather", "uv": [0.0, 0.0, 1.0, 2.5] },
+            "down": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.5] }
           },
           "rotationOrigin": [-0.15, 0.25, 0.65],
           "scaleX": 1.0,
@@ -76,7 +78,8 @@
             "east": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
             "south": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.0] },
             "west": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
-            "up": { "texture": "#leather", "uv": [0.0, 0.0, 1.0, 2.5] }
+            "up": { "texture": "#leather", "uv": [0.0, 0.0, 1.0, 2.5] },
+            "down": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.5] }
           },
           "rotationOrigin": [7.15, 0.25, 0.65],
           "scaleX": 1.0,

@@ -11,11 +11,13 @@ internal static class AttachmentMeshNormalizer
     {
         if (source.mode != EnumDrawMode.Triangles)
             throw new NotSupportedException("Attachment meshes must use triangle primitives.");
+        RequireBuffers(source);
 
         if (IsStandardQuadMesh(source))
         {
             var clone = source.Clone();
             clone.NormalsCount = source.NormalsCount;
+            CompleteAtlasMapping(clone);
             return clone;
         }
 
@@ -78,7 +80,40 @@ internal static class AttachmentMeshNormalizer
         RemapCustom(result.CustomInts, vertices, sizeof(int));
         RemapCustom(result.CustomShorts, vertices, sizeof(short));
         RemapCustom(result.CustomBytes, vertices, sizeof(byte));
+        CompleteAtlasMapping(result);
         return result;
+    }
+
+    // Buffers shorter than the counts claim only fail later, deep inside the engine's upload, where they crash the game.
+    private static void RequireBuffers(MeshData mesh)
+    {
+        int vertices = mesh.VerticesCount;
+        Require(mesh.xyz, vertices * 3, "positions");
+        if (mesh.Uv != null) Require(mesh.Uv, vertices * 2, "UVs");
+        if (mesh.Rgba != null) Require(mesh.Rgba, vertices * 4, "colours");
+        if (mesh.Flags != null) Require(mesh.Flags, vertices, "flags");
+        if (mesh.Normals != null) Require(mesh.Normals, vertices, "normals");
+        Require(mesh.Indices, mesh.IndicesCount, "indices");
+    }
+
+    private static void Require(Array? buffer, int length, string name)
+    {
+        if (buffer == null || buffer.Length < length)
+            throw new ArgumentException($"Attachment mesh needs {length} {name} values but has {buffer?.Length ?? 0}.");
+    }
+
+    // The engine reads an atlas index for every face when it splits a mesh by texture. Missing or invalid ones
+    // fall back to the mesh's first atlas.
+    private static void CompleteAtlasMapping(MeshData mesh)
+    {
+        if (mesh is not { TextureIds.Length: > 0, TextureIndices: not null }) return;
+
+        int faces = mesh.IndicesCount / mesh.IndicesPerFace;
+        int known = Math.Min(mesh.TextureIndicesCount, mesh.TextureIndices.Length);
+        if (mesh.TextureIndices.Length < faces) Array.Resize(ref mesh.TextureIndices, faces);
+        for (int face = 0; face < faces; face++)
+            if (face >= known || mesh.TextureIndices[face] >= mesh.TextureIds.Length) mesh.TextureIndices[face] = 0;
+        mesh.TextureIndicesCount = faces;
     }
 
     private static bool IsStandardQuadMesh(MeshData mesh)

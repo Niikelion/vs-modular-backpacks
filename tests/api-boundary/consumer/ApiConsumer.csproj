@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rest of the mod against that assembly: fails to build when it reaches into API internals. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ApiConsumer</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../ImmersiveBackpacks/src/**/*.cs"
+             Exclude="../../../ImmersiveBackpacks/src/attachments/**;../../../ImmersiveBackpacks/src/compat/BridgeActions.cs" />
+    <ProjectReference Include="../api/AttachmentApi.csproj" />
+    <Reference Include="VintagestoryAPI" HintPath="$(VINTAGE_STORY)/VintagestoryAPI.dll" />
+    <Reference Include="VintagestoryLib" HintPath="$(VINTAGE_STORY)/VintagestoryLib.dll" />
+    <Reference Include="VSSurvivalMod" HintPath="$(VINTAGE_STORY)/Mods/VSSurvivalMod.dll" />
+    <Reference Include="VSEssentials" HintPath="$(VINTAGE_STORY)/Mods/VSEssentials.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll" />
+    <Reference Include="cairo-sharp" HintPath="$(VINTAGE_STORY)/Lib/cairo-sharp.dll" />
+    <Reference Include="PlayerModelLib" HintPath="../../../ImmersiveBackpacks/lib/PlayerModelLib.dll" />
+    <Reference Include="OverhaulLib" HintPath="../../../ImmersiveBackpacks/lib/OverhaulLib.dll" />
+  </ItemGroup>
+</Project>

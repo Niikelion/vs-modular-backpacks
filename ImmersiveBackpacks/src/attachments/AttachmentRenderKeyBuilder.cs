@@ -34,7 +34,7 @@ public struct AttachmentRenderKeyBuilder
             AddRaw((byte)(value >> shift));
     }
 
-    public void Add(string value)
+    public void Add(string? value)
     {
         AddRaw(4);
         if (value == null)
@@ -53,7 +53,7 @@ public struct AttachmentRenderKeyBuilder
     }
 
     /// <summary>Adds the stack's persisted state, including class, id, quantity, and attribute tree.</summary>
-    public void Add(ItemStack stack)
+    public void Add(ItemStack? stack)
     {
         AddRaw(5);
         if (stack == null)

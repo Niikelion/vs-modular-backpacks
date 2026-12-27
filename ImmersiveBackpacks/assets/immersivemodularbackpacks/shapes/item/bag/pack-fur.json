@@ -1,0 +1,745 @@
+{
+	"editor": {
+		"allAngles": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"hunterbackpack": "game:item/bag/hunterbackpack"
+	},
+	"elements": [
+		{
+			"name": "main",
+			"from": [
+				5.4,
+				0.0,
+				6.0
+			],
+			"to": [
+				10.6,
+				2.8,
+				9.5
+			],
+			"rotationOrigin": [
+				5.4,
+				0.0,
+				6.0
+			],
+			"faces": {
+				"north": {
+					"texture": "#hunterbackpack",
+					"uv": [
+						0.0,
+						0.0,
+						5.0,
+						2.5
+					]
+				},
+				"east": {
+					"texture": "#hunterbackpack",
+					"uv": [
+						0.0,
+						0.0,
+						3.5,
+						2.5
+					]
+				},
+				"south": {
+					"texture": "#hunterbackpack",
+					"uv": [
+						0.0,
+						0.0,
+						5.0,
+						2.5
+					]
+				},
+				"west": {
+					"texture": "#hunterbackpack",
+					"uv": [
+						0.0,
+						0.0,
+						3.5,
+						2.5
+					]
+				},
+				"up": {
+					"texture": "#hunterbackpack",
+					"uv": [
+						0.0,
+						0.0,
+						5.0,
+						3.5
+					]
+				},
+				"down": {
+					"texture": "#hunterbackpack",
+					"uv": [
+						0.0,
+						0.0,
+						5.0,
+						3.5
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "fur1",
+					"from": [
+						-0.2,
+						0.0,
+						3.5
+					],
+					"to": [
+						5.4,
+						3.0,
+						4.1
+					],
+					"rotationOrigin": [
+						-0.2,
+						0.0,
+						3.5
+					],
+					"rotationX": -11.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								1.5,
+								2.0,
+								7.0,
+								5.0
+							]
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								1.5,
+								2.0,
+								2.0,
+								5.0
+							]
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								1.5,
+								2.0,
+								7.0,
+								5.0
+							]
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								2.0,
+								2.5,
+								2.5,
+								5.5
+							]
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								1.0,
+								3.0,
+								6.5,
+								3.5
+							]
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								2.0,
+								3.5,
+								7.5,
+								4.0
+							]
+						}
+					}
+				},
+				{
+					"name": "fur2",
+					"from": [
+						3.2,
+						0.8,
+						4.0
+					],
+					"to": [
+						5.2,
+						3.8,
+						4.0
+					],
+					"shade": false,
+					"rotationOrigin": [
+						3.2,
+						0.8,
+						4.0
+					],
+					"rotationX": -11.0,
+					"rotationZ": 11.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								0.0,
+								16.0,
+								3.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "fur3",
+					"from": [
+						2.0,
+						0.9,
+						4.0
+					],
+					"to": [
+						4.0,
+						3.9,
+						4.0
+					],
+					"shade": false,
+					"rotationOrigin": [
+						2.0,
+						0.9,
+						4.0
+					],
+					"rotationX": -11.0,
+					"rotationY": -180.0,
+					"rotationZ": 11.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								0.0,
+								16.0,
+								3.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "fur5",
+					"from": [
+						3.8,
+						-0.8,
+						4.3
+					],
+					"to": [
+						5.8,
+						2.2,
+						4.3
+					],
+					"shade": false,
+					"rotationOrigin": [
+						3.8,
+						-0.8,
+						4.3
+					],
+					"rotationX": -11.0,
+					"rotationZ": 11.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								0.0,
+								16.0,
+								3.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "fur6",
+					"from": [
+						1.4,
+						-0.8,
+						4.3
+					],
+					"to": [
+						3.4,
+						2.2,
+						4.3
+					],
+					"shade": false,
+					"rotationOrigin": [
+						1.4,
+						-0.8,
+						4.3
+					],
+					"rotationX": -11.0,
+					"rotationY": -180.0,
+					"rotationZ": 11.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								0.0,
+								16.0,
+								3.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "fur8",
+					"from": [
+						1.7,
+						0.7,
+						4.2
+					],
+					"to": [
+						3.7,
+						3.7,
+						4.2
+					],
+					"shade": false,
+					"rotationOrigin": [
+						1.7,
+						0.7,
+						4.2
+					],
+					"rotationX": -15.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								3.0,
+								16.0,
+								6.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "fur9",
+					"from": [
+						1.5,
+						-0.6,
+						4.5
+					],
+					"to": [
+						3.5,
+						2.4,
+						4.5
+					],
+					"shade": false,
+					"rotationOrigin": [
+						1.5,
+						-0.6,
+						4.5
+					],
+					"rotationX": -15.0,
+					"rotationZ": -6.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								3.0,
+								16.0,
+								6.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				},
+				{
+					"name": "fur10",
+					"from": [
+						0.9,
+						-1.0,
+						4.5
+					],
+					"to": [
+						2.9,
+						2.0,
+						4.5
+					],
+					"shade": false,
+					"rotationOrigin": [
+						0.9,
+						-1.0,
+						4.5
+					],
+					"rotationX": -15.0,
+					"rotationZ": 8.0,
+					"faces": {
+						"north": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								14.0,
+								3.0,
+								16.0,
+								6.5
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"south": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								3.0
+							],
+							"enabled": false
+						},
+						"west": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								3.0
+							],
+							"enabled": false
+						},
+						"up": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						},
+						"down": {
+							"texture": "#hunterbackpack",
+							"uv": [
+								0.0,
+								0.0,
+								2.0,
+								0.5
+							],
+							"enabled": false
+						}
+					}
+				}
+			]
+		}
+	]
+}

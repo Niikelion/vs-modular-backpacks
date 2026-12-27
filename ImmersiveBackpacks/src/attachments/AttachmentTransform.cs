@@ -34,7 +34,7 @@ public class AttachmentTransform
     public static readonly AttachmentTransform Identity = new();
 
     /// <summary>
-    /// Bumped by the live transform editor (see <see cref="ImmersiveBackpacks.AttachmentTransformEditor"/>) whenever a transform is
+    /// Bumped by a live transform editor whenever a transform is
     /// nudged. Folded into the composed-mesh cache keys, which are otherwise keyed only by addon placement and
     /// content - so without it a tuned transform would not show until the bag's contents changed.
     /// </summary>

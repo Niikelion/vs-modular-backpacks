@@ -11,16 +11,16 @@
 	},
 	"shape": { "base": "immersivemodularbackpacks:item/bag/backpack-{type}" },
 	"behaviors": [
+		{ "name": "ImmersiveBackpackPlacement" },
 		{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.25, "y1": 0, "z1": 0.25, "x2": 0.75, "y2": 0.375, "z2": 0.75 } } },
 		{ "name": "HeldBag" },
-		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:cargo-dialog-title" } },
-		{ "name": "ImmersiveBackpackPlacement" }
+		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:cargo-dialog-title" } }
 	],
 	"guiTransform": {
-		"translation": { "x": 0, "y": 2.2, "z": 0 },
+		"translation": { "x": 0, "y": 0, "z": 0 },
 		"rotation": { "x": -25, "y": 23, "z": 180 },
-		"origin": { "x": 0.5, "y": 0.36, "z": 0.5 },
-		"scale": 2.7,
+		"origin": { "x": 0.5, "y": 0.43, "z": 0.5 },
+		"scale": 1.6,
 		"rotate": true
 	},
 	"tpHandTransform": {
@@ -37,10 +37,16 @@
 		"backpack": { "quantitySlots": 0, "storageFlags": 189 },
 		"immersiveBackpack": {
 			"attachmentPoints": [
-				{ "code": "upper_basket", "categories": [ "basket" ], "tags": [ "top" ], "placed": { "scale": 0.58 }, "worn": { "scale": 0.58 } },
-				{ "code": "middle_basket", "categories": [ "basket" ], "tags": [ "middle" ], "placed": { "scale": 0.58 }, "worn": { "scale": 0.58 } },
-				{ "code": "lower_basket", "categories": [ "basket" ], "tags": [ "bottom" ], "placed": { "scale": 0.58 }, "worn": { "scale": 0.58 } },
-				{ "code": "bottom_toolstrap", "categories": [ "toolstrap" ], "tags": [ "bottom" ], "placed": { "scale": 0.92 }, "worn": { "scale": 0.92 } }
+				{ "code": "lower_pack", "categories": [ "pack" ] },
+				{ "code": "middle_pack", "categories": [ "pack" ] },
+				{ "code": "upper_pack", "categories": [ "pack" ] },
+				{ "code": "left_pouch", "categories": [ "pouch" ], "tags": [ "left" ] },
+				{ "code": "right_pouch", "categories": [ "pouch" ], "mirror": [ "x" ], "tags": [ "right" ] },
+				{ "code": "bottom_left", "categories": [ "light", "sack" ], "tags": [ "left" ], "placed": { "translation": { "x": -0.1875, "y": 0.1875, "z": 0 } }, "worn": { "rotation": { "x": 0, "y": 0, "z": -10 }, "origin": { "x": 0, "y": 0.3, "z": 0 } } },
+				{ "code": "bottom_right", "categories": [ "light", "sack" ], "mirror": [ "x" ], "tags": [ "right" ], "placed": { "translation": { "x": 0.1875, "y": 0.1875, "z": 0 } }, "worn": { "rotation": { "x": 0, "y": 0, "z": 10 }, "origin": { "x": 0, "y": 0.3, "z": 0 } } },
+				{ "code": "left_strap", "categories": [ "toolstrap" ], "tags": [ "left" ] },
+				{ "code": "right_strap", "categories": [ "toolstrap" ], "mirror": [ "z" ], "tags": [ "right" ] },
+				{ "code": "bedroll", "categories": [ "bedroll", "toolstrap" ] }
 			]
 		},
 		"attachableToEntity": {

@@ -7,7 +7,28 @@
 - **Virtual attachment slots.** A spanning addon can occupy several real points; the sturdy backpack's new
   `front_span` carries bedrolls across both lower-front points.
 - **Mirrored slot transforms.** Attachment points can mirror an addon's offset and rotation per local axis;
-  right-side backpack points now mirror across X.
+  right-side backpack points mirror the left ones.
+- **Backpack frame.** A bare carrying frame with three pack shelves, two pouch points, two tool strap points, two
+  hanging points and a bedroll point. Comes with seven packs: reed, linen, fur, leather, sturdy leather, crate and
+  a bundle that takes firewood and is just its ropes while empty.
+- **New models** for the backpacks, pouches and tool strap, plus the backpack frame and its packs, by Marc_IceBlade.
+- **The tool roll is back.** It carries two hand tools, hung from their handles, wherever a tool strap fits. Recipe
+  and tool categories are based on Dibbli's Modular/Immersive Backpack Fixes.
+- **More modded tools.** Toolsmith's hammers and saws, and tools from Improved Metallurgy, Smithing Plus, Butchering,
+  In Dapple Groves, Immersive Woodworking, Stone Quarry, Gearlock Firearms and Caplock Firearms fit a tool strap or
+  tool roll.
+- **Addons are easier to see on the ground.** Packs, pouches, tool straps and tool rolls lie there bigger than they ride
+  on a bag.
+- **A broken addon no longer takes the game down.** Its mesh is skipped and logged once, and the rest of the bag still
+  draws.
+- **Fixed:** cargo could be lost or duplicated when addons changed while someone had the bag open.
+- **Fixed:** taking one addon off could move a tool to another slot of a different addon.
+- **Fixed:** food spoiling or cooling inside a bag, or in a crock inside it, rebuilt the wearer's model over and over
+  and snapped sitting or emoting players back to standing.
+- **Fixed:** holding a click on a placed bag a moment too long attached an addon and took it straight off again.
+- **Fixed:** round shields on a worn bag showed bismuth bronze with Combat Overhaul installed, whatever they were made
+  of.
+- **Fixed:** an addon with its own transform origin sat in the wrong place on a placed bag.
 
 ## 1.8.0
 

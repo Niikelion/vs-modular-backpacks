@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using ImmersiveModularBackpacks.Attachments;
 using ImmersiveBackpacks.inventory;
 using ImmersiveBackpacks.points;
@@ -184,7 +186,14 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         // tesselation/upload happens once per configuration.
         var key = (HeldMeshKey(points, addons, itemstack), mirror: target == EnumItemRenderTarget.Gui);
         if (!heldMeshCache.TryGetValue(key, out var meshRef))
-            heldMeshCache[key] = meshRef = BuildHeldMesh(capi, itemstack, key.mirror);
+        {
+            try { meshRef = BuildHeldMesh(capi, itemstack, key.mirror); }
+            catch (Exception e)
+            {
+                capi.Logger.Error("Could not build the mesh of {0} with its addons, drawing it bare: {1}", Code, e);
+            }
+            heldMeshCache[key] = meshRef;
+        }
 
         if (meshRef != null) renderinfo.ModelRef = meshRef;
     }
@@ -217,16 +226,20 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
     // Builds the composer's node view of this bag stack: points from the immersiveBackpack.attachmentPoints
     // config, occupants read from placed_addons. A slot-bearing addon (a toolstrap) also gets the run of
     // unified cargo (backpack.slots) it owns, so its tools render — resolved here since only the bag knows the
-    // layout. Point order matches BackpackSlotLayout, so the cargo ranges line up.
-    internal IAttachment BagNodeFor(ItemStack stack, string shapeBasePath = null, string context = "placed")
+    // layout. The worn context places points by the markers of the shape being worn; cargo ranges always follow
+    // the bag's own points, since a worn shape may lack some.
+    internal IAttachment BagNodeFor(ItemStack stack, Shape markerShape = null, string context = "placed")
     {
-        var pts = new List<IAttachmentPoint>();
-        var orderedAddons = new List<ItemStack>();
+        var ownPoints = Points();
+        var pts = (markerShape == null
+                ? ownPoints
+                : SlotDataLoader.Load(api, this, PointConfig, markerShape, context))
+            .Select(IAttachmentPoint (slot) => new CategoryAttachmentPoint(slot)).ToList();
+
         var addonsTree = BackpackSaveData.GetAddons(stack.Attributes);
-        var points = Attributes?["immersiveBackpack"]["attachmentPoints"];
-        foreach (var slot in SlotDataLoader.Load(api, stack.Collectible, points, shapeBasePath, context))
+        var orderedAddons = new List<ItemStack>();
+        foreach (var slot in ownPoints)
         {
-            pts.Add(new CategoryAttachmentPoint(slot));
             // Resolve before it feeds AddonRanges: an unresolved stack has a null Collectible, so
             // AddonSlotCount reports 0 slots and a slot-bearing addon (toolstrap) would own no cargo
             // range - its tools would silently drop out of the held/GUI mesh.
@@ -239,7 +252,7 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         var ranges = BackpackSlotLayout.AddonRanges(baseSlots, orderedAddons);
         var cargo = SlotsTree(stack, create: false);
         var toolsByPoint = new Dictionary<string, IReadOnlyList<ItemStack>>();
-        for (int i = 0; i < pts.Count; i++)
+        for (int i = 0; i < ownPoints.Length; i++)
         {
             var (off, count) = ranges[i];
             if (count <= 0) continue;
@@ -250,7 +263,7 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
                 s?.ResolveBlockOrItem(api.World);
                 owned.Add(s);
             }
-            toolsByPoint[pts[i].Code] = owned;
+            toolsByPoint[ownPoints[i].Code] = owned;
         }
 
         return new BagAttachment(stack, pts, toolsByPoint, api.World);
@@ -293,18 +306,20 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         return BackpackSlotLayout.Build(Attributes, baseSlots, ReadAddons(bagStack));
     }
 
+    private JsonObject PointConfig => Attributes?["immersiveBackpack"]["attachmentPoints"];
+
+    // The same points the placed bag uses, so worn and placed cargo always line up slot for slot.
+    private SlotData[] Points() => SlotDataLoader.Load(api, this, PointConfig);
+
     private List<ItemStack> ReadAddons(ItemStack bagStack)
     {
         var result = new List<ItemStack>();
         var tree = BackpackSaveData.GetAddons(bagStack.Attributes);
-        var points = Attributes?["immersiveBackpack"]["attachmentPoints"];
-        if (tree == null || points is not { Exists: true }) return result;
+        if (tree == null) return result;
 
-        foreach (var pt in points.AsArray() ?? [])
+        foreach (var slot in Points())
         {
-            string code = pt["code"].AsString();
-            if (code == null) continue;
-            var stack = tree.GetItemstack(code);
+            var stack = tree.GetItemstack(slot.Code);
             if (stack == null) continue;
             stack.ResolveBlockOrItem(api.World);
             if (stack.Collectible != null) result.Add(stack);
@@ -400,8 +415,7 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         var combined = AttachmentComposer.LoadShape(capi, attached?.Base?.ToString(), Code.Domain);
         if (combined?.Elements == null || combined.Elements.Length == 0) return combined;
 
-        AttachmentComposer.ComposeChildrenInto(capi, combined,
-            BagNodeFor(stack, attached?.Base?.ToString(), "worn"));
+        AttachmentComposer.ComposeChildrenInto(capi, combined, BagNodeFor(stack, combined, "worn"));
 
         // The caller does NOT step-parent-prepare IWearableShapeSupplier results, so do it here.
         combined.SubclassForStepParenting(texturePrefixCode);

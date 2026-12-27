@@ -1,0 +1,234 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "improved_metallurgy:itemtypes/tool/axe-metal.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/tool/axe-metal.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "improved_metallurgy:itemtypes/tool/pickaxe.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/tool/pickaxe.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "improved_metallurgy:itemtypes/tool/shovel.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/tool/shovel.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "improved_metallurgy:itemtypes/tool/hoe.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/tool/hoe.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "improved_metallurgy:itemtypes/tool/prospectingpick.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/tool/prospectingpick.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "improved_metallurgy:itemtypes/tool/scythe.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/tool/scythe.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachmentByType": {
+				"knife-dagger-*": { "category": "handtool", "origin": [ 0.0625, 0.0, 0.5 ] },
+				"knife-khanjar-*": { "category": "handtool", "origin": [ 0.175, 0.0, 0.5 ] },
+				"knife-stiletto-*": { "category": "handtool", "origin": [ 0.2375, 0.0, 0.5 ] },
+				"knife-baselard-*": { "category": "handtool", "origin": [ 0.3, 0.0, 0.5 ] },
+				"@knife-generic-(chert|granite|andesite|basalt|obsidian|flint|peridotite|bone.*)": { "category": "handtool", "origin": [ 0.175, 0.0469, 0.5156 ] },
+				"*": { "category": "handtool", "origin": [ 0.2062, 0.0625, 0.5 ] }
+			},
+			"immersiveAttachedTransform": { "rotation": { "x": 90, "y": 0, "z": 0 } }
+		},
+		"file": "improved_metallurgy:itemtypes/tool/knife.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/knife.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.2375, 0.0375, 0.5 ] } },
+		"file": "improved_metallurgy:itemtypes/tool/chisel.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/chisel.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.275, 0.5, 0.5 ] } },
+		"file": "improved_metallurgy:itemtypes/tool/hammer.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/hammer.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.0938, 0.4688, 0.4062 ] },
+			"immersiveAttachedTransform": { "scale": 0.8 }
+		},
+		"file": "improved_metallurgy:itemtypes/tool/saw.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/saw.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.275, 0.0312, 0.5 ] } },
+		"file": "improved_metallurgy:itemtypes/tool/shears.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/shears.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.9187, 0.5, 0.5 ] },
+			"immersiveAttachedTransform": { "rotation": { "x": 90, "y": 0, "z": 180 } }
+		},
+		"file": "improved_metallurgy:itemtypes/tool/cleaver.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/cleaver.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.2375, 0.0312, 0.5 ] },
+			"immersiveAttachedTransform": { "scale": 0.9 }
+		},
+		"file": "improved_metallurgy:itemtypes/tool/wrench.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/wrench.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.1313, -0.0063, 0.5 ] } },
+		"file": "improved_metallurgy:itemtypes/tool/tongsmetal.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "improved_metallurgy:itemtypes/tool/tongsmetal.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": { "translation": { "x": 0.18, "y": 0.045, "z": 0.038 }, "scale": 1.32 }
+		},
+		"file": "improved_metallurgy:itemtypes/compat/dolabra.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" }, { "modid": "dolabra" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "improved_metallurgy:itemtypes/compat/dolabra.json",
+		"dependsOn": [ { "modid": "improvedmetallurgy" }, { "modid": "dolabra" } ]
+	}
+]

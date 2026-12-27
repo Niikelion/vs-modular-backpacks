@@ -7,17 +7,26 @@ cd tests
 npm install
 ```
 
-Generate the two-handed toolstrap offset matrix:
+Play through the mod's features in a real client (one file at a time, only one client can run):
+
+```powershell
+npm run build
+node --test dist/features.test.js
+node --test dist/attachment.test.js
+node --test dist/backpack-frame.test.js
+```
+
+Generate the offset matrix (two-handed tools on the tool strap, hand tools in both tool roll slots):
 
 ```powershell
 npm run matrix:toolstrap
 ```
 
-The Node runner builds the mod and fixture, launches an isolated temporary Vintage Story world, attaches a
-toolstrap through the real interaction path, captures every geometry-distinct supported model, and writes an
+The Node runner builds the mod and fixture, launches an isolated temporary Vintage Story world, attaches
+tool straps and tool rolls, captures every geometry-distinct supported model, and writes an
 HTML contact sheet to `tests/artifacts/toolstrap-matrix/index.html`.
 
-Each item must pass the live toolstrap attachment point's acceptance check and transfer into its actual cargo
+Each item must pass the live attachment point's acceptance check and transfer into its actual cargo
 slot through `TryPutInto` (including the inventory's tag/storage filters). Rejected or missing items remain in
 the matrix as red cards with failure reasons; they are never forced into the slot for screenshots. Acceptance
 results are also recorded in `manifest.json`. The runner finishes the report before returning a nonzero exit

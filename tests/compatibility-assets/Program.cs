@@ -8,7 +8,8 @@ var patches = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "patches
     .SelectMany(path => JArray.Parse(File.ReadAllText(path)).Cast<JObject>()).ToArray();
 var strap = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "toolstrap.json")));
 string requiredTag = strap["behaviors"]!.Single(b => (string?)b["name"] == "HeldBag")!["properties"]!["tags"]![0]!.Value<string>()!;
-string requiredCategory = strap["attributes"]!["immersiveBackpack"]!["attachmentPoints"]![0]!["categories"]![0]!.Value<string>()!;
+Assert(requiredTag == "twohanded" && (string?)strap["attributes"]!["immersiveBackpack"]!["attachmentPoints"]![0]!["categories"]![0] == requiredTag,
+    "Tool strap tag and category must agree.");
 string[] liteStickNames = ["walkingstick", "walkingstick-cowskull", "walkingstick-crude", "walkingstick-fine", "walkingstick-lantern", "walkingstick-reinforced"];
 string[] fullStickNames = [
     .. liteStickNames,
@@ -29,9 +30,29 @@ var targets = liteStickNames.Select(name => (mod: "walkingsticklite", file: $"wa
     .Concat(fullStickNames.Select(name => (mod: "walkingstick", file: $"walkingstick:itemtypes/tool/walkingsticks/{name}.json")))
     .Concat(new[] { "dolabra-axe", "dolabra-pick", "dolabra-blackbronze-axe", "dolabra-blackbronze-pick", "dolabra-steel-axe", "dolabra-steel-pick" }
         .Select(name => (mod: "dolabra", file: $"dolabra:itemtypes/tool/dolabra/{name}.json")))
-    .Append((mod: "soldierspycraftworks", file: "soldierspycraftworks:itemtypes/warpick.json")).ToArray();
+    .Append((mod: "soldierspycraftworks", file: "soldierspycraftworks:itemtypes/warpick.json"))
+    .Select(t => (t.mod, t.file, slot: "twohanded"))
+    .Concat(ToolTargets("forgottenfirearms", "forgottenfirearms:itemtypes/tool/forgottenfirearms/", "twohanded",
+        "gearlock-rifle", "gearlock-doublebarrel", "gearlock-repeater", "gearlock-pistol"))
+    .Concat(ToolTargets("mannycaplockfirearms", "mannycaplockfirearms:itemtypes/firearms/", "twohanded",
+        "musket-caplock", "carbine-caplock", "pistol-caplock"))
+    .Concat(ToolTargets("smithingplus", "smithingplus:itemtypes/", "handtool", "stonehammer"))
+    .Concat(ToolTargets("butchering", "butchering:itemtypes/tool/", "twohanded", "pickaxe"))
+    .Concat(ToolTargets("indappledgroves", "indappledgroves:itemtypes/tools/", "twohanded",
+        "maul", "forestaxe", "grubaxe", "adze"))
+    .Concat(ToolTargets("immersivewoodworking", "immersivewoodworking:itemtypes/tool/", "twohanded",
+        "maul", "pitsaw", "barkspud"))
+    .Concat(ToolTargets("improvedmetallurgy", "improved_metallurgy:itemtypes/tool/", "twohanded",
+        "axe-metal", "pickaxe", "shovel", "hoe", "prospectingpick", "scythe"))
+    .Concat(ToolTargets("improvedmetallurgy", "improved_metallurgy:itemtypes/tool/", "handtool",
+        "knife", "chisel", "hammer", "saw", "shears", "cleaver", "wrench", "tongsmetal"))
+    .ToArray();
+var rollShape = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "toolroll.json")));
+Assert((string?)rollShape["behaviors"]!.Single(b => (string?)b["name"] == "HeldBag")!["properties"]!["tags"]![0] == "handtool"
+    && rollShape["attributes"]!["immersiveBackpack"]!["attachmentPoints"]!.All(p => (string?)p["categories"]![0] == "handtool"),
+    "Every tool roll slot must take hand tools.");
 
-foreach (var (mod, file) in targets)
+foreach (var (mod, file, slot) in targets)
 {
     foreach (bool existingTags in new[] { false, true })
     {
@@ -39,7 +60,7 @@ foreach (var (mod, file) in targets)
             { "attributes": { "unrelated": "keep", "immersiveBackpackAttachment": { "attachedTransform": { "scale": 1.32 } } } }
             """);
         if (existingTags) original["tags"] = new JArray("weapon", "weapon-melee");
-        Check(file, mod, original);
+        Check(file, mod, original, slot);
         var absent = Apply(file, original, []);
         Assert(JToken.DeepEquals(original, absent), $"{file}: optional patches must not run without their mod.");
     }
@@ -51,7 +72,7 @@ foreach (var group in patches.Where(p => ((string?)p["file"])?.StartsWith("game:
              .GroupBy(p => (string)p["file"]!))
 {
     var item = Apply(group.Key, JObject.Parse("{ 'attributes': {}, 'tags': ['existing'] }"), []);
-    string? category = (string?)item["attributes"]?["immersiveBackpackAttachment"]?["category"];
+    string? category = Category(item);
     if (category is not ("twohanded" or "handtool")) continue;
     Assert(item["tags"]!.Values<string>().Contains(category), $"{group.Key}: tool category has no matching inventory tag.");
     Assert(item["tags"]!.Values<string>().Contains("existing"), $"{group.Key}: existing tags were removed.");
@@ -80,7 +101,7 @@ if (args.Length > 0)
             string path = "assets/" + target.file.Replace(':', '/');
             var entry = archive.GetEntry(path) ?? throw new Exception($"Missing upstream asset: {path}");
             using var reader = new StreamReader(entry.Open());
-            Check(target.file, mod, JObject.Parse(reader.ReadToEnd()));
+            Check(target.file, mod, JObject.Parse(reader.ReadToEnd()), target.slot);
             upstreamCount++;
         }
     }
@@ -88,12 +109,15 @@ if (args.Length > 0)
 }
 Console.WriteLine($"Compatibility asset checks passed: {targets.Length} mod/asset combinations, {vanillaCount} vanilla assets, {upstreamCount} upstream mod assets.");
 
-void Check(string file, string mod, JObject original)
+IEnumerable<(string mod, string file, string slot)> ToolTargets(string mod, string folder, string slot, params string[] names)
+    => names.Select(name => (mod, folder + name + ".json", slot));
+
+void Check(string file, string mod, JObject original, string slot)
 {
     var item = Apply(file, original, [mod]);
-    Assert(item["tags"]?.Values<string>().Contains(requiredTag) == true, $"{file} ({mod}): missing {requiredTag} inventory tag.");
-    Assert((string?)item["attributes"]?["immersiveBackpackAttachment"]?["category"] == requiredCategory,
-        $"{file} ({mod}): missing {requiredCategory} attachment category.");
+    Assert(item["tags"]?.Values<string>().Contains(slot) == true, $"{file} ({mod}): missing {slot} inventory tag.");
+    Assert(Category(item) == slot,
+        $"{file} ({mod}): missing {slot} attachment category.");
     foreach (var tag in original["tags"]?.Values<string>() ?? [])
         Assert(item["tags"]!.Values<string>().Contains(tag), $"{file}: existing tag {tag} was removed.");
     foreach (string key in new[] { "unrelated", "attachableToEntity", "handbook" })
@@ -101,6 +125,16 @@ void Check(string file, string mod, JObject original)
     var oldTransform = original["attributes"]?["immersiveBackpackAttachment"]?["attachedTransform"];
     Assert(JToken.DeepEquals(oldTransform, item["attributes"]?["immersiveBackpackAttachment"]?["attachedTransform"]),
         $"{file}: existing attachment metadata was replaced.");
+}
+
+// Models that differ by variant carry one entry per type; the category must be the same in all of them.
+static string? Category(JObject item)
+{
+    if ((string?)item["attributes"]?["immersiveBackpackAttachment"]?["category"] is { } single) return single;
+    var byType = item["attributes"]?["immersiveBackpackAttachmentByType"] as JObject;
+    var all = byType?.Properties().Select(p => (string?)p.Value["category"]).Distinct().ToArray() ?? [];
+    Assert(all.Length < 2 && (byType == null || byType["*"] != null), "Per-type entries must share a category and end in a fallback.");
+    return all.SingleOrDefault();
 }
 
 JObject Apply(string file, JObject original, string[] mods)

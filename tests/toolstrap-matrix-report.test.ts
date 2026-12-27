@@ -38,6 +38,14 @@ test("successful filter checks are not enough when transfer fails", () => {
   assert.match(report, /Slot transfer failed\./);
 });
 
+test("tool roll items get their own section with their own count", () => {
+  const report = matrixHtml([entry, { ...entry, holder: "toolroll", label: "Hammer" },
+    { ...entry, holder: "toolroll", accepted: false, moved: 0, reason: "Slot transfer failed." }]);
+  assert.match(report, /two-handed tools <small>1\/1 passed/);
+  assert.match(report, /hand tools <small>1\/2 passed/);
+  assert.match(report, /2\/3 passed; 1 failed/);
+});
+
 test("matrix escapes item metadata and failure reasons", () => {
   const report = matrixHtml([{ ...entry, label: '<script>"axe"</script>', reason: "A & B < C" }]);
   assert.doesNotMatch(report, /<script>/);

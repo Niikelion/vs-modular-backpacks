@@ -1,0 +1,64 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": { "translation": { "x": 0, "y": -0.45, "z": 0 } }
+		},
+		"file": "indappledgroves:itemtypes/tools/maul.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "indappledgroves:itemtypes/tools/maul.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "indappledgroves:itemtypes/tools/forestaxe.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "indappledgroves:itemtypes/tools/forestaxe.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": {
+			"immersiveBackpackAttachment": { "category": "twohanded" },
+			"immersiveAttachedTransform": { "translation": { "x": 0, "y": -0.47, "z": 0 } }
+		},
+		"file": "indappledgroves:itemtypes/tools/grubaxe.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "indappledgroves:itemtypes/tools/grubaxe.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "indappledgroves:itemtypes/tools/adze.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "indappledgroves:itemtypes/tools/adze.json",
+		"dependsOn": [ { "modid": "indappledgroves" } ]
+	}
+]

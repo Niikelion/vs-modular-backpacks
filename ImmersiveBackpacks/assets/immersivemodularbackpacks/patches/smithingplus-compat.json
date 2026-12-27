@@ -1,0 +1,16 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool", "origin": [ 0.275, 0.5, 0.5 ] } },
+		"file": "smithingplus:itemtypes/stonehammer.json",
+		"dependsOn": [ { "modid": "smithingplus" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "smithingplus:itemtypes/stonehammer.json",
+		"dependsOn": [ { "modid": "smithingplus" } ]
+	}
+]
