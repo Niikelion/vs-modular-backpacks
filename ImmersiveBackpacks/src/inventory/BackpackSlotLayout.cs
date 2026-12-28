@@ -14,6 +14,33 @@ public static class BackpackSlotLayout
 
     public record SlotSpec(EnumItemStorageFlags Flags, TagSet Tags, string Color);
 
+    /// <summary>Who owns one slot of a bag's cargo.</summary>
+    /// <param name="PointCode">The attachment point whose addon adds the slot; null for one of the bag's own
+    /// (base) slots.</param>
+    /// <param name="LocalIndex">The slot's index within its owner: within the addon's slots, or among the base
+    /// slots.</param>
+    /// <param name="Addon">The addon at that point; null for a base slot.</param>
+    public readonly record struct SlotOwner(string PointCode, int LocalIndex, ItemStack Addon);
+
+    /// <summary>The owner of a cargo slot, or null when the index is outside the layout.</summary>
+    /// <param name="pointCodes">Every attachment point of the bag, in layout order.</param>
+    /// <param name="addonsByPoint">The addon at each of those points, null where there is none.</param>
+    public static SlotOwner? Locate(int baseSlots, IReadOnlyList<string> pointCodes,
+        IReadOnlyList<ItemStack> addonsByPoint, int slotIndex)
+    {
+        if (slotIndex < 0) return null;
+        if (slotIndex < baseSlots) return new(null, slotIndex, null);
+
+        var ranges = AddonRanges(baseSlots, addonsByPoint);
+        for (int i = 0; i < ranges.Length && i < pointCodes.Count; i++)
+        {
+            var (offset, count) = ranges[i];
+            if (slotIndex >= offset && slotIndex < offset + count)
+                return new(pointCodes[i], slotIndex - offset, addonsByPoint[i]);
+        }
+        return null;
+    }
+
     public static int AddonSlotCount(ItemStack stack)
         => stack?.Collectible?.GetCollectibleInterface<IHeldBag>()?.GetQuantitySlots(stack) ?? 0;
 

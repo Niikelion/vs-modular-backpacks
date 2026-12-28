@@ -600,6 +600,21 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         return owned;
     }
 
+    /// <summary>The number of the bag's own slots, which come first in <see cref="Inventory"/>.</summary>
+    public int BaseSlotCount => GetBaseSlots();
+
+    /// <summary>Who owns a slot of <see cref="Inventory"/>, or null when the index is outside the layout.</summary>
+    public BackpackSlotLayout.SlotOwner? Locate(int cargoSlotIndex)
+    {
+        var codes = new string[AttachmentPoints.Length];
+        for (int i = 0; i < codes.Length; i++) codes[i] = AttachmentPoints[i].Code;
+        return BackpackSlotLayout.Locate(GetBaseSlots(), codes, AttachedItems, cargoSlotIndex);
+    }
+
+    /// <summary>The owner of each slot of <see cref="Inventory"/>: "" for a base slot, else the code of the
+    /// attachment point whose addon adds it.</summary>
+    public IReadOnlyList<string> SlotOwners() => SlotOwners(AttachedItems);
+
     // Owner key per cargo slot for a given attachment set, aligned 1:1 with BackpackSlotLayout.Build:
     // "" for a base slot, otherwise the attachment-point code that contributed the slot. Lets RebuildCargo
     // keep each item with the addon (or base) it belongs to even though an addon's slots sit mid-layout.

@@ -300,11 +300,35 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         base.OnUnloaded(api);
     }
 
-    private BackpackSlotLayout.SlotSpec[] BuildLayout(ItemStack bagStack)
+    // ---- slot layout, for add-ons --------------------------------------------
+
+    /// <summary>The number of the bag's own slots, which come first in its cargo, before any addon's.</summary>
+    public int BaseSlotCount => Attributes?["backpack"]["quantitySlots"].AsInt() ?? 0;
+
+    /// <summary>The bag's attachment points in layout order, with the categories each accepts. Built on each call;
+    /// the same points the placed bag uses.</summary>
+    public IReadOnlyList<CategoryAttachmentPoint> AttachmentPoints
+        => [.. Points().Select(slot => new CategoryAttachmentPoint(slot))];
+
+    /// <summary>Who owns a slot of this bag stack's cargo (the index <see cref="GetOrCreateSlots"/> gives it), or
+    /// null when the index is outside the layout.</summary>
+    public BackpackSlotLayout.SlotOwner? Locate(ItemStack bagStack, int slotIndex)
     {
-        int baseSlots = Attributes?["backpack"]["quantitySlots"].AsInt() ?? 0;
-        return BackpackSlotLayout.Build(Attributes, baseSlots, ReadAddons(bagStack));
+        var points = Points();
+        var addonsTree = BackpackSaveData.GetAddons(bagStack?.Attributes);
+        var codes = new string[points.Length];
+        var addons = new ItemStack[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            codes[i] = points[i].Code;
+            addons[i] = addonsTree?.GetItemstack(points[i].Code);
+            addons[i]?.ResolveBlockOrItem(api.World);
+        }
+        return BackpackSlotLayout.Locate(BaseSlotCount, codes, addons, slotIndex);
     }
+
+    private BackpackSlotLayout.SlotSpec[] BuildLayout(ItemStack bagStack)
+        => BackpackSlotLayout.Build(Attributes, BaseSlotCount, ReadAddons(bagStack));
 
     private JsonObject PointConfig => Attributes?["immersiveBackpack"]["attachmentPoints"];
 
