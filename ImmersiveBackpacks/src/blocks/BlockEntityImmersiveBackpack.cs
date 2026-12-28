@@ -48,6 +48,30 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     /// </summary>
     public ITreeAttribute ForeignStackAttributes { get; private set; } = new TreeAttribute();
 
+    /// <summary>
+    /// Raised on both sides each time a placed bag replaces its cargo inventory: when it is placed or loaded, when
+    /// an addon changes the slot layout, and when a sync brings a new layout. Handlers that hook the inventory
+    /// (its <c>SlotModified</c> or <c>OnAcquireTransitionSpeed</c>, say) re-attach here. During a chunk load the
+    /// block entity's Api may still be null.
+    /// </summary>
+    public static event Action<BlockEntityImmersiveBackpack> CargoInventoryChanged;
+
+    /// <summary>Raised on the server after an addon is attached to a placed bag: the bag, the point code and the
+    /// addon stack as it is now stored.</summary>
+    public static event Action<BlockEntityImmersiveBackpack, string, ItemStack> AddonAttached;
+
+    /// <summary>Raised on the server after an addon is taken off a placed bag: the bag, the point code and a copy of
+    /// the addon stack as it was handed to the player.</summary>
+    public static event Action<BlockEntityImmersiveBackpack, string, ItemStack> AddonDetached;
+
+    /// <summary>The placed bag whose cargo inventory this is, or null when it is not one.</summary>
+    public static BlockEntityImmersiveBackpack FromInventory(IInventory inventory, IWorldAccessor world)
+        => inventory is InventoryBase { Pos: { } pos }
+           && world?.BlockAccessor.GetBlockEntity(pos) is BlockEntityImmersiveBackpack be
+           && be.Inventory == inventory
+            ? be
+            : null;
+
     // Horizontal placement orientation (radians), applied by the renderer.
     public float MeshAngleRad { get; set; }
 
@@ -128,6 +152,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         }
 
         cargoInv = NewCargoInv(Layout(), initializeInventory);
+        CargoInventoryChanged?.Invoke(this);
 
         var slotsTree = BackpackSaveData.GetHeldSlots(stack.Attributes);
         if (slotsTree != null)
@@ -275,6 +300,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
         SyncLiveNodes();
         OnAttachmentContentChanged();
+        AddonAttached?.Invoke(this, point.Code, addon);
     }
 
     private void Detach(int pointIndex, IPlayer byPlayer)
@@ -288,10 +314,12 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             StoreCargoIntoAddon(addon, point.Code);
 
         addon.Attributes.RemoveAttribute(BackpackLight.LightOffAttribute);
+        var detached = AddonDetached == null ? null : addon.Clone();   // giving it may merge it into another stack
         Expel(addon, byPlayer);
         AttachedItems[pointIndex] = null;
         RebuildCargo(oldAttached, byPlayer);
         OnAttachmentContentChanged();
+        if (detached != null) AddonDetached?.Invoke(this, point.Code, detached);
     }
 
     // The single coarse re-derive after an attachment's content changes (attach/detach or nested content):
@@ -552,6 +580,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
         if (initialize && Api != null)
             inv.LateInitialize(InventoryClassName + "-" + Pos.X + "/" + Pos.Y + "/" + Pos.Z, Api);
+        // Vanilla sets this once, in Initialize, on the inventory of that moment; FromInventory needs it on each.
+        if (Pos != null) inv.Pos = Pos.Copy();
 
         // A toolstrap renders the tools in the cargo slots it owns, so a cargo edit can change the model. Mark
         // the renderer dirty (client-only; renderer is null server-side) — its reconcile keys on each addon's
@@ -675,6 +705,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     {
         var old = cargoInv;
         cargoInv = newInv;
+        CargoInventoryChanged?.Invoke(this);
         if (Api?.Side != EnumAppSide.Server || old == null) return;
 
         string[] viewers = [.. old.openedByPlayerGUIds ?? []];
@@ -759,7 +790,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         var layout = BackpackSlotLayout.Build(item?.Attributes, baseSlots, AttachedItems);
         bool layoutChanged = !LayoutEquals(cargoLayout, layout);
         if (layoutChanged)
+        {
             cargoInv = NewCargoInv(layout);
+            CargoInventoryChanged?.Invoke(this);
+        }
 
         base.FromTreeAttributes(tree, worldForResolving);
         renderer?.MarkDirty();
