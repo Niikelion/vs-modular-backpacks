@@ -157,7 +157,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         var slotsTree = BackpackSaveData.GetHeldSlots(stack.Attributes);
         if (slotsTree != null)
         {
-            for (int i = 0; i < cargoInv.Count; i++)
+            int realSlots = BackpackSlotLayout.RealSlotCount(cargoLayout);
+            for (int i = 0; i < realSlots; i++)
             {
                 var s = (slotsTree["slot-" + i] as ItemstackAttribute)?.value;
                 if (s == null) continue;
@@ -165,6 +166,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
                 cargoInv[i].Itemstack = s;
             }
         }
+        FillSlotPoints(cargoInv, cargoLayout);
 
         SyncLiveNodes();
         UpdateEmittedLight();
@@ -216,8 +218,108 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             return true;
         }
 
-        if (Api.Side == EnumAppSide.Server)
+        // A plain click on a slot point hangs, takes or swaps its occupant when it can, and otherwise picks the
+        // pack up as before: an empty hand on an empty point, or an item that doesn't go there.
+        if (Api.Side == EnumAppSide.Server && !TryInteractWithSlotPoint(pointIndex, byPlayer))
             PickUp(byPlayer);
+        return true;
+    }
+
+    // ---- slot points --------------------------------------------------------------------------------------
+    // A slot point shows its occupant as one extra cargo slot, after every other one. AttachedItems stays the one
+    // place the occupant is stored: the slot mirrors it, and a change made through the slot is written back to it.
+
+    // The slot specs of this bag's slot points, in point order (BackpackSlotLayout.SlotPointSpecs).
+    private BackpackSlotLayout.SlotSpec[] slotPointSpecs = [];
+
+    private int PointIndexOf(string code)
+    {
+        for (int i = 0; i < AttachmentPoints.Length; i++)
+            if (AttachmentPoints[i].Code == code) return i;
+        return -1;
+    }
+
+    // The cargo slot that shows the given point, or -1 when it is not a slot point.
+    private int SlotPointCargoIndex(int pointIndex)
+    {
+        if (pointIndex < 0 || pointIndex >= AttachmentPoints.Length || cargoLayout == null) return -1;
+        string code = AttachmentPoints[pointIndex].Code;
+        for (int i = BackpackSlotLayout.RealSlotCount(cargoLayout); i < cargoLayout.Length; i++)
+            if (cargoLayout[i].PointCode == code) return i;
+        return -1;
+    }
+
+    // Mirror AttachedItems into the slot points' slots. Direct assignment raises no SlotModified, so nothing
+    // comes back through OnSlotPointModified.
+    private void FillSlotPoints(InventoryGeneric inv, BackpackSlotLayout.SlotSpec[] layout)
+    {
+        if (inv == null || layout == null) return;
+        for (int i = BackpackSlotLayout.RealSlotCount(layout); i < layout.Length && i < inv.Count; i++)
+        {
+            int point = PointIndexOf(layout[i].PointCode);
+            inv[i].Itemstack = point >= 0 ? AttachedItems[point] : null;
+        }
+    }
+
+    // Whether the stack may be the occupant of a slot point: the slot's tags let it in, and the point's
+    // categories must accept it too. An addon with slots of its own would change the layout, so it never may.
+    private bool SlotPointAccepts(int pointIndex, ItemStack stack)
+        => stack != null
+           && BackpackSlotLayout.AddonSlotCount(stack) == 0
+           && AttachmentFactory.For(stack, Api.World) is { } candidate
+           && AttachmentPoints[pointIndex].Accepts(candidate);
+
+    // An item was put into, or taken out of, a slot point's slot: attach or detach it.
+    private void OnSlotPointModified(InventoryGeneric inv, int slotId, string pointCode)
+    {
+        if (Api?.Side != EnumAppSide.Server || inv != cargoInv) return;
+        int pointIndex = PointIndexOf(pointCode);
+        if (pointIndex < 0) return;
+
+        var stack = inv[slotId].Itemstack;
+        var previous = AttachedItems[pointIndex];
+        if (stack == previous) return;
+
+        // Its tag let it in, but the point won't take it: it drops at the block. Whatever was there before has
+        // already left the slot (to the player's cursor, say), so the point is empty now.
+        bool rejected = stack != null && !SlotPointAccepts(pointIndex, stack);
+        if (rejected)
+        {
+            AttachmentLog.WarnOnce(Api, $"{stack.Collectible.Code} has the tag of point {pointCode} on "
+                + $"{BackpackItemCode}, but not a category it accepts, or it adds slots of its own.");
+            inv[slotId].Itemstack = null;
+        }
+
+        var attached = rejected ? null : stack;
+        AttachedItems[pointIndex] = attached;
+        SyncLiveNodes();
+        OnAttachmentContentChanged();
+
+        if (rejected)
+        {
+            inv[slotId].MarkDirty();   // comes back here with an empty slot and an empty point, and stops
+            Expel(stack, null);
+        }
+        if (previous != null) AddonDetached?.Invoke(this, pointCode, previous.Clone());
+        if (attached != null) AddonAttached?.Invoke(this, pointCode, attached);
+    }
+
+    internal HolderInteraction.Action SlotPointActionAt(int pointIndex, ItemSlot activeSlot)
+    {
+        int slot = SlotPointCargoIndex(pointIndex);
+        if (slot < 0 || activeSlot == null) return HolderInteraction.Action.None;
+        var content = cargoInv[slot];
+        return HolderInteraction.Pending(activeSlot, content,
+            held => content.CanHold(new DummySlot(held)) && SlotPointAccepts(pointIndex, held));
+    }
+
+    private bool TryInteractWithSlotPoint(int pointIndex, IPlayer byPlayer)
+    {
+        var activeSlot = byPlayer.InventoryManager.ActiveHotbarSlot;
+        var action = SlotPointActionAt(pointIndex, activeSlot);
+        if (action == HolderInteraction.Action.None) return false;
+        // The slot's SlotModified does the attaching or detaching.
+        HolderInteraction.Run(Api.World, activeSlot, cargoInv[SlotPointCargoIndex(pointIndex)], action);
         return true;
     }
 
@@ -555,9 +657,11 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             BackpackSaveData.SetAddons(stack.Attributes, addonsTree);
         }
 
-        // Vanilla IHeldBag layout (backpack -> slots -> slot-{i}) so the worn bag reads the same cargo.
+        // Vanilla IHeldBag layout (backpack -> slots -> slot-{i}) so the worn bag reads the same cargo. Slot points'
+        // slots are left out: their occupants already travel in placed_addons.
         var slotsTree = new TreeAttribute();
-        for (int i = 0; i < cargoInv.Count; i++)
+        int realSlots = cargoLayout == null ? cargoInv.Count : BackpackSlotLayout.RealSlotCount(cargoLayout);
+        for (int i = 0; i < realSlots && i < cargoInv.Count; i++)
             slotsTree["slot-" + i] = new ItemstackAttribute(cargoInv[i].Itemstack);
         BackpackSaveData.SetHeldSlots(stack.Attributes, slotsTree);
 
@@ -567,7 +671,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     // Slot layout (base slots + addon slots, each with its vanilla flags/tags/color) shared with the worn-bag
     // IHeldBag implementation so the placed dialog and the worn bag look and store identically.
     private BackpackSlotLayout.SlotSpec[] Layout()
-        => BackpackSlotLayout.Build(BagAttributes(), GetBaseSlots(), AttachedItems);
+        => BackpackSlotLayout.Build(BagAttributes(), GetBaseSlots(), AttachedItems, slotPointSpecs);
 
     private InventoryGeneric NewCargoInv(BackpackSlotLayout.SlotSpec[] layout, bool initialize = true)
     {
@@ -588,8 +692,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         // RenderKey, so only the addon whose cargo changed re-meshes, not all of them. On the server, also
         // push the BE state so a cargo edit by ANY player (e.g. a remote client's dialog) reaches other clients
         // - without this the rendered tools and other clients' view stay stale until they reopen the dialog.
-        inv.SlotModified += _ =>
+        inv.SlotModified += slotId =>
         {
+            string pointCode = slotId < layout.Length ? layout[slotId].PointCode : null;
+            if (pointCode != null) OnSlotPointModified(inv, slotId, pointCode);
             renderer?.MarkDirty();
             if (Api?.Side == EnumAppSide.Server) MarkDirty(true);
         };
@@ -638,12 +744,19 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     {
         var codes = new string[AttachmentPoints.Length];
         for (int i = 0; i < codes.Length; i++) codes[i] = AttachmentPoints[i].Code;
-        return BackpackSlotLayout.Locate(GetBaseSlots(), codes, AttachedItems, cargoSlotIndex);
+        var slotPointCodes = new string[slotPointSpecs.Length];
+        for (int i = 0; i < slotPointCodes.Length; i++) slotPointCodes[i] = slotPointSpecs[i].PointCode;
+        return BackpackSlotLayout.Locate(GetBaseSlots(), codes, AttachedItems, cargoSlotIndex, slotPointCodes);
     }
 
     /// <summary>The owner of each slot of <see cref="Inventory"/>: "" for a base slot, else the code of the
-    /// attachment point whose addon adds it.</summary>
-    public IReadOnlyList<string> SlotOwners() => SlotOwners(AttachedItems);
+    /// attachment point whose addon adds it, or, for the slots after those, of the slot point it shows.</summary>
+    public IReadOnlyList<string> SlotOwners()
+    {
+        var owners = SlotOwners(AttachedItems);
+        foreach (var spec in slotPointSpecs) owners.Add(spec.PointCode);
+        return owners;
+    }
 
     // Owner key per cargo slot for a given attachment set, aligned 1:1 with BackpackSlotLayout.Build:
     // "" for a base slot, otherwise the attachment-point code that contributed the slot. Lets RebuildCargo
@@ -678,11 +791,13 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             slots.Add(i);
         }
 
-        // Every stack keeps its position within its owner, so a tool stays in the loop it was put in.
+        // Every stack keeps its position within its owner, so a tool stays in the loop it was put in. Slot points'
+        // slots, after the others, are skipped: their occupants live in AttachedItems and are mirrored below.
         var seen = new Dictionary<string, int>();
         int oldCount = cargoInv?.Count ?? 0;
         for (int oldIdx = 0; oldIdx < oldCount; oldIdx++)
         {
+            if (oldIdx >= oldOwners.Count && oldIdx - oldOwners.Count < slotPointSpecs.Length) continue;
             string owner = oldIdx < oldOwners.Count ? oldOwners[oldIdx] : "";
             int pos = seen.GetValueOrDefault(owner, 0);
             seen[owner] = pos + 1;
@@ -696,6 +811,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
                 Expel(stack, byPlayer);
         }
 
+        // Before the swap, which shows the new inventory to anyone who has the bag open.
+        FillSlotPoints(newInv, cargoLayout);
         SwapCargo(newInv);
     }
 
@@ -733,15 +850,18 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (pointsJson is not { Exists: true })
         {
             AttachmentPoints = [];
+            slotPointSpecs = [];
             return;
         }
 
         // Use the passed api: during FromTreeAttributes the BE's own Api is not set yet.
         string shapeBase = (coll as Item)?.Shape?.Base?.ToString() ?? (coll as Block)?.Shape?.Base?.ToString();
+        var slots = SlotDataLoader.Load(api, coll, pointsJson, shapeBase);
         var points = new List<CategoryAttachmentPoint>();
-        foreach (var slot in SlotDataLoader.Load(api, coll, pointsJson, shapeBase))
+        foreach (var slot in slots)
             points.Add(new CategoryAttachmentPoint(slot));
         AttachmentPoints = [.. points];
+        slotPointSpecs = BackpackSlotLayout.SlotPointSpecs(api, coll, slots);
     }
 
     public override void ToTreeAttributes(ITreeAttribute tree)
@@ -787,7 +907,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         int baseSlots = item?.Attributes?["backpack"]?["quantitySlots"]?.AsInt(0) ?? 0;
         // Rebuild on any layout change, not just a slot-count change, so swapping an addon for another with the
         // same count but different flags/tags/color refreshes each slot on the client.
-        var layout = BackpackSlotLayout.Build(item?.Attributes, baseSlots, AttachedItems);
+        var layout = BackpackSlotLayout.Build(item?.Attributes, baseSlots, AttachedItems, slotPointSpecs);
         bool layoutChanged = !LayoutEquals(cargoLayout, layout);
         if (layoutChanged)
         {
@@ -796,6 +916,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         }
 
         base.FromTreeAttributes(tree, worldForResolving);
+        // The saved inventory holds a copy of each slot point's occupant too; placed_addons is what counts.
+        FillSlotPoints(cargoInv, cargoLayout);
         renderer?.MarkDirty();
 
         // Attachment changes are processed server-side and reach the client only through this sync. The

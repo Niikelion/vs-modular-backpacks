@@ -63,7 +63,8 @@ public class EntityBehaviorBackpackLight(Entity entity) : EntityBehavior(entity)
 
     // Vanilla re-broadcasts a player's backpack to other clients only when a whole bag is added/removed
     // (InventoryPlayerBackpacks.OnItemSlotModified), never when a worn bag's CONTENTS change - so a tool
-    // placed on a worn toolstrap never reaches observers. Re-broadcast on any worn-cargo change so remote
+    // placed on a worn toolstrap, or a lantern put on through its slot, never reaches observers. Re-broadcast on
+    // any worn-cargo or worn-addon change so remote
     // clients receive the updated bag stacks (whose full attributes carry backpack.slots); their worn shape
     // then re-tesselates via SyncWornShape's cargo hash. Server-only, throttled to this 0.5s tick.
     private void BroadcastWornCargoIfChanged()
@@ -76,8 +77,10 @@ public class EntityBehaviorBackpackLight(Entity entity) : EntityBehavior(entity)
         int n = Math.Min(4, inv.Count);
         for (int i = 0; i < n; i++)
         {
-            var slots = BackpackSaveData.GetHeldSlots(inv[i]?.Itemstack?.Attributes);
-            sig = sig * 31 + BackpackSlotLayout.CargoHash(slots);
+            var attributes = inv[i]?.Itemstack?.Attributes;
+            sig = sig * 31 + BackpackSlotLayout.CargoHash(BackpackSaveData.GetHeldSlots(attributes));
+            // A lantern or shield swapped through a slot point's slot changes placed_addons only.
+            sig = sig * 31 + (BackpackSaveData.GetAddons(attributes)?.GetHashCode() ?? 0);
         }
 
         if (sig == lastCargoSig) return;

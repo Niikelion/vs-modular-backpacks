@@ -204,12 +204,25 @@ public class BlockImmersiveBackpack : Block, ICustomSelectionBoxRender
             interactionActive = true;
         }
 
+        // A slot point: a plain click hangs, takes or swaps its occupant when it can, else picks the pack up.
+        string slotPointHelp = interactionActive || nestedTarget || be == null
+            ? null
+            : HolderInteraction.HelpCode(be.SlotPointActionAt(pointIndex, activeSlot));
+
         if (interactionActive)
         {
             var context = be.InteractionContext(activeInteraction, activeSlot);
             interactions.Add(new()
             {
                 ActionLangCode = activeInteraction.Interaction.GetInteractionHelpCode(context),
+                MouseButton = EnumMouseButton.Right
+            });
+        }
+        else if (slotPointHelp != null)
+        {
+            interactions.Add(new()
+            {
+                ActionLangCode = slotPointHelp,
                 MouseButton = EnumMouseButton.Right
             });
         }

@@ -81,11 +81,21 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
     {
         var specs = BuildLayout(bagstack);
         var slots = SlotsTree(bagstack, create: true);
+        var addons = BackpackSaveData.GetAddons(bagstack.Attributes);
 
         var list = new List<ItemSlotBagContent>(specs.Length);
         for (int i = 0; i < specs.Length; i++)
         {
             var slot = BackpackSlotLayout.CreateBagSlot(parentinv, bagIndex, i, specs[i]);
+            if (specs[i].PointCode != null)
+            {
+                // A slot point's slot shows the point's occupant, which stays in placed_addons.
+                slot.Itemstack = addons?.GetItemstack(specs[i].PointCode);
+                slot.Itemstack?.ResolveBlockOrItem(world);
+                list.Add(slot);
+                continue;
+            }
+
             string key = "slot-" + i;
             if (slots[key] is ItemstackAttribute { value: { } stored })
             {
@@ -106,7 +116,8 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         var slots = SlotsTree(bagstack, create: false);
         if (slots == null) return null;
 
-        int n = BuildLayout(bagstack).Length;
+        // A slot point's occupant is part of the bag, as any attachment is, not its cargo.
+        int n = BackpackSlotLayout.RealSlotCount(BuildLayout(bagstack));
         var contents = new ItemStack[n];
         for (int i = 0; i < n; i++)
         {
@@ -118,8 +129,29 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
     }
 
     public void Store(ItemStack bagstack, ItemSlotBagContent slot)
-        => SlotsTree(bagstack, create: true)["slot-" + slot.SlotIndex]
-            = new ItemstackAttribute(slot.Itemstack);
+    {
+        var specs = BuildLayout(bagstack);
+        string pointCode = slot.SlotIndex < specs.Length ? specs[slot.SlotIndex].PointCode : null;
+        if (pointCode == null)
+        {
+            SlotsTree(bagstack, create: true)["slot-" + slot.SlotIndex] = new ItemstackAttribute(slot.Itemstack);
+            return;
+        }
+
+        // Putting an item into a slot point's slot attaches it there; taking it out detaches it.
+        var addons = BackpackSaveData.GetAddons(bagstack.Attributes);
+        if (addons == null) BackpackSaveData.SetAddons(bagstack.Attributes, addons = new TreeAttribute());
+        if (slot.Itemstack == null)
+        {
+            addons.RemoveAttribute(pointCode);
+            return;
+        }
+
+        if (BackpackSlotLayout.AddonSlotCount(slot.Itemstack) > 0)
+            AttachmentLog.WarnOnce(api, $"{slot.Itemstack.Collectible.Code} went into the slot of point {pointCode} "
+                + $"on {Code}, but it adds slots of its own: give its tag only to addons without slots.");
+        addons.SetItemstack(pointCode, slot.Itemstack);
+    }
 
     public void Clear(ItemStack bagstack)
     {
@@ -324,11 +356,19 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
             addons[i] = addonsTree?.GetItemstack(points[i].Code);
             addons[i]?.ResolveBlockOrItem(api.World);
         }
-        return BackpackSlotLayout.Locate(BaseSlotCount, codes, addons, slotIndex);
+        var slotPointCodes = SlotPointSpecs().Select(spec => spec.PointCode).ToArray();
+        return BackpackSlotLayout.Locate(BaseSlotCount, codes, addons, slotIndex, slotPointCodes);
     }
 
     private BackpackSlotLayout.SlotSpec[] BuildLayout(ItemStack bagStack)
-        => BackpackSlotLayout.Build(Attributes, BaseSlotCount, ReadAddons(bagStack));
+        => BackpackSlotLayout.Build(Attributes, BaseSlotCount, ReadAddons(bagStack), SlotPointSpecs());
+
+    // Read once the item is loaded: they depend only on the point config, and Store asks on every slot change.
+    private BackpackSlotLayout.SlotSpec[] slotPointSpecs;
+    private BackpackSlotLayout.SlotSpec[] SlotPointSpecs()
+        => api == null
+            ? BackpackSlotLayout.SlotPointSpecs(null, this, Points())
+            : slotPointSpecs ??= BackpackSlotLayout.SlotPointSpecs(api, this, Points());
 
     private JsonObject PointConfig => Attributes?["immersiveBackpack"]["attachmentPoints"];
 

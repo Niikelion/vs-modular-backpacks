@@ -21,7 +21,7 @@
 					{ "code": "right_pouch",       "categories": ["pouch"], "mirror": ["x"], "tags": ["right"] },
 					{ "code": "front_left_pouch",  "categories": ["pouch"], "tags": ["left"] },
 					{ "code": "front_right_pouch", "categories": ["pouch"], "mirror": ["x"], "tags": ["right"] },
-					{ "code": "lantern",           "categories": ["light", "shield"] },
+					{ "code": "lantern",           "categories": ["light", "shield"], "slot": { "color": "#e8c36a" } },
 					{ "code": "left_strap",        "categories": ["toolstrap"], "tags": ["left"] },
 					{ "code": "right_strap",       "categories": ["toolstrap"], "mirror": ["z"], "tags": ["right"] }
 				]
@@ -36,7 +36,7 @@
 					  "slots": ["lower_front_left", "lower_front_right"], "categories": ["bedroll", "sack"] },
 					{ "code": "upper_left_pouch",  "categories": ["pouch"], "tags": ["left"] },
 					{ "code": "upper_right_pouch", "categories": ["pouch"], "mirror": ["x"], "tags": ["right"] },
-					{ "code": "lantern",           "categories": ["light", "shield"] },
+					{ "code": "lantern",           "categories": ["light", "shield"], "slot": { "color": "#e8c36a" } },
 					{ "code": "toolstrap_top",     "categories": ["toolstrap", "bedroll"] },
 					{ "code": "toolstrap_left",    "categories": ["toolstrap"], "tags": ["left"] },
 					{ "code": "toolstrap_right",   "categories": ["toolstrap"], "mirror": ["z"], "tags": ["right"] }

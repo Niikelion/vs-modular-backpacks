@@ -41,6 +41,7 @@
 		"value": { "category": "light" },
 		"file": "game:blocktypes/metal/lantern.json"
 	},
+	{ "op": "addmerge", "path": "/tags", "value": [ "light" ], "file": "game:blocktypes/metal/lantern.json" },
 	{
 		"op": "add",
 		"path": "/attributes/immersiveAttachedTransform",
@@ -72,6 +73,7 @@
 		"value": { "category": "shield", "origin": [ 0.09, 0.03, 0.19 ] },
 		"file": "game:itemtypes/tool/shield.json"
 	},
+	{ "op": "addmerge", "path": "/tags", "value": [ "shield" ], "file": "game:itemtypes/tool/shield.json" },
 	{
 		"op": "add",
 		"path": "/attributes/immersiveAttachedTransform",
@@ -84,6 +86,7 @@
 		"value": { "category": "shield", "origin": [ 0.06, 0.06, 0.2 ] },
 		"file": "game:itemtypes/tool/roundshield.json"
 	},
+	{ "op": "addmerge", "path": "/tags", "value": [ "shield" ], "file": "game:itemtypes/tool/roundshield.json" },
 	{
 		"op": "add",
 		"path": "/attributes/immersiveAttachedTransform",
