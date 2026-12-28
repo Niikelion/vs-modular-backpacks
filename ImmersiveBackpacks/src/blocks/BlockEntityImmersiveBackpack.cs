@@ -35,6 +35,19 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     public CategoryAttachmentPoint[] AttachmentPoints { get; private set; } = [];
     public ItemStack[] AttachedItems { get; private set; } = [];
 
+    // Bag-stack attributes this block rebuilds itself, so they are not carried over verbatim. Deven's hide flag
+    // only means something while the bag is selected in hand, so it is not carried over either, as before.
+    private static readonly string[] ManagedStackAttributes =
+        [BackpackSaveData.AddonsKey, BackpackSaveData.BackpackKey, "immersiveBackpacksHideAttachmentWhileSelected"];
+    private const string ForeignStackAttributesKey = "foreignStackAttributes";
+
+    /// <summary>
+    /// The attributes of the placed bag stack that this mod does not manage (a name, a dye, another mod's data),
+    /// kept as they were and put back on the stack the bag drops as. Add-on mods may read and change it while the
+    /// bag is placed; call <c>MarkDirty(true)</c> after a change so it is saved and synced.
+    /// </summary>
+    public ITreeAttribute ForeignStackAttributes { get; private set; } = new TreeAttribute();
+
     // Horizontal placement orientation (radians), applied by the renderer.
     public float MeshAngleRad { get; set; }
 
@@ -96,6 +109,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         BackpackItemCode = stack.Collectible.Code;
         LoadAttachmentConfig(Api, stack.Collectible);
         AttachedItems = new ItemStack[AttachmentPoints.Length];
+
+        var foreign = stack.Attributes.Clone();
+        foreach (string key in ManagedStackAttributes) foreign.RemoveAttribute(key);
+        ForeignStackAttributes = foreign;
 
         var addonsTree = BackpackSaveData.GetAddons(stack.Attributes);
         if (addonsTree != null)
@@ -494,6 +511,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (item == null) return null;
         var stack = new ItemStack(item);
 
+        // Before the managed keys below, so they always win.
+        foreach (var (key, value) in ForeignStackAttributes)
+            stack.Attributes[key] = value.Clone();
+
         if (AttachedItems.Length > 0)
         {
             var addonsTree = new TreeAttribute();
@@ -682,6 +703,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
         tree.SetString("backpackItemCode", BackpackItemCode?.ToString() ?? "");
         tree.SetFloat("meshAngle", MeshAngleRad);
+        tree[ForeignStackAttributesKey] = ForeignStackAttributes.Clone();
 
         var addonsTree = new TreeAttribute();
         for (int i = 0; i < AttachmentPoints.Length; i++)
@@ -696,6 +718,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     {
         BackpackItemCode = new(tree.GetString("backpackItemCode", "game:linensack"));
         MeshAngleRad = tree.GetFloat("meshAngle", 0f);
+        // Bags placed before this key existed have none to restore, so an empty tree loses nothing.
+        ForeignStackAttributes = tree.GetTreeAttribute(ForeignStackAttributesKey)?.Clone() ?? new TreeAttribute();
         var item = worldForResolving.GetItem(BackpackItemCode);
         if (item != null) LoadAttachmentConfig(worldForResolving.Api, item);
 
