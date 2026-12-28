@@ -287,6 +287,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (addon.Collectible?.GetCollectibleInterface<IHeldBag>() != null)
             StoreCargoIntoAddon(addon, point.Code);
 
+        addon.Attributes.RemoveAttribute(BackpackLight.LightOffAttribute);
         Expel(addon, byPlayer);
         AttachedItems[pointIndex] = null;
         RebuildCargo(oldAttached, byPlayer);
