@@ -60,10 +60,23 @@ public static class BackpackSlotLayout
         {
             int count = AddonSlotCount(stack);
             if (count <= 0) continue;
-            var spec = AddonSpec(stack);
-            for (int i = 0; i < count; i++) list.Add(spec);
+            var perSlot = AddonSlotSpecs(stack, count);
+            if (perSlot != null) list.AddRange(perSlot);
+            else
+            {
+                var spec = AddonSpec(stack);
+                for (int i = 0; i < count; i++) list.Add(spec);
+            }
         }
         return list.ToArray();
+    }
+
+    // A module's own per-slot specs, or null to give every slot the single IHeldBag spec. A result of the wrong
+    // length is ignored rather than trusted: the slot count is what the cargo layout is built from.
+    private static SlotSpec[] AddonSlotSpecs(ItemStack stack, int count)
+    {
+        var specs = stack.Collectible.GetCollectibleInterface<IModuleSlotSpecs>()?.GetSlotSpecs(stack);
+        return specs != null && specs.Length == count ? specs : null;
     }
 
     public static ItemSlotBagContent CreateBagSlot(InventoryBase inv, int bagIndex, int slotIndex, SlotSpec spec)
