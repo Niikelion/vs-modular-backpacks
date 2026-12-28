@@ -27,6 +27,10 @@ internal static class ApiRobustnessTests
         SpoilageDoesNotCountAsACargoChange();
         StackTexturesFollowTheStack();
         SwappedCargoLeavesNothingBehind();
+        OldArrayTransformsStillWork();
+        BadPointTransformKeepsThePoint();
+        BrokenAddonDoesNotStopAiming();
+        BagAddonKeepsWhatItWrites();
         Console.WriteLine("Attachment API robustness checks passed.");
     }
 
@@ -246,6 +250,74 @@ internal static class ApiRobustnessTests
             "The old inventory must not keep a second reference to the cargo.");
     }
 
+    private static void OldArrayTransformsStillWork()
+    {
+        var old = AttachmentTransform.FromModelTransform(JsonObject.FromJson(
+            """{ "scale": 0.5, "offset": [1, 2, 3], "rotation": [0, 90, 0] }"""));
+        Assert(old is { Scale: 0.5f, Offset: [1f, 2f, 3f], Rotation: [0f, 90f, 0f] }, "The 1.7 array form must be read.");
+        var partial = AttachmentTransform.FromModelTransform(JsonObject.FromJson("""{ "rotation": [0, 90, 0] }"""));
+        Assert(partial is { Scale: 1f, Offset: [0f, 0f, 0f], Rotation: [0f, 90f, 0f] }, "A partial array form must get defaults.");
+    }
+
+    private static void BadPointTransformKeepsThePoint()
+    {
+        var (api, warnings) = LoggingApi();
+        var item = ItemWith("""[ { "code": "a", "hitbox": [0,0,0,1,1,1], "placed": { "rotation": "sideways" } } ]""");
+        Assert(SlotDataLoader.Load(api, item, item.Attributes["points"]).Single().Transform.Scale == 1f && warnings.Count == 1,
+            "A point must survive an unreadable transform, or the addon saved there is lost.");
+        Assert(new ToolStorageAttachmentPoint(new("a", new(), new(), new(), default, false, [], [],
+            JsonObject.FromJson("""{ "interactionColor": "#fff" }"""))).GetInteractionColor(default) != null,
+            "A bad colour must give the default one.");
+    }
+
+    private static (BlockEntityImmersiveBackpack bag, TestContext context) PlacedBagWith(Item addon)
+    {
+        var context = TestContext.Create();
+        var bag = context.NewBlockEntity();
+        bag.InitForTest(context, new ItemStack(addon));
+        return (bag, context);
+    }
+
+    private static void BrokenAddonDoesNotStopAiming()
+    {
+        var brokenPoints = new NodeBagItem((stack, _) => new FakeNode(stack, null!, _ => null));
+        Assert(PlacedBagWith(brokenPoints).bag.InteractionTargets().Count == 0, "An addon with broken points has no targets.");
+
+        var brokenInteraction = new NodeBagItem((stack, _) => new FakeNode(stack, [new BrokenPoint()], _ => null));
+        var (bag, _) = PlacedBagWith(brokenInteraction);
+        var target = bag.InteractionTargets().Single();
+        var context = bag.InteractionContext(target, new DummySlot());
+        Assert(!bag.IsActive(target, context) && bag.InteractionColor(target, context) == null
+            && bag.InteractionHelpCode(target, context) == null, "A throwing interaction must count as inactive.");
+        Assert(bag.HasInteractiveAttachmentContentAt(0), "Its box must still claim the click.");
+    }
+
+    private static void BagAddonKeepsWhatItWrites()
+    {
+        StatefulNode? live = null;
+        var (bag, _) = PlacedBagWith(new NodeBagItem((stack, _) => live = new StatefulNode(stack)));
+        live = null;
+        typeof(BlockEntityImmersiveBackpack).GetMethod("SyncLiveNodes", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bag, []);
+        live!.Write(5);
+
+        var saved = new TreeAttribute();
+        bag.ToTreeAttributes(saved);
+        var stack = BackpackSaveData.GetAddons(saved)!.GetItemstack("left");
+        Assert(stack.Attributes.GetInt("charge") == 5, "State written by a bag addon must be saved.");
+        Assert(!stack.Attributes.HasAttribute(BackpackSaveData.BackpackKey), "The cargo must stay with the bag, or it is saved twice.");
+    }
+
+    private static void InitForTest(this BlockEntityImmersiveBackpack bag, TestContext context, ItemStack addon)
+    {
+        bag.Api = context.Api;
+        bag.InitFromItemStack(new ItemStack(context.Bag), initializeInventory: false);
+        bag.AttachedItems[0] = addon;
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        var type = typeof(BlockEntityImmersiveBackpack);
+        var layout = type.GetMethod("Layout", hidden)!.Invoke(bag, []);
+        type.GetField("cargoInv", hidden)!.SetValue(bag, type.GetMethod("NewCargoInv", hidden)!.Invoke(bag, [layout, false]));
+    }
+
     private static (ICoreAPI api, List<string> warnings) LoggingApi()
     {
         var warnings = new List<string>();
@@ -316,6 +388,32 @@ internal static class ApiRobustnessTests
         public Shape GetShape(ICoreAPI api) => broken
             ? throw new InvalidOperationException("no shape")
             : new() { Elements = [new ShapeElement { Name = "addon", From = [0, 0, 0], To = [1, 1, 1] }] };
+    }
+
+    private sealed class StatefulNode(ItemStack stack) : AttachmentBase(stack)
+    {
+        public override IReadOnlyList<IAttachmentPoint> Points => [];
+        public override IAttachment? GetAttached(string pointCode) => null;
+        public void Write(int charge)
+        {
+            Stack.Attributes.SetInt("charge", charge);
+            Invalidate();
+        }
+    }
+
+    private sealed class BrokenPoint() : AttachmentPointBase("bad", new Cuboidf()), IAttachmentPointInteraction
+    {
+        public override bool Accepts(IAttachment attachment) => throw new InvalidOperationException();
+        public bool IsInteractionActive(in AttachmentPointInteractionContext context) => throw new InvalidOperationException();
+        public Vec4f GetInteractionColor(in AttachmentPointInteractionContext context) => throw new InvalidOperationException();
+        public string GetInteractionHelpCode(in AttachmentPointInteractionContext context) => throw new InvalidOperationException();
+        public AttachmentPointInteractionResult OnInteract(in AttachmentPointInteractionContext context) => throw new InvalidOperationException();
+    }
+
+    private sealed class NodeBagItem(System.Func<ItemStack, IWorldAccessor, IAttachment> build)
+        : TestHeldBagItem(203, "node-bag"), IAttachmentBuilder
+    {
+        public IAttachment Build(ItemStack stack, IWorldAccessor world) => build(stack, world);
     }
 
     private sealed class BrokenBuilderItem : Item, IAttachmentBuilder

@@ -1,5 +1,4 @@
 #nullable enable
-using System;
 using System.Globalization;
 using ImmersiveModularBackpacks.Attachments;
 using Vintagestory.API.MathTools;
@@ -10,7 +9,9 @@ namespace ImmersiveBackpacks.points;
 internal sealed class ToolStorageAttachmentPoint(in SlotData slot)
     : CategoryAttachmentPoint(slot), IAttachmentPointInteraction
 {
-    private readonly Vec4f interactionColor = ParseColor(slot.Config["interactionColor"].AsString("#b3975b"));
+    private static readonly Vec4f defaultColor = new(0xb3 / 255f, 0x97 / 255f, 0x5b / 255f, 0.55f);
+
+    private readonly Vec4f interactionColor = ParseColor(slot.Config["interactionColor"].AsString());
 
     public bool IsInteractionActive(in AttachmentPointInteractionContext context)
     {
@@ -46,12 +47,13 @@ internal sealed class ToolStorageAttachmentPoint(in SlotData slot)
             : AttachmentPointInteractionResult.Handled;
     }
 
-    private static Vec4f ParseColor(string value)
+    /// <summary>Reads <c>#RRGGBB</c>; anything else gives the default colour.</summary>
+    private static Vec4f ParseColor(string? value)
     {
         string hex = value?.Trim().TrimStart('#') ?? "";
         if (hex.Length != 6 || !uint.TryParse(hex, NumberStyles.HexNumber,
                 CultureInfo.InvariantCulture, out uint rgb))
-            throw new FormatException($"Invalid interaction color '{value}'. Expected #RRGGBB.");
+            return defaultColor;
 
         return new(
             ((rgb >> 16) & 0xff) / 255f,

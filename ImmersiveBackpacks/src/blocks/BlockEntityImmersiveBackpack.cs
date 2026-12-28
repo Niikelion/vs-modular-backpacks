@@ -142,7 +142,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         // consume it so a held placeable addon can't place itself against the bag; only a point box attaches.
         if (byPlayer.Entity.Controls.ShiftKey)
         {
-            if (pointIndex >= 0 && pointIndex < AttachmentPoints.Length && Api.Side == EnumAppSide.Server)
+            if (pointIndex >= 0 && pointIndex < AttachmentPoints.Length && Api.Side == EnumAppSide.Server
+                && MayRearrange(byPlayer))
                 OnPlayerInteractWithPoint(pointIndex, byPlayer);
             return true;
         }
@@ -174,10 +175,15 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             return true;
         }
 
-        if (Api.Side == EnumAppSide.Server)
+        if (Api.Side == EnumAppSide.Server && MayRearrange(byPlayer)
+            && BlockBehaviorReinforcable.AllowRightClickPickup(Api.World, Pos, byPlayer))
             PickUp(byPlayer);
         return true;
     }
+
+    // Taking the bag or its addons needs build rights in a claim; cargo and tools only need use rights, like a chest.
+    private bool MayRearrange(IPlayer byPlayer)
+        => Api.World.Claims.TryAccess(byPlayer, Pos, EnumBlockAccessFlags.BuildOrBreak);
 
     // Plain right-click returns the whole pack (addons + cargo) to the player and clears the block.
     private void PickUp(IPlayer byPlayer)
@@ -205,43 +211,46 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (targetPoint >= 0) Attach(targetPoint, activeSlot, byPlayer);
     }
 
-    private bool RouteAttachmentInteraction(int pointIndex, IPlayer byPlayer)
+    private void RouteAttachmentInteraction(int pointIndex, IPlayer byPlayer)
     {
-        int occupiedPoint = AttachmentPointRouting.OccupiedPointAt(AttachmentPoints, AttachedItems, pointIndex);
-        if (occupiedPoint < 0) return false;
-
-        var node = NodeAt(occupiedPoint);
-        var (offset, count) = BackpackSlotLayout.AddonRanges(GetBaseSlots(), AttachedItems)[occupiedPoint];
-        if (node == null) return false;
-
-        bool offered = false;
-        int pointCount = Math.Min(node.Points.Count, count);
-        for (int i = 0; i < pointCount; i++)
-        {
-            if (node.Points[i] is not IAttachmentPointInteraction interaction) continue;
-            offered = true;
-            var context = new AttachmentPointInteractionContext(
-                Api.World, byPlayer.InventoryManager.ActiveHotbarSlot, cargoInv[offset + i]);
-            if (!interaction.IsInteractionActive(context)) continue;
-            var result = interaction.OnInteract(context);
-            if (result == AttachmentPointInteractionResult.Pass) continue;
-            if (result == AttachmentPointInteractionResult.Changed) OnAttachmentContentChanged();
-            return true;
-        }
-
-        // An interactable attachment consumes clicks even when empty, full, or given an incompatible item.
-        return offered;
+        int ownerIndex = OccupiedPointAt(pointIndex);
+        foreach (var target in InteractionTargets())
+            if (target.OwnerPointIndex == ownerIndex && RouteAttachmentInteraction(target, byPlayer)) return;
     }
 
+    /// <summary>False when the addon did not take the click, so another of its points may.</summary>
     private bool RouteAttachmentInteraction(AttachmentInteractionTarget target, IPlayer byPlayer)
     {
         var context = InteractionContext(target, byPlayer.InventoryManager.ActiveHotbarSlot);
-        if (!target.Interaction.IsInteractionActive(context)) return true;
+        if (!IsActive(target, context)) return false;
 
-        var result = target.Interaction.OnInteract(context);
+        // An addon that throws may have moved something already, so it counts as changed.
+        var result = Guarded(target.OwnerPointIndex, AttachmentPointInteractionResult.Changed,
+            () => target.Interaction.OnInteract(context));
         if (result == AttachmentPointInteractionResult.Changed) OnAttachmentContentChanged();
         return result != AttachmentPointInteractionResult.Pass;
     }
+
+    // Addon code runs whenever a player aims at or clicks the bag, so a broken addon must not take the game down.
+    private T Guarded<T>(int pointIndex, T fallback, Func<T> call)
+    {
+        try { return call(); }
+        catch (Exception e)
+        {
+            AttachmentLog.WarnOnce(Api,
+                $"Interaction failed for {AttachedItems[pointIndex]?.Collectible?.Code} at {AttachmentPoints[pointIndex].Code}: {e}");
+            return fallback;
+        }
+    }
+
+    internal bool IsActive(AttachmentInteractionTarget target, AttachmentPointInteractionContext context)
+        => Guarded(target.OwnerPointIndex, false, () => target.Interaction.IsInteractionActive(context));
+
+    internal Vec4f InteractionColor(AttachmentInteractionTarget target, AttachmentPointInteractionContext context)
+        => Guarded(target.OwnerPointIndex, null, () => target.Interaction.GetInteractionColor(context));
+
+    internal string InteractionHelpCode(AttachmentInteractionTarget target, AttachmentPointInteractionContext context)
+        => Guarded(target.OwnerPointIndex, null, () => target.Interaction.GetInteractionHelpCode(context));
 
     private void Attach(int pointIndex, ItemSlot activeSlot, IPlayer byPlayer)
     {
@@ -289,7 +298,13 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
     /// <summary>IAttachmentHost: a hosted attachment reports its content changed. Coarse by design — re-derive
     /// everything content-derived (model, light, save); layout changes are attach/detach, handled separately.</summary>
-    public void OnAttachmentInvalidated(IAttachment source) => OnAttachmentContentChanged();
+    public void OnAttachmentInvalidated(IAttachment source)
+    {
+        for (int i = 0; i < AttachmentPoints.Length; i++)
+            if (AttachedItems[i] != null && ReferenceEquals(liveNodes.Get(AttachmentPoints[i].Code), source))
+                BackpackAttachmentFactory.SaveState(source, AttachedItems[i]);
+        OnAttachmentContentChanged();
+    }
 
     // Hand a stack back to the interacting player, dropping it at the block if their inventory is full.
     private void Expel(ItemStack stack, IPlayer byPlayer)
@@ -393,25 +408,33 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
         var targets = new List<AttachmentInteractionTarget>();
         var ranges = BackpackSlotLayout.AddonRanges(GetBaseSlots(), AttachedItems);
-        for (int ownerIndex = 0; ownerIndex < AttachedItems.Length; ownerIndex++)
+        for (int i = 0; i < AttachedItems.Length; i++)
         {
-            var node = NodeAt(ownerIndex);
-            if (node == null) continue;
+            int ownerIndex = i;
+            if (AttachedItems[ownerIndex] == null) continue;
+            targets.AddRange(Guarded(ownerIndex, [], () => InteractionTargetsOf(ownerIndex, ranges[ownerIndex])));
+        }
+        return targets;
+    }
 
-            var (offset, count) = ranges[ownerIndex];
-            int pointCount = Math.Min(node.Points.Count, count);
-            for (int nestedIndex = 0; nestedIndex < pointCount; nestedIndex++)
-            {
-                var point = node.Points[nestedIndex];
-                if (point.IsVirtual || point is not IAttachmentPointInteraction interaction) continue;
-                targets.Add(new(
-                    ownerIndex,
-                    nestedIndex,
-                    point.Code,
-                    offset + nestedIndex,
-                    AttachmentComposer.TransformChildBox(AttachmentPoints[ownerIndex], node, point.Box),
-                    interaction));
-            }
+    private List<AttachmentInteractionTarget> InteractionTargetsOf(int ownerIndex, (int offset, int count) cargo)
+    {
+        var targets = new List<AttachmentInteractionTarget>();
+        var node = NodeAt(ownerIndex);
+        if (node?.Points == null) return targets;
+
+        int pointCount = Math.Min(node.Points.Count, cargo.count);
+        for (int nestedIndex = 0; nestedIndex < pointCount; nestedIndex++)
+        {
+            var point = node.Points[nestedIndex];
+            if (point.IsVirtual || point is not IAttachmentPointInteraction interaction) continue;
+            targets.Add(new(
+                ownerIndex,
+                nestedIndex,
+                point.Code,
+                cargo.offset + nestedIndex,
+                AttachmentComposer.TransformChildBox(AttachmentPoints[ownerIndex], node, point.Box),
+                interaction));
         }
         return targets;
     }
@@ -442,8 +465,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         foreach (var candidate in InteractionTargets())
         {
             if (candidate.OwnerPointIndex != ownerIndex) continue;
-            var context = InteractionContext(candidate, activeSlot);
-            if (!candidate.Interaction.IsInteractionActive(context)) continue;
+            if (!IsActive(candidate, InteractionContext(candidate, activeSlot))) continue;
             target = candidate;
             return true;
         }
@@ -464,14 +486,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
     public bool HasInteractiveAttachmentContentAt(int realPointIndex)
     {
-        int occupiedPoint = AttachmentPointRouting.OccupiedPointAt(AttachmentPoints, AttachedItems, realPointIndex);
-        if (occupiedPoint < 0) return false;
-        int count = BackpackSlotLayout.AddonRanges(GetBaseSlots(), AttachedItems)[occupiedPoint].count;
-        var node = NodeAt(occupiedPoint);
-        if (node == null) return false;
-        int pointCount = Math.Min(node.Points.Count, count);
-        for (int i = 0; i < pointCount; i++)
-            if (node.Points[i] is IAttachmentPointInteraction) return true;
+        int ownerIndex = OccupiedPointAt(realPointIndex);
+        if (ownerIndex < 0) return false;
+        foreach (var target in InteractionTargets())
+            if (target.OwnerPointIndex == ownerIndex) return true;
         return false;
     }
 

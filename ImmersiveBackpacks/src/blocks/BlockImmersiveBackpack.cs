@@ -103,8 +103,8 @@ public class BlockImmersiveBackpack : Block, ICustomSelectionBoxRender
                 if (activeSlot != null)
                 {
                     var context = be.InteractionContext(target, activeSlot);
-                    if (target.Interaction.IsInteractionActive(context))
-                        interactionColor = target.Interaction.GetInteractionColor(context);
+                    if (be.IsActive(target, context))
+                        interactionColor = be.InteractionColor(target, context) ?? color;
                 }
                 renderBoxHandler(boxes[idx], width, interactionColor);
             }
@@ -193,7 +193,7 @@ public class BlockImmersiveBackpack : Block, ICustomSelectionBoxRender
         if (be != null && nestedTarget)
         {
             var context = be.InteractionContext(nestedInteraction, activeSlot);
-            if (nestedInteraction.Interaction.IsInteractionActive(context))
+            if (be.IsActive(nestedInteraction, context))
             {
                 activeInteraction = nestedInteraction;
                 interactionActive = true;
@@ -209,7 +209,7 @@ public class BlockImmersiveBackpack : Block, ICustomSelectionBoxRender
             var context = be.InteractionContext(activeInteraction, activeSlot);
             interactions.Add(new()
             {
-                ActionLangCode = activeInteraction.Interaction.GetInteractionHelpCode(context),
+                ActionLangCode = be.InteractionHelpCode(activeInteraction, context),
                 MouseButton = EnumMouseButton.Right
             });
         }

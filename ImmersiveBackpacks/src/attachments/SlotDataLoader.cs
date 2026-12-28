@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,7 +85,7 @@ public static class SlotDataLoader
                 box = Scale(marker.Box);
                 origin = marker.Origin / 16f;
                 transform = AttachmentTransform.FromRotation(marker.Rotation)
-                    .CombinedWith(AttachmentTransform.FromModelTransform(config[context]));
+                    .CombinedWith(ReadTransform(api, collectible, code, config[context]));
             }
             else
             {
@@ -95,7 +96,7 @@ public static class SlotDataLoader
                 }
                 box = parsedBox;
                 origin = box.Center.ToVec3f();
-                transform = AttachmentTransform.FromModelTransform(config[context]);
+                transform = ReadTransform(api, collectible, code, config[context]);
             }
 
             // Occupants are saved by point code, so a repeated code would load the same item twice.
@@ -118,6 +119,17 @@ public static class SlotDataLoader
             ));
         }
         return ValidateVirtuals(api, collectible, result);
+    }
+
+    // The point stays without its transform: dropping it would lose the addon saved there.
+    private static AttachmentTransform ReadTransform(ICoreAPI? api, CollectibleObject collectible, string code, JsonObject config)
+    {
+        try { return AttachmentTransform.FromModelTransform(config); }
+        catch (Exception e)
+        {
+            AttachmentLog.WarnOnce(api, $"Ignoring the transform of attachment point {code} on {collectible.Code}: {e.Message}");
+            return new();
+        }
     }
 
     private static string? ShapeBase(CollectibleObject collectible)

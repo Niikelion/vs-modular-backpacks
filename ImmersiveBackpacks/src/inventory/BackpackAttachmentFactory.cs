@@ -6,7 +6,10 @@ using Vintagestory.API.Datastructures;
 
 namespace ImmersiveBackpacks.inventory;
 
-/// <summary>Builds attachment views whose host-owned cargo is projected back through <see cref="IHeldBag"/>.</summary>
+/// <summary>
+/// Builds attachment views whose host-owned cargo is projected back through <see cref="IHeldBag"/>. Such a node
+/// works on a copy of its stack; a live host brings its changes back with <see cref="SaveState"/>.
+/// </summary>
 internal static class BackpackAttachmentFactory
 {
     public static IAttachment? For(ItemStack? stack, IWorldAccessor world,
@@ -24,5 +27,19 @@ internal static class BackpackAttachmentFactory
         BackpackSaveData.SetHeldSlots(hydrated.Attributes, slots);
 
         return AttachmentFactory.For(hydrated, world, attachmentPoint);
+    }
+
+    /// <summary>Copies what a node wrote to its own stack onto the host's stack, except the cargo the host owns.</summary>
+    public static void SaveState(IAttachment node, ItemStack hosted)
+    {
+        if (ReferenceEquals(node.Stack, hosted)) return;
+
+        var attributes = node.Stack.Attributes.Clone();
+        if (attributes.GetTreeAttribute(BackpackSaveData.BackpackKey) is { } backpack)
+        {
+            backpack.RemoveAttribute(BackpackSaveData.SlotsKey);
+            if (backpack.Count == 0) attributes.RemoveAttribute(BackpackSaveData.BackpackKey);
+        }
+        hosted.Attributes = attributes;
     }
 }

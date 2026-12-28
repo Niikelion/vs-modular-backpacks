@@ -1,0 +1,14 @@
+[
+	{
+		"op": "remove",
+		"path": "/attributes/immersiveBackpack/attachmentPoints/5/categories/0",
+		"file": "immersivemodularbackpacks:itemtypes/backpack-frame.json",
+		"condition": { "when": "immersivebackpacksLightSlots", "isValue": "false" }
+	},
+	{
+		"op": "remove",
+		"path": "/attributes/immersiveBackpack/attachmentPoints/6/categories/0",
+		"file": "immersivemodularbackpacks:itemtypes/backpack-frame.json",
+		"condition": { "when": "immersivebackpacksLightSlots", "isValue": "false" }
+	}
+]

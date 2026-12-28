@@ -6,8 +6,8 @@ namespace ImmersiveModularBackpacks.Attachments;
 
 /// <summary>
 /// Base <see cref="IAttachmentPoint"/> carrying the shared geometry (code, box, occupant transform, anchor);
-/// subclasses decide acceptance. Geometry that comes from the owner shape's <c>slot_&lt;code&gt;</c> marker is
-/// read live by the composer; <see cref="Box"/> here is the fallback for owners without a marker.
+/// subclasses decide acceptance. The geometry is used as given, in block units; load it with
+/// <see cref="SlotDataLoader"/> to take it from the owner shape's <c>slot_&lt;code&gt;</c> markers.
 /// </summary>
 public abstract class AttachmentPointBase(
     string code,

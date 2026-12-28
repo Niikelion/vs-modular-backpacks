@@ -87,10 +87,13 @@ public class AttachmentTransform
     /// An explicit <c>origin</c> pivots rotation and scale in the transform's local frame. Omission keeps the
     /// legacy zero pivot, not ModelTransform's default cube centre. Translation retains its local-offset order.
     /// Only uniform scale is supported.
+    ///
+    /// The pre-2.0 form, with <c>offset</c> and <c>rotation</c> as arrays, is still read.
     /// </summary>
     public static AttachmentTransform FromModelTransform(JsonObject? obj)
     {
         if (obj is not { Exists: true }) return new();
+        if (obj["offset"].Exists || obj["rotation"].IsArray()) return FromArrays(obj);
 
         // EnsureDefaultValues fills in whatever a partial block - a patch that sets only `rotation`, say - left
         // unset, so an omitted scale stays 1 rather than collapsing the addon to nothing.
@@ -107,6 +110,13 @@ public class AttachmentTransform
             Rotation = [m.Rotation.X, m.Rotation.Y, m.Rotation.Z],
             Origin = hasOrigin ? [m.Origin.X, m.Origin.Y, m.Origin.Z] : [0f, 0f, 0f]
         };
+    }
+
+    private static AttachmentTransform FromArrays(JsonObject obj)
+    {
+        return new() { Scale = obj["scale"].AsFloat(1f), Offset = Vector("offset"), Rotation = Vector("rotation") };
+
+        float[] Vector(string key) => obj[key].AsArray<float>() is { Length: >= 3 } v ? v : [0f, 0f, 0f];
     }
 
     /// <summary>

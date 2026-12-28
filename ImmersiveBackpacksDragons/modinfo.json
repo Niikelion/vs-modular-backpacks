@@ -6,10 +6,10 @@
         "Niikelion"
     ],
     "description": "Lets Modular Backpacks' addons attach to KCs DragonFolk's backpacks. Requires KCs DragonFolk and Modular Backpacks.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "dependencies": {
         "game": "",
         "kcsdragons": "",
-        "immersivemodularbackpacks": ""
+        "immersivemodularbackpacks": "2.0.0"
     }
 }

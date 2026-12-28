@@ -295,7 +295,7 @@ internal sealed class TestContext
         => new() { ItemId = id, Code = new AssetLocation("fixture", code) };
 }
 
-internal sealed class TestHeldBagItem : Item, IHeldBag
+internal class TestHeldBagItem : Item, IHeldBag
 {
     internal TestHeldBagItem(int id, string code)
     {

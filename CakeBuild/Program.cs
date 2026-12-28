@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Cake.Common;
 using Cake.Common.Diagnostics;
@@ -91,6 +92,8 @@ public sealed class PortAttachedShapesTask : FrostingTask<BuildContext>
 
     private const string EquusBags = $"../{BuildContext.EquusProjectName}/assets/{BuildContext.EquusModId}/shapes/item/bag";
 
+    private const string DragonBags = $"../{BuildContext.DragonsProjectName}/assets/kcsdragons/shapes/item";
+
     private static readonly Port[] ports =
     [
         new("normal", GameBags, [0.2754, -3.6928, -4.894], [-90, 83, 90], "UpperTorso", GameBags, "-attached", false),
@@ -142,6 +145,26 @@ public sealed class PortAttachedShapesTask : FrostingTask<BuildContext>
             File.WriteAllText(outPath, shape.ToString(Formatting.Indented));
             context.Information($"Ported backpack-{port.Variant}.json -> {Path.GetFileName(outPath)}");
         }
+
+        foreach (string variant in new[] { "normal", "sturdy" }) PortDragonShape(context, variant);
+    }
+
+    // A dragon wears our attached shape plus KCs DragonFolk's tail bags, which stay as they are in the file.
+    private static void PortDragonShape(BuildContext context, string variant)
+    {
+        string path = $"{DragonBags}/backpack-{variant}-attached.json";
+        var old = JObject.Parse(File.ReadAllText(path));
+        var shape = JObject.Parse(File.ReadAllText($"{GameBags}/backpack-{variant}-attached.json"));
+        QualifyTexturesWithGameDomain(shape);
+
+        var tails = old["elements"]!.Where(e => ((string)e["name"])!.EndsWith("-Tailbag")).ToArray();
+        if (tails.Length == 0) throw new($"No tail bags found in {path}");
+        foreach (var tail in tails) ((JArray)shape["elements"])!.Add(tail);
+        foreach (var texture in ((JObject)old["textures"])!.Properties().Where(t => t.Name.StartsWith("kcs")))
+            shape["textures"]![texture.Name] = texture.Value;
+
+        File.WriteAllText(path, shape.ToString(Formatting.Indented));
+        context.Information($"Ported backpack-{variant}-attached.json for dragons");
     }
 
     private static void QualifyTexturesWithGameDomain(JObject shape)

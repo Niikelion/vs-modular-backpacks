@@ -26,7 +26,14 @@ public static class AttachmentFactory
             AttachmentLog.WarnOnce(world.Api, $"Attachment builder failed for {collectible.Code}, treating it as a plain item: {e}");
         }
         attachment ??= new ItemAttachment(itemStack);
-        return attachmentPoint == null ? attachment : WithPointContext(attachment, attachmentPoint);
+        if (attachmentPoint == null) return attachment;
+
+        try { WithPointContext(attachment, attachmentPoint); }
+        catch (Exception e)
+        {
+            AttachmentLog.WarnOnce(world.Api, $"{collectible.Code} failed to read its point {attachmentPoint.Code}: {e}");
+        }
+        return attachment;
     }
 
     /// <summary>Supplies optional parent-point metadata without adding it to the core attachment contract.</summary>

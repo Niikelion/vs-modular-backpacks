@@ -4,6 +4,9 @@
 
 - **Public attachment API.** Attachment contracts now live in `ImmersiveModularBackpacks.Attachments`, with
   baked slot geometry and lifecycle hooks for external addons and hosts.
+- **Breaking, for mods compiled against this one:** the attachment classes moved there from
+  `ImmersiveBackpacks.attachments`, so such a mod needs a new build. Backpack Fixes 1.0.14 and older is one of them;
+  2.0 logs a warning when it finds it.
 - **Virtual attachment slots.** A spanning addon can occupy several real points; the sturdy backpack's new
   `front_span` carries bedrolls across both lower-front points.
 - **Mirrored slot transforms.** Attachment points can mirror an addon's offset and rotation per local axis;
@@ -19,8 +22,11 @@
   tool roll.
 - **Addons are easier to see on the ground.** Packs, pouches, tool straps and tool rolls lie there bigger than they ride
   on a bag.
-- **A broken addon no longer takes the game down.** Its mesh is skipped and logged once, and the rest of the bag still
-  draws.
+- **A broken addon no longer takes the game down.** It is skipped and logged while the rest of the bag still draws and
+  can be used.
+- **Compatibility add-ons need an update too.** Equus and KCs DragonFolk Compatibility 1.1.0 carry the new models.
+- **Fixed:** in a land claim, visitors who may only use blocks could pick up a placed bag or take its addons. Both now
+  need build rights, and a reinforced bag cannot be picked up, as in vanilla.
 - **Fixed:** cargo could be lost or duplicated when addons changed while someone had the bag open.
 - **Fixed:** taking one addon off could move a tool to another slot of a different addon.
 - **Fixed:** food spoiling or cooling inside a bag, or in a crock inside it, rebuilt the wearer's model over and over

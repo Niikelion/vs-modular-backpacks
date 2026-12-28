@@ -183,12 +183,16 @@ export async function aimAt(world: VsWorld, pos: Vec3, name: string, find: (bag:
       const block = (await world.act<any>("get_lookat")).selection?.block;
       return block?.selectionBoxIndex === target.selectionBoxIndex && block.code?.includes("backpack-placed");
     };
-    for (const spot of spots) {
+    const holds = async (spot: Vec3) => {
       await world.look(spot, { track: true });
       await world.wait(2);
-      if (!await onTarget()) continue;
+      return onTarget();
+    };
+    for (const spot of spots) {
+      if (!await holds(spot)) continue;
       if (!crouched) return;
-      // Shift lowers the eye, which can slide the aim onto the box below: check again while crouched.
+      // Shift lowers the eye before the aim catches up, which can click the box next to it: the spot needs room.
+      if (!await holds({ ...spot, y: spot.y - 0.05 }) || !await holds(spot)) continue;
       const crouch = world.act("key", { key: "LShift", mode: "hold", holdMs: 500 });
       await world.wait(6);
       const hit = await onTarget();

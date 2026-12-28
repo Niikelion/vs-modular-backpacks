@@ -26,7 +26,9 @@ public enum AttachmentMirror
  */
 public interface IAttachment
 {
-    /// <summary>The stack this node represents; its attribute tree is the node's persisted state.</summary>
+    /// <summary>The stack this node represents; its attribute tree is the node's persisted state. After changing it,
+    /// tell the live host through <see cref="IAttachmentHost.OnAttachmentInvalidated"/>, or the change may not be
+    /// saved. The contents of a bag belong to its host: here they are a copy from when the node was built.</summary>
     ItemStack Stack { get; }
 
     /// <summary>64-bit render-state key, folding this node's stack and its children recursively.</summary>
@@ -64,30 +66,37 @@ public interface IAttachmentMeshSource
 
 /**
  * <summary>
- * A named place a child attaches. Geometry comes from a slot_&lt;code&gt; marker in the owner's shape, so points
- * work uniformly across block, item, and entity owners. Acceptance is category-based.
+ * A named place a child attaches. All geometry is in the owner's model space in block units, where 1 is one block
+ * (16 shape units). Points loaded with <see cref="SlotDataLoader"/> take it from the slot_&lt;code&gt; markers of the
+ * owner's shape; a point made by hand supplies its own, and no marker is looked up for it.
  * </summary>
  */
 public interface IAttachmentPoint
 {
+    /// <summary>Unique among the owner's points. Occupants are saved under it, so renaming a point loses them.</summary>
     string Code { get; }
 
+    /// <summary>A virtual point spans several real ones, its <see cref="MemberCodes"/>. It has no selection box of its
+    /// own: players reach it through its members, and it and its members cannot be occupied together.</summary>
     bool IsVirtual { get; }
 
+    /// <summary>Codes of the real points a virtual point spans; empty for a real point.</summary>
     IReadOnlyList<string> MemberCodes { get; }
 
     /// <summary>Whether this point accepts the given attachment (category match, or a custom rule).</summary>
     bool Accepts(IAttachment attachment);
 
-    /// <summary>Marker AABB in raw 16-unit shape space (from the owner shape's <c>slot_&lt;code&gt;</c>). Also, the placed selection box.</summary>
+    /// <summary>The selection box of a placed owner, in block units: a full block is 0 to 1, not 0 to 16.</summary>
     Cuboidf Box { get; }
 
-    /// <summary>Placement anchor for the occupant. Defaults to the box center when the point has nothing better.</summary>
+    /// <summary>Where the occupant's model origin goes, in block units; usually the marker's pivot or the box centre.</summary>
     Vec3f Origin { get; }
 
     /// <summary>Transform applied to the occupant, in both the placed/held (mesh) and worn/entity (shape) contexts.</summary>
     AttachmentTransform Transform { get; }
 
+    /// <summary>Axes along which the occupant's own offset and rotation are flipped, so one item transform fits both
+    /// sides of an owner. The model itself is not mirrored, and <see cref="Transform"/> is not affected.</summary>
     AttachmentMirror Mirror { get; }
 
     void OnAttached(IAttachment child, IAttachmentHost host);
@@ -133,7 +142,7 @@ public interface IAttachmentPointInteraction
 public interface IAttachmentHost
 {
     /**
-     * Notifies the host that an attachment has been invalidated.
+     * Notifies the host that an attachment has been invalidated. The host saves the attachment's stack and redraws it.
      */
     void OnAttachmentInvalidated(IAttachment source);
 }

@@ -9,8 +9,10 @@
  */
 import { test, before, after, describe } from "node:test";
 import { strict as assert } from "node:assert";
-import { openWorld, type VsWorld } from "vsmcp-server/testkit";
-import { MOD_PATHS, DATA_PATH, attachedAt, cargoSlots, giveToHand, pointAt } from "./support/bag.js";
+import { openWorld, type Vec3, type VsWorld } from "vsmcp-server/testkit";
+import {
+  type BagPoint, MOD_PATHS, DATA_PATH, aimAt, attachedAt, cargoSlots, giveToHand, pointAt,
+} from "./support/bag.js";
 
 const BACKPACK = "game:backpack-normal";
 const STURDY_BACKPACK = "game:backpack-sturdy";
@@ -36,6 +38,7 @@ async function placeBag(
   const ground = arena.at(2, 0, 0);
   const bagPos = arena.at(2, 1, 0);
 
+  await world.act("look_stop");
   await giveToHand(world, bag);
   await world.look(arena.topOf(ground));
   await world.use({ shift: true });
@@ -44,21 +47,10 @@ async function placeBag(
   return bagPos;
 }
 
-/**
- * Aim at a point and confirm the crosshair really is on it. The point boxes overlap the bag's body box, so
- * a near miss silently targets the body — where shift + right-click means "pick the bag up", not "attach".
- * Asserting the box index turns that into a clear failure instead of "the attach did nothing".
- */
-async function aimAtPoint(bagPos: { x: number; y: number; z: number }, code: string) {
+/** Aim at a point so that the click lands on it: the point boxes overlap each other and the bag's body box. */
+async function aimAtPoint(bagPos: Vec3, code: string) {
   const point = await pointAt(world, bagPos, code);
-  await world.look(point.aim);
-
-  const look = await world.act<any>("get_lookat");
-  assert.equal(
-    look.selection?.block?.selectionBoxIndex,
-    point.selectionBoxIndex,
-    `crosshair is on box ${look.selection?.block?.selectionBoxIndex}, not ${code}'s ${point.selectionBoxIndex}`,
-  );
+  await aimAt(world, bagPos, code, (bag) => bag.points.find((p: BagPoint) => p.code === code), { crouched: true });
   return point;
 }
 

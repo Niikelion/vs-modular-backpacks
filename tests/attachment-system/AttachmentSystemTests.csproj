@@ -12,6 +12,7 @@
     <Reference Include="Newtonsoft.Json" HintPath="$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll" Private="true" />
   </ItemGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="RepositoryRoot" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))" />
     <None Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../ImmersiveBackpacks/assets/immersivemodularbackpacks/patches/vanilla-backpack.json"
           Link="assets/vanilla-backpack.json" CopyToOutputDirectory="PreserveNewest" />

@@ -1,12 +1,20 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Newtonsoft.Json.Linq;
 
 internal static class BackpackAssetTests
 {
+    // The repository root, set by the project file.
+    private static readonly string root = typeof(BackpackAssetTests).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "RepositoryRoot").Value!;
+
     public static void Run()
     {
+        FrameLightsCanBeTurnedOff();
+        EveryShapeHasEveryPoint();
+
         const string configPath = "/attributes/immersiveBackpackByType";
         var patches = JArray.Parse(File.ReadAllText(
             Path.Combine(AppContext.BaseDirectory, "assets", "vanilla-backpack.json")));
@@ -36,6 +44,51 @@ internal static class BackpackAssetTests
         }
 
         Console.WriteLine("Backpack light-slot asset tests passed.");
+    }
+
+    private static JToken Asset(string path) => JToken.Parse(File.ReadAllText(Path.Combine(root, path)));
+
+    private static JArray FramePoints()
+        => (JArray)Asset("ImmersiveBackpacks/assets/immersivemodularbackpacks/itemtypes/backpack-frame.json")
+            ["attributes"]["immersiveBackpack"]["attachmentPoints"];
+
+    private static void FrameLightsCanBeTurnedOff()
+    {
+        var points = FramePoints();
+        var expected = points
+            .Where(p => p["categories"].Values<string>().Contains("light"))
+            .Select(p => $"/attributes/immersiveBackpack/attachmentPoints/{points.IndexOf(p)}/categories/"
+                + p["categories"].Values<string>().ToList().IndexOf("light"));
+        var patches = (JArray)Asset("ImmersiveBackpacks/assets/immersivemodularbackpacks/patches/backpack-frame-lights.json");
+
+        Assert(patches.Select(p => (string)p["path"]).OrderBy(p => p).SequenceEqual(expected.OrderBy(p => p)),
+            "Disabling light slots must remove the light category from every frame point that has it.");
+        Assert(patches.All(p => (string)p["op"] == "remove"
+                && (string)p["file"] == "immersivemodularbackpacks:itemtypes/backpack-frame.json"
+                && (string)p["condition"]["when"] == "immersivebackpacksLightSlots"
+                && (string)p["condition"]["isValue"] == "false"),
+            "The frame's light patches must only run when light slots are disabled.");
+    }
+
+    // A worn shape without a marker silently hides whatever is attached there.
+    private static void EveryShapeHasEveryPoint()
+    {
+        var variants = (JObject)Asset("ImmersiveBackpacks/assets/immersivemodularbackpacks/patches/vanilla-backpack.json")
+            .Single(p => (string)p["path"] == "/attributes/immersiveBackpackByType")["value"];
+        int shapes = 0;
+        foreach (string mod in new[] { "", "Dragons", "Equus", "Meadow" })
+        foreach (string path in Directory.GetFiles(Path.Combine(root, $"ImmersiveBackpacks{mod}", "assets"), "backpack-*.json",
+                     SearchOption.AllDirectories).Where(p => p.Replace('\\', '/').Contains("/shapes/")))
+        {
+            string variant = Path.GetFileNameWithoutExtension(path).Split('-')[1];
+            var points = variant == "frame" ? FramePoints() : (JArray)variants[$"*-{variant}"]["attachmentPoints"];
+            var names = ((JObject)Asset(path)).Descendants().OfType<JProperty>()
+                .Where(p => p.Name == "name").Select(p => (string)p.Value).ToHashSet();
+            var missing = points.Select(p => "slot_" + (string)p["code"]).Where(marker => !names.Contains(marker)).ToArray();
+            Assert(missing.Length == 0, $"{path} lacks {string.Join(", ", missing)}.");
+            shapes++;
+        }
+        Assert(shapes >= 14, $"Only {shapes} backpack shapes were checked.");
     }
 
     private static void Assert(bool condition, string message)

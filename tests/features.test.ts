@@ -80,7 +80,8 @@ describe("slots shared by a wide addon", () => {
 test("a long click attaches once instead of taking the addon off again", async () => {
   const pos = await normal();
   await holdOnly(world, `${MOD}:toolstrap`);
-  await aimAt(world, pos, "right_strap", (bag) => bag.points.find((p: any) => p.code === "right_strap"));
+  await aimAt(world, pos, "right_strap", (bag) => bag.points.find((p: any) => p.code === "right_strap"),
+    { crouched: true });
   for (const expected of [`${MOD}:toolstrap`, null]) {
     await world.act("use", { shift: true, mode: "hold", holdMs: 1200 });
     await world.wait(10);

@@ -36,9 +36,16 @@ public sealed class AttachmentRegistry(IAttachmentHost host)
         for (int i = 0; i < points.Count && i < occupants.Count; i++)
         {
             if (occupants[i] is not { } stack || live.ContainsKey(points[i].Code)) continue;
-            if (buildNode(i) is not { } node) continue;
-
             var point = points[i];
+            IAttachment? node;
+            try { node = buildNode(i); }
+            catch (Exception e)
+            {
+                AttachmentLog.WarnOnce(api, $"Could not build {stack.Collectible?.Code} at {point.Code}: {e}");
+                continue;
+            }
+            if (node == null) continue;
+
             live[point.Code] = new(point, node, stack);
             Notify(api, node, () => node.OnAttached(host));
             Notify(api, node, () => point.OnAttached(node, host));

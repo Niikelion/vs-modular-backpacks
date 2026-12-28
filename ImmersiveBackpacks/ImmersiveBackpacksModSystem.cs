@@ -19,6 +19,17 @@ public class ImmersiveBackpacksModSystem : ModSystem
         api.RegisterCollectibleBehaviorClass("ImmersiveToolstrapAttachment", typeof(ToolstrapAttachmentBehavior));
         api.RegisterCollectibleBehaviorClass("ImmersiveEmptyBagShape", typeof(EmptyBagShapeBehavior));
         api.RegisterEntityBehaviorClass("immersivebackpacklight", typeof(EntityBehaviorBackpackLight));
+
+        WarnAboutOldBackpackFixes(api);
+    }
+
+    // Backpack Fixes up to 1.0.14 is compiled against the attachment API as it was before 2.0, yet still loads.
+    private static void WarnAboutOldBackpackFixes(ICoreAPI api)
+    {
+        string version = api.ModLoader.GetMod("backpackfixes")?.Info.Version;
+        if (System.Version.TryParse(version, out var installed) && installed <= new System.Version(1, 0, 14))
+            api.Logger.Warning("Backpack Fixes {0} was made for Modular Backpacks 1.7 and breaks with 2.0: " +
+                "update or remove it. Its tool roll and most of its tool support are part of 2.0.", version);
     }
 
     public override void StartServerSide(ICoreServerAPI api) { }

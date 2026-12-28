@@ -157,8 +157,8 @@ internal static class BridgeActions
             if (player != null)
             {
                 var context = be.InteractionContext(target, player.InventoryManager.ActiveHotbarSlot);
-                active = target.Interaction.IsInteractionActive(context);
-                if (active) help = target.Interaction.GetInteractionHelpCode(context);
+                active = be.IsActive(target, context);
+                if (active) help = be.InteractionHelpCode(target, context);
             }
             return new
             {

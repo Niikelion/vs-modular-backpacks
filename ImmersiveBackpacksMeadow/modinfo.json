@@ -12,6 +12,6 @@
     "version": "1.0.0",
     "dependencies": {
         "game": "",
-        "immersivemodularbackpacks": ""
+        "immersivemodularbackpacks": "2.0.0"
     }
 }

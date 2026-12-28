@@ -5,8 +5,8 @@ using Vintagestory.API.Common;
 
 namespace ImmersiveModularBackpacks.Attachments;
 
-/// <summary>Logs each problem once per game session: composition runs per tesselation, so repeats would flood.</summary>
-internal static class AttachmentLog
+/// <summary>Logs each problem once per game session: hosts call attachments every frame, so repeats would flood.</summary>
+public static class AttachmentLog
 {
     private static readonly ConditionalWeakTable<ICoreAPI, ConcurrentDictionary<string, byte>> seen = new();
 

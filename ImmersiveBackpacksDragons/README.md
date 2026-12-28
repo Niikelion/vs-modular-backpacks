@@ -34,8 +34,7 @@ Each `backpack-{type}-attached.json` here is:
 
 ## Maintenance
 
-These two shapes are **static, hand-generated** (no build step, to keep this mod pure content). If our source
-attached shapes change - geometry or, especially, the `slot_*` markers - regenerate: re-copy our attached shape,
-qualify its textures to `game:`, then re-append KCs' four `*-Tailbag` root subtrees with their face textures
-renamed to `#kcsleather`/`#kcsmidtone`. If KCs restructures its tail-bags or adds a new tail variant, re-copy the
-tail subtrees from their updated shape.
+The build regenerates both shapes from our attached shapes (`PortAttachedShapes` in `CakeBuild`) and keeps the
+`*-Tailbag` elements and `kcs*` textures already in the files. If KCs restructures its tail-bags or adds a new tail
+variant, re-copy those subtrees from their updated shape with the face textures renamed to
+`#kcsleather`/`#kcsmidtone`.

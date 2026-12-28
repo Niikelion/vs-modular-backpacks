@@ -22,6 +22,7 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
     // Current cache key per attachment point, set on rebuild and read by the draw loop, so a frame needn't
     // rebuild a node just to look its mesh up.
     private AttachmentMeshKey?[] pointKeys = Array.Empty<AttachmentMeshKey?>();
+    private float[][] pointPlacements = [];
     private bool dirty = true;
     // The generation these meshes were composed at. A live /tfedit tweak changes neither the addon placement nor
     // its contents, so nothing else would invalidate them - and a tool's transform is baked into its toolstrap's
@@ -94,12 +95,11 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
             if (!hasOpaque && !hasTransp) continue;                       // addon had no mesh; skip
 
             // Placement orientation about the block centre, then the same placement as every other render path.
-            var placement = AttachmentComposer.PlacementMatrix(be.AttachmentPoints[i], new ItemAttachment(stack));
             float[] matrix = modelMat.Identity()
                 .Translate(pos.X - camPos.X + 0.5, pos.Y - camPos.Y, pos.Z - camPos.Z + 0.5)
                 .RotateY(angle)
                 .Translate(-0.5, 0, -0.5)
-                .Mul(placement.Values)
+                .Mul(pointPlacements[i])
                 .Values;
 
             if (hasOpaque)
@@ -163,6 +163,7 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
 
         int n = be.AttachmentPoints.Length;
         pointKeys = new AttachmentMeshKey?[n];
+        pointPlacements = new float[n][];
         var desired = new HashSet<AttachmentMeshKey>();
 
         for (int i = 0; i < n; i++)
@@ -179,6 +180,7 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
                 var node = BackpackAttachmentFactory.For(
                     stack, capi.World, be.OwnedCargo(i), be.AttachmentPoints[i]);
                 var key = new AttachmentMeshKey(i, node.RenderKey);
+                pointPlacements[i] = AttachmentComposer.PlacementMatrix(be.AttachmentPoints[i], node).Values;
                 pointKeys[i] = key;
                 desired.Add(key);
 
