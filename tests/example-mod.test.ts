@@ -1,4 +1,4 @@
-/** The example mod of the modding guides (guides/example), so that the guides keep telling the truth. */
+/** Checks that the example mod of the modding guides (guides/example) works. */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, before, after, describe } from "node:test";

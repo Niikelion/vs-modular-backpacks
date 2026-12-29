@@ -1,10 +1,9 @@
 # Addons in C#
 
 > [!WARNING]
-> **The core attachment API is moving to a separate utility mod in the near future.** Everything here is in the
-> namespace `ImmersiveModularBackpacks.Attachments`, in `ImmersiveModularBackpacks.dll`. After the move, addons built
-> against 2.0 will have to be updated: at least a new reference, a new dependency and a rebuild. If your addon can wait,
-> or works with [JSON alone](custom-addons.md), that saves you the second round of work.
+> **The core attachment API is moving to a separate utility mod in the near future.** Addons built
+> against 2.0 will then need at least a new reference, a new dependency and a rebuild. If
+> [JSON alone](custom-addons.md) is enough for your addon, use that.
 
 Write code when an addon has to decide for itself what it holds, how it looks or what a click does.
 
@@ -22,20 +21,21 @@ Write code when an addon has to decide for itself what it holds, how it looks or
 
 3. Add `"immersivemodularbackpacks": "2.0.0"` to `dependencies` in `modinfo.json`.
 
-Use only the `ImmersiveModularBackpacks.Attachments` namespace. The `ImmersiveBackpacks` namespaces in the same file
-are the mod itself. They are not meant for other mods and can change in any version.
+Use only the `ImmersiveModularBackpacks.Attachments` namespace. The `ImmersiveBackpacks` namespaces are
+internal and can change in any version.
 
 ## How it works
 
 - Everything attached is a **node** (`IAttachment`): a stack, the points it offers, and what is on them.
 - An item without code gets a plain node. To supply your own, implement `IAttachmentBuilder` on the item, the block or
   one of its behaviours.
-- Nodes are rebuilt from the stack all the time, for drawing and for clicks. Keep nothing in fields that cannot be read
+- Nodes are rebuilt from the stack often, for drawing and for clicks. Keep nothing in fields that cannot be read
   back from the stack.
 
 ## Example: a hook that holds food
 
-The hook has one slot. Any food can be hung on it with a right-click, and it hangs there for all to see.
+The hook has one slot. Right-click it with food in hand to hang the food up, and with an empty hand to take it back.
+The example's mod id is `foodhook`.
 
 ```csharp
 #nullable enable
@@ -53,7 +53,6 @@ public class FoodHookModSystem : ModSystem
         => api.RegisterCollectibleBehaviorClass("FoodHook", typeof(FoodHookBehavior));
 }
 
-/// <summary>Makes the item build its own node.</summary>
 public class FoodHookBehavior(CollectibleObject collObj) : CollectibleBehavior(collObj), IAttachmentBuilder
 {
     public IAttachment Build(ItemStack stack, IWorldAccessor world) => new FoodHookNode(stack, world);
@@ -143,6 +142,15 @@ The item is a normal [addon](custom-addons.md#make-a-new-addon) with the new beh
 ```
 
 Its shape needs a marker called `slot_food_0`, like [the points of a bag](custom-backpacks.md#3-mark-the-points-in-the-shape).
+The name and the two help texts go in `assets/foodhook/lang/en.json`:
+
+```json
+{
+	"item-foodhook": "Food Hook",
+	"hang": "Hang food",
+	"take": "Take food"
+}
+```
 
 Things to know:
 
@@ -150,7 +158,8 @@ Things to know:
   cannot be clicked.
 - `Accepts` and `OnInteract` only cover clicks on the point. Players can still move other items in through the
   backpack's window. To limit that too, set `tags` on `HeldBag`.
-- `OnInteract` runs on the server. The other methods of the point run on both sides, and often, so keep them cheap.
+- `OnInteract` runs on the server, and the colour and help text on the client. The rest runs on both sides, and often, so
+  keep it fast.
 
 ## State and live updates
 
@@ -159,28 +168,31 @@ A placed bag also keeps one lasting node per addon. It calls `OnAttached` when t
 
 - After changing the node's `Stack.Attributes`, call `Invalidate()`. The bag then saves the stack and redraws.
 - Change saved state on the server only.
-- `Host` is null everywhere else: worn, in hand and in the inventory. The addon must look right without it.
+- `Host` is only set on that lasting node. It is null when worn, in hand and in the inventory, and on the short-lived
+  nodes that a placed bag builds for drawing and clicks. On those, `Invalidate()` does nothing and changes to `Stack` are
+  lost.
 
 ## Change how it looks
 
 | To... | Use |
 |---|---|
-| supply a finished mesh for the placed and held bag | `IAttachmentMeshSource` on the node. The worn bag still uses `GetShape`. |
-| pick a worn shape per stack | `AttachmentComposer.StackShapeSources` |
+| supply a finished mesh for the placed and held bag | `IAttachmentMeshSource` on the node. The worn bag uses the shape instead, see the next row. |
+| pick a worn shape per stack | `AttachmentComposer.StackShapeSources`. Not used when the addon has an `attachedShape`. |
 | pick textures per stack | `AttachmentStackTextures.Sources` |
 | read attachment settings from the stack | `AttachmentAttributes.AddSource` |
 | react to the point it is on | `IAttachmentPointContextReceiver` on the node, and `ITaggedAttachmentPoint` for its tags |
 
-- If the look depends on anything besides the stack, override `AppendOwnRenderState` and add it. Otherwise the old look
-  stays.
+- If the look on a placed bag depends on anything besides the stack, override `AppendOwnRenderState` and add it.
+  Otherwise the old look stays.
+- The held and worn bag are only redrawn when the saved stacks change. Keep whatever matters there in the stack.
 - Remove what you added to these lists in your mod system's `Dispose`.
 
-The [Attribute Rendering Library support](../ImmersiveBackpacks/src/compat/AttributeRenderingLibraryCompat.cs) is a
-complete example of the last three sources.
+The [Attribute Rendering Library support](../ImmersiveBackpacks/src/compat/AttributeRenderingLibraryCompat.cs) uses
+`StackShapeSources`, `AttachmentStackTextures.Sources` and `AddSource`.
 
 ## Attach things to something else
 
-The API is not tied to backpacks. To let players attach items to your own block:
+To let players attach items to your own block:
 
 1. Implement `IAttachmentHost` on the block entity.
 2. Load its points with `SlotDataLoader`.

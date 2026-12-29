@@ -1,8 +1,8 @@
 # Custom backpacks
 
 > [!WARNING]
-> **The core attachment API is moving to a separate utility mod in the near future.** This guide describes
-> Modular Backpacks 2.0, and settings shown here may change with the move.
+> **The core attachment API is moving to a separate utility mod in the near future.** This guide is for
+> Modular Backpacks 2.0. Settings may change with the move.
 
 A backpack is an item with a list of points, two shapes and a small patch. No code is needed. The full example is in
 [`example/modularbackpacksexample`](example/modularbackpacksexample): a canvas backpack with four slots, three pouch
@@ -17,7 +17,9 @@ points and a lantern point.
 
 ## 1. Make the item
 
-From [`backpack.json`](example/modularbackpacksexample/assets/modularbackpacksexample/itemtypes/backpack.json):
+The parts that matter from
+[`backpack.json`](example/modularbackpacksexample/assets/modularbackpacksexample/itemtypes/backpack.json). The full file
+also has the transforms for the inventory, hand and ground:
 
 ```json
 {
@@ -28,6 +30,7 @@ From [`backpack.json`](example/modularbackpacksexample/assets/modularbackpacksex
 	],
 	"maxstacksize": 1,
 	"storageFlags": 3,
+	"creativeinventory": { "general": [ "*" ] },
 	"shape": { "base": "modularbackpacksexample:item/canvaspack" },
 	"behaviors": [
 		{ "name": "ImmersiveBackpackPlacement" },
@@ -70,7 +73,7 @@ In the same file:
 | `categories` | What fits. See the [list of categories](custom-addons.md#categories). |
 | `mirror` | Axes to flip the addon's own offset and rotation on, for points on the right: `x` for pouches, `z` for tool straps. The model itself is not mirrored. |
 | `tags` | Words addons can react to. Use `left` and `right` on the sides, and `hanging` where sacks should hang by a rope. |
-| `placed`, `worn` | Extra transform for whatever is attached here, in one view. |
+| `placed`, `worn` | Extra transform for the addon on this point, in one view. |
 | `virtual`, `slots` | Makes one point out of several. See below. |
 | `hitbox` | `[x1, y1, z1, x2, y2, z2]` in blocks, used when the shape has no marker. Prefer markers: a hitbox does not follow the worn bag. |
 
@@ -106,9 +109,14 @@ invisible:
 ```
 
 - **The box** is what players aim at. Keep boxes from covering each other.
-- **`rotationOrigin`** is where the addon goes: its bottom centre lands there. Put it at the middle of the box's floor.
+- **`rotationOrigin`** is where the addon's [origin](custom-addons.md#position-it) goes, which is its bottom centre by
+  default. Put it at the middle of the box's floor.
 - **The rotation** turns the addon. Its front (`+z`) should point away from the bag: `-90` on `y` for the left side,
   `90` for the right, nothing for the front.
+- **Tool straps** are different: they run along their own `x` axis, which has to point up. Use `"rotationZ": 90` on the
+  left side, and `"rotationY": 180, "rotationZ": 90` on the right. `rotationY` turns the strap towards the front: the
+  standard backpack uses `45` and `135` for its front corners. Put `rotationOrigin` on the side of the bag, in the middle
+  of the strap.
 - Make the markers children of the bag's main element, so that they move with it.
 
 The bag's own front must face `+z` (south), with the straps at `-z`. Stand it on the floor, in the middle of the block.
@@ -117,10 +125,12 @@ The bag's own front must face `+z` (south), with the straps at `-z`. Stand it on
 
 The worn bag has its own shape file: the same model with the same markers, moved onto the player's back.
 
-1. Copy the shape. The example has
+1. Set `"rotationOrigin": [ 8, 0, 8 ]` on the main element. The next steps turn the bag around that spot, so another
+   value puts it somewhere else on the player.
+2. Copy the shape. The example has
    [`canvaspack.json`](example/modularbackpacksexample/assets/modularbackpacksexample/shapes/item/canvaspack.json) and
    [`canvaspack-worn.json`](example/modularbackpacksexample/assets/modularbackpacksexample/shapes/item/canvaspack-worn.json).
-2. In the copy, change only the main element:
+3. In the copy, change only the main element:
 
    ```json
    "stepParentName": "UpperTorso",
@@ -129,9 +139,9 @@ The worn bag has its own shape file: the same model with the same markers, moved
    "rotationZ": 90
    ```
 
-3. Move its `from`, `to` and `rotationOrigin` by the same amount. `[0.2754, -3.6928, -4.894]` is what the standard
-   backpack and the example use, and a good start. Everything else is a child and follows.
-4. Point the item at it:
+4. Add `[0.2754, -3.6928, -4.894]` to its `from`, `to` and `rotationOrigin`. The standard backpack and the example use
+   that offset. The other elements are children and move with it.
+5. Point the item at it:
 
    ```json
    "attributes": {
@@ -144,6 +154,9 @@ The worn bag has its own shape file: the same model with the same markers, moved
 
 If you change a marker in one file, change it in the other. A point missing from the worn shape is skipped with a
 warning in the log, and its addon is not drawn on the player.
+
+Set the textures in both shape files, with their domain (`game:block/...`). The worn bag does not use `textures` from the
+item.
 
 ## 5. Register the placed block
 
@@ -183,15 +196,16 @@ In `modinfo.json`, add `"immersivemodularbackpacks": "2.0.0"` to `dependencies`.
 
 1. Place the bag with **Shift + right-click** on the ground.
 2. Attach something to every point with **Shift + right-click**.
-3. Open it with **Ctrl + right-click**. There should be a slot for every own and added slot.
+3. Open it with **Ctrl + right-click**. It should show the bag's own slots and those of its addons.
 4. Pick it up with **right-click**, wear it, and look at it in third person (**F5**).
 5. Open its handbook page: it shows the bag with all its points and what fits them.
-6. Search `client-main.log` and `server-main.log` for `Skipping attachment point`. The line says what is wrong with the
-   point.
+6. Search `client-main.log` and `server-main.log` for `Skipping attachment point`. The line says why.
 
 | Problem | Check |
 |---|---|
 | It lies on the ground like a normal item, or cannot be placed | `ImmersiveBackpackPlacement` is first, and the `type` patch from step 5. |
+| The bag is not drawn on the player | `attachableToEntity` from step 4, and errors about the shape in `client-main.log`. |
+| The bag floats next to the player | The main element's `rotationOrigin` and offset from step 4. |
 | Addons are drawn on the ground but not on the player | The markers in the worn shape. |
 | An addon faces the wrong way | The rotation of its marker. |
 | An addon is off on the right side only | `mirror` on the point. |

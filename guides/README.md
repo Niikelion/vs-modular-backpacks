@@ -3,9 +3,9 @@
 How to make your own addons and backpacks for Modular Backpacks 2.0.
 
 > [!WARNING]
-> **The core attachment API is moving to a separate utility mod in the near future.** These guides describe 2.0.
-> After the move, expect to update your mod: C# addons will have to reference and depend on the new mod, and JSON
-> settings may change too. Check the [changelog](../CHANGELOG.md) before you update.
+> **The core attachment API is moving to a separate utility mod in the near future.** C# addons will
+> then have to reference and depend on the new mod, and JSON settings may change. Check the
+> [changelog](../CHANGELOG.md) before you update.
 
 | I want to... | Guide | Needs C# |
 |---|---|---|
@@ -15,7 +15,7 @@ How to make your own addons and backpacks for Modular Backpacks 2.0.
 | make an addon with its own behaviour | [Addons in C#](code-addons.md) | yes |
 
 [`example/modularbackpacksexample`](example/modularbackpacksexample) is a small working mod with one addon and one
-backpack, and the guides refer to it. To try it, copy that folder into your `Mods` folder next to Modular Backpacks.
+backpack. To try it, copy that folder into your `Mods` folder next to Modular Backpacks.
 
 <img src="example.png" alt="The example backpack worn, with a pouch, a lantern and a food hook" width="320" />
 

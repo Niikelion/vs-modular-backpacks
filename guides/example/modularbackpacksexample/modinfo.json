@@ -3,7 +3,7 @@
 	"modid": "modularbackpacksexample",
 	"name": "Modular Backpacks: Example",
 	"authors": [ "Niikelion" ],
-	"description": "A small addon and a backpack that takes addons. Goes with the Modular Backpacks modding guides.",
+	"description": "Example for the Modular Backpacks modding guides: one addon and one backpack.",
 	"version": "1.0.0",
 	"dependencies": {
 		"game": "",

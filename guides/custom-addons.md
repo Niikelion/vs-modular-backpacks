@@ -1,8 +1,8 @@
 # Custom addons
 
 > [!WARNING]
-> **The core attachment API is moving to a separate utility mod in the near future.** This guide describes
-> Modular Backpacks 2.0, and settings shown here may change with the move.
+> **The core attachment API is moving to a separate utility mod in the near future.** This guide is for
+> Modular Backpacks 2.0. Settings may change with the move.
 
 An addon is any item or block with a category. No code is needed.
 
@@ -55,6 +55,7 @@ a case with two slots. These are the parts that matter:
 	"class": "Item",
 	"maxstacksize": 1,
 	"storageFlags": 3,
+	"creativeinventory": { "general": [ "*" ] },
 	"shape": { "base": "modularbackpacksexample:item/case" },
 	"behaviors": [
 		{ "name": "HeldBag" }
@@ -70,20 +71,20 @@ a case with two slots. These are the parts that matter:
 }
 ```
 
-- `HeldBag` and `backpack.quantitySlots` are vanilla. They make the item a bag, and an attached bag adds its slots to
-  the backpack. Leave both out for an addon without storage.
+- `HeldBag` and `backpack.quantitySlots` are vanilla. They give the item its own slots, which are added to
+  the bag it is attached to. Leave both out for an addon without storage.
 - `storageFlags: 3` lets players also wear it in a bag slot or carry it as a normal item.
-- `backpack` also takes the vanilla `storageFlags` and `slotBgColor`, and `HeldBag` takes `tags`, to limit what goes
-  in. The slots keep those limits on the backpack.
-- An item or block that gives off light also lights the backpack, both placed and worn.
+- To limit what goes in, set the vanilla `storageFlags` in `backpack`, or `tags` on `HeldBag`. The limits also apply on
+  the bag. `slotBgColor` in `backpack` sets the slot colour.
+- An item or block that gives off light also lights the bag, both placed and worn.
 - In `modinfo.json`, add `"immersivemodularbackpacks": "2.0.0"` to `dependencies`.
 
-Two behaviours from this mod can be used by any bag:
+Two behaviours from this mod work on any item with slots:
 
 | Behaviour | What it does |
 |---|---|
 | `ImmersiveSingleItemBag` | Replaces `HeldBag`. All slots hold the same item, like a crate. |
-| `ImmersiveEmptyBagShape` | Shows another model while the bag is empty: `"properties": { "shape": { "base": "mymod:item/empty" } }`. |
+| `ImmersiveEmptyBagShape` | Shows another model while the item is empty: `"properties": { "shape": { "base": "mymod:item/empty" } }`. List it before `GroundStoredHeldBag`. |
 
 [`pack.json`](../ImmersiveBackpacks/assets/immersivemodularbackpacks/itemtypes/pack.json) uses both.
 
@@ -105,7 +106,9 @@ accept each one:
 | `largepack` | - | - | 2, each covers 2 packs |
 
 - Points share space. For example, the light and shield points are the same one.
-- Players can turn off `light` points with the world setting `immersivebackpacksLightSlots`.
+- Players can turn off `light` points with the world setting `immersivebackpacksLightSlots`. That covers
+  only these three bags. For your own, copy the patch for the frame from
+  [`backpack-frame-lights.json`](../ImmersiveBackpacks/assets/immersivemodularbackpacks/patches/backpack-frame-lights.json).
 - `twohanded` fits a tool strap and `handtool` a tool roll. See [Hold tools](#hold-tools).
 
 ## Position it
@@ -131,8 +134,12 @@ Then `immersiveAttachedTransform` moves, turns and scales it:
 
 1. Attach the addon to a placed bag.
 2. Hold another one of the same item.
-3. Run `/tfedit` and open the **Immersive attachment** tab. The attached addon moves as you drag.
-4. Copy the numbers into `immersiveAttachedTransform`.
+3. Run `.tfedit` (with a dot) and open the **Immersive attachment** tab, the last one in the list. The game cuts the list
+   off there, so click the thin strip below **In firepit**.
+4. If your transform has no `origin`, set Origin X, Y and Z to `0` first. The editor starts them at `0.5`, which moves
+   the addon.
+5. Change the values. The attached addon follows.
+6. Press **Copy inner JSON** and paste it into `immersiveAttachedTransform`, including the `origin`.
 
 To correct only one view, add a transform called `placed` or `worn` inside `immersiveBackpackAttachment`. It is
 applied on top of the shared one. `placed` is also used for the bag in hand and in the inventory.
@@ -151,8 +158,8 @@ from the frame. The tags in 2.0 are `left`, `right` and `hanging`.
 
 ## Hold tools
 
-**Make a tool fit a tool strap or tool roll.** It needs the category, which decides if it can be placed there, and the
-same word as an item tag, which decides if the slot takes it:
+**Make a tool fit a tool strap or tool roll.** It needs `twohanded` or `handtool` as its category, which
+the point checks, and the same word as an item tag, which the slot checks:
 
 ```json
 [
@@ -171,20 +178,24 @@ same word as an item tag, which decides if the slot takes it:
 ]
 ```
 
-For a tool roll, set `origin` to the end of the handle: that is where the tool hangs from.
+For a tool roll, set `origin` to the end of the handle: that is where the tool hangs from. The tool has to extend
+along `+x` from there. If it does not, turn it with `immersiveAttachedTransform`.
 
 **Make your own tool holder.** Start from
 [`toolroll.json`](../ImmersiveBackpacks/assets/immersivemodularbackpacks/itemtypes/toolroll.json):
 
 1. Give it `HeldBag`, with `tags` for what it takes, and `ImmersiveToolstrapAttachment`.
 2. Set `backpack.quantitySlots` to the number of tools.
-3. List one point per slot under `immersiveBackpack.attachmentPoints`, named `tool_0`, `tool_1` and so on. The number
-   is the slot the tool is kept in, so keep them in order.
-4. Add the markers `slot_tool_0`, `slot_tool_1` to its shape. See [markers](custom-backpacks.md#3-mark-the-points-in-the-shape).
-5. Set its category to `toolstrap`.
+3. List one point per slot under `immersiveBackpack.attachmentPoints`, named `tool_0`, `tool_1` and so on, with the
+   same word in `categories` as in `tags`: `{ "code": "tool_0", "categories": [ "handtool" ] }`. The number is the slot
+   the tool is kept in, so keep them in order.
+4. Model it lying along the `x` axis. On the side of a bag, its `+x` end points up.
+5. Add a [marker](custom-backpacks.md#3-mark-the-points-in-the-shape) for each point: `slot_tool_0`, `slot_tool_1`. The
+   tool's `origin` goes on the marker's `rotationOrigin`. Turn the marker by `180` on `y` to let the tool hang down.
+6. Set its category to `toolstrap`.
 
 `interactionColor` on a point is its outline colour. `toolTransform` in `immersiveBackpackAttachment` moves all tools
-at once, and `toolTransformByPointTag` does so on points with a given tag.
+at once, and `toolTransformByPointTag` does so when the holder is on a bag point with a given tag.
 
 ## Add a new category
 
@@ -221,21 +232,24 @@ Inside `attributes.immersiveBackpackAttachment`:
 | `placed`, `worn` | Extra transform for one view. |
 | `toolTransform`, `toolTransformByPointTag` | Tool holders only: transform for the tools they hold. |
 
-Directly in `attributes`:
+Directly in `attributes`: `immersiveAttachedTransform`, the transform for every view and the one `.tfedit` changes.
 
-| Setting | Meaning |
-|---|---|
-| `immersiveAttachedTransform` | Transform for every view, and the one `/tfedit` changes. |
+Items that use Attribute Rendering Library can set both per variant under `attributes.ARL_attributes`:
 
-Items that use Attribute Rendering Library can set both per variant, in the library's own way, under
-`attributes.ARL_attributes`.
+```json
+"ARL_attributes": {
+	"immersiveBackpackAttachment": {
+		"metal-iron": { "category": "pouch" }
+	}
+}
+```
 
 ## When it does not work
 
 | Problem | Check |
 |---|---|
-| The point does not light up with the addon in hand | The category matches one the point accepts, and the point and those it shares space with are free. |
-| It attaches, but cannot be seen | The scale, and errors about the shape in `client-main.log`. |
-| It floats or sinks in | `origin` first, then `/tfedit`. |
-| A tool is refused by a tool strap | The item tag. The category alone is not enough. |
-| Nothing at all happens | Patch errors in `server-main.log`. |
+| The point's outline is red instead of green with the addon in hand | The category matches one the point accepts, and the point and those it shares space with are free. |
+| It attaches, but cannot be seen | `scale` is not too small (most addons use about 0.5), and `client-main.log` has no errors about the shape. |
+| It floats or sinks in | `origin` is the spot that touches the bag. Then tune it with `.tfedit`. |
+| A tool is refused by a tool strap | It has the item tag as well as the category. See [Hold tools](#hold-tools). |
+| Your patch changes nothing | `server-main.log` has no patch errors. |
