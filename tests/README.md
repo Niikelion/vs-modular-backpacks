@@ -14,6 +14,7 @@ npm run build
 node --test dist/features.test.js
 node --test dist/attachment.test.js
 node --test dist/backpack-frame.test.js
+node --test dist/example-mod.test.js
 ```
 
 Generate the offset matrix (two-handed tools on the tool strap, hand tools in both tool roll slots):

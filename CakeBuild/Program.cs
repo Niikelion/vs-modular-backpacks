@@ -204,7 +204,8 @@ public sealed class ValidateJsonTask : FrostingTask<BuildContext>
         var jsonFiles = context.GetFiles($"../{BuildContext.ProjectName}/assets/**/*.json")
             + context.GetFiles($"../{BuildContext.EquusProjectName}/assets/**/*.json")
             + context.GetFiles($"../{BuildContext.DragonsProjectName}/assets/**/*.json")
-            + context.GetFiles($"../{BuildContext.MeadowProjectName}/assets/**/*.json");
+            + context.GetFiles($"../{BuildContext.MeadowProjectName}/assets/**/*.json")
+            + context.GetFiles("../guides/example/**/*.json");
         foreach (var file in jsonFiles)
         {
             try

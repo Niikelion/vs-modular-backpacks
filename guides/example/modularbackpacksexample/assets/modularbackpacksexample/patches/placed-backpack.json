@@ -1,0 +1,20 @@
+[
+	{
+		"op": "add",
+		"path": "/variantgroups/0/states/-",
+		"value": "examplecanvas",
+		"file": "immersivemodularbackpacks:blocktypes/backpack-placed.json"
+	},
+	{
+		"op": "add",
+		"path": "/selectionboxByType/*-examplecanvas",
+		"value": { "x1": 0.31, "y1": 0, "z1": 0.36, "x2": 0.69, "y2": 0.52, "z2": 0.6 },
+		"file": "immersivemodularbackpacks:blocktypes/backpack-placed.json"
+	},
+	{
+		"op": "add",
+		"path": "/collisionboxByType/*-examplecanvas",
+		"value": { "x1": 0.31, "y1": 0, "z1": 0.36, "x2": 0.69, "y2": 0.52, "z2": 0.6 },
+		"file": "immersivemodularbackpacks:blocktypes/backpack-placed.json"
+	}
+]

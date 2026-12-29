@@ -1,0 +1,35 @@
+{
+	"code": "case",
+	"class": "Item",
+	"maxstacksize": 1,
+	"storageFlags": 3,
+	"creativeinventory": { "general": [ "*" ] },
+	"shape": { "base": "modularbackpacksexample:item/case" },
+	"behaviors": [
+		{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.25, "y1": 0, "z1": 0.25, "x2": 0.75, "y2": 0.25, "z2": 0.75 } } },
+		{ "name": "HeldBag" },
+		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "modularbackpacksexample:case-contents" } }
+	],
+	"attributes": {
+		"backpack": { "quantitySlots": 2 },
+		"immersiveBackpackAttachment": { "category": "pouch" },
+		"immersiveAttachedTransform": {
+			"translation": { "x": 0, "y": 0, "z": -0.1 },
+			"scale": 0.5
+		}
+	},
+	"guiTransform": {
+		"rotation": { "x": -25, "y": 23, "z": 180 },
+		"origin": { "x": 0.5, "y": 0.13, "z": 0.5 },
+		"scale": 2.9
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.7, "y": -0.4, "z": -0.6 },
+		"rotation": { "x": -4, "y": 47, "z": -17 },
+		"scale": 0.81
+	},
+	"groundTransform": {
+		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
+		"scale": 5
+	}
+}
