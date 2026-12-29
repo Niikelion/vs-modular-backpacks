@@ -1,0 +1,47 @@
+{
+	"code": "backpack",
+	"class": "ImmersiveBag",
+	"variantgroups": [
+		{ "code": "type", "states": [ "examplecanvas" ] }
+	],
+	"maxstacksize": 1,
+	"storageFlags": 3,
+	"creativeinventory": { "general": [ "*" ] },
+	"shape": { "base": "modularbackpacksexample:item/canvaspack" },
+	"behaviors": [
+		{ "name": "ImmersiveBackpackPlacement" },
+		{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.25, "y1": 0, "z1": 0.25, "x2": 0.75, "y2": 0.5, "z2": 0.75 } } },
+		{ "name": "HeldBag" },
+		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:cargo-dialog-title" } }
+	],
+	"attributes": {
+		"backpack": { "quantitySlots": 4 },
+		"immersiveBackpack": {
+			"attachmentPoints": [
+				{ "code": "left_pouch", "categories": [ "pouch" ], "tags": [ "left" ] },
+				{ "code": "right_pouch", "categories": [ "pouch" ], "mirror": [ "x" ], "tags": [ "right" ] },
+				{ "code": "front_pouch", "categories": [ "pouch", "sack" ] },
+				{ "code": "lantern", "categories": [ "light" ] }
+			]
+		},
+		"attachableToEntity": {
+			"categoryCode": "backpack",
+			"attachedShape": { "base": "modularbackpacksexample:item/canvaspack-worn" }
+		}
+	},
+	"guiTransform": {
+		"rotation": { "x": -25, "y": 23, "z": 180 },
+		"origin": { "x": 0.5, "y": 0.26, "z": 0.5 },
+		"scale": 2.4
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.7, "y": -0.45, "z": -0.6 },
+		"rotation": { "x": -4, "y": 47, "z": -17 },
+		"scale": 0.81
+	},
+	"groundTransform": {
+		"rotation": { "x": 180, "y": 33, "z": -180 },
+		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
+		"scale": 4.5
+	}
+}

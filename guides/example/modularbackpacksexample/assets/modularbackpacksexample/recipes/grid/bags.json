@@ -1,0 +1,24 @@
+[
+	{
+		"ingredientPattern": "LTL,CCC,CCC",
+		"ingredients": {
+			"L": { "type": "item", "code": "game:leather-normal-*" },
+			"T": { "type": "item", "code": "game:flaxtwine" },
+			"C": { "type": "block", "code": "game:linen-*" }
+		},
+		"width": 3,
+		"height": 3,
+		"output": { "type": "item", "code": "backpack-examplecanvas" }
+	},
+	{
+		"ingredientPattern": "TL,CC",
+		"ingredients": {
+			"L": { "type": "item", "code": "game:leather-normal-*" },
+			"T": { "type": "item", "code": "game:flaxtwine" },
+			"C": { "type": "block", "code": "game:linen-*" }
+		},
+		"width": 2,
+		"height": 2,
+		"output": { "type": "item", "code": "case" }
+	}
+]

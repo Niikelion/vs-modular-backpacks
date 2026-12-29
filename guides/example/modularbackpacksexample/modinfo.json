@@ -1,0 +1,12 @@
+{
+	"type": "content",
+	"modid": "modularbackpacksexample",
+	"name": "Modular Backpacks: Example",
+	"authors": [ "Niikelion" ],
+	"description": "Example for the Modular Backpacks modding guides: one addon and one backpack.",
+	"version": "1.0.0",
+	"dependencies": {
+		"game": "",
+		"immersivemodularbackpacks": "2.0.0"
+	}
+}

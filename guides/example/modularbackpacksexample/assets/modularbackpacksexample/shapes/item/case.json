@@ -1,0 +1,35 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": { "canvas": "game:block/cloth/linen/plain", "leather": "game:block/leather/plain" },
+	"elements": [
+		{
+			"name": "case",
+			"from": [5.5, 0, 6.5],
+			"to": [10.5, 4, 9.5],
+			"faces": {
+				"north": { "texture": "#canvas", "uv": [0, 0, 5.0, 4] },
+				"east": { "texture": "#canvas", "uv": [0, 0, 3.0, 4] },
+				"south": { "texture": "#canvas", "uv": [0, 0, 5.0, 4] },
+				"west": { "texture": "#canvas", "uv": [0, 0, 3.0, 4] },
+				"up": { "texture": "#canvas", "uv": [0, 0, 5.0, 3.0] },
+				"down": { "texture": "#canvas", "uv": [0, 0, 5.0, 3.0] }
+			},
+			"children": [
+				{
+					"name": "lid",
+					"from": [-0.25, 2.75, -0.25],
+					"to": [5.25, 4.25, 3.25],
+					"faces": {
+						"north": { "texture": "#leather", "uv": [0, 0, 5.5, 1.5] },
+						"east": { "texture": "#leather", "uv": [0, 0, 3.5, 1.5] },
+						"south": { "texture": "#leather", "uv": [0, 0, 5.5, 1.5] },
+						"west": { "texture": "#leather", "uv": [0, 0, 3.5, 1.5] },
+						"up": { "texture": "#leather", "uv": [0, 0, 5.5, 3.5] },
+						"down": { "texture": "#leather", "uv": [0, 0, 5.5, 3.5] }
+					}
+				}
+			]
+		}
+	]
+}
