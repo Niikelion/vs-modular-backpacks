@@ -1,5 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using ImmersiveBackpacks.behaviours;
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 
 namespace ImmersiveBackpacks.inventory;
@@ -9,7 +13,8 @@ public static class BackpackSlotLayout
 {
     public const int DefaultStorageFlags = 189;
 
-    public record SlotSpec(EnumItemStorageFlags Flags, TagSet Tags, string Color);
+    /// <param name="SingleItemGroup">First slot of the crate this slot belongs to; -1 outside of one.</param>
+    public record SlotSpec(EnumItemStorageFlags Flags, TagSet Tags, string Color, int SingleItemGroup = -1);
 
     public static int AddonSlotCount(ItemStack stack)
         => stack?.Collectible?.GetCollectibleInterface<IHeldBag>()?.GetQuantitySlots(stack) ?? 0;
@@ -58,32 +63,62 @@ public static class BackpackSlotLayout
             int count = AddonSlotCount(stack);
             if (count <= 0) continue;
             var spec = AddonSpec(stack);
+            if (stack.Collectible.GetCollectibleInterface<IHeldBag>() is SingleItemBagBehavior)
+                spec = spec with { SingleItemGroup = list.Count };
             for (int i = 0; i < count; i++) list.Add(spec);
         }
         return list.ToArray();
     }
 
     public static ItemSlotBagContent CreateBagSlot(InventoryBase inv, int bagIndex, int slotIndex, SlotSpec spec)
-        => new(inv, bagIndex, slotIndex, spec.Flags)
-        {
-            CanStoreTags = spec.Tags,
-            HexBackgroundColor = spec.Color
-        };
+    {
+        var slot = spec.SingleItemGroup < 0
+            ? new ItemSlotBagContent(inv, bagIndex, slotIndex, spec.Flags)
+            : new SingleItemBagSlot(inv, bagIndex, slotIndex, spec.Flags, spec.SingleItemGroup);
+        slot.CanStoreTags = spec.Tags;
+        slot.HexBackgroundColor = spec.Color;
+        return slot;
+    }
 
     public static ItemSlotSurvival CreateDialogSlot(InventoryBase inv, SlotSpec spec)
-        => new(inv)
-        {
-            StorageType = spec.Flags,
-            CanStoreTags = spec.Tags,
-            HexBackgroundColor = spec.Color
-        };
+    {
+        var slot = spec.SingleItemGroup < 0
+            ? new ItemSlotSurvival(inv)
+            : new SingleItemDialogSlot(inv, spec.SingleItemGroup);
+        slot.StorageType = spec.Flags;
+        slot.CanStoreTags = spec.Tags;
+        slot.HexBackgroundColor = spec.Color;
+        return slot;
+    }
 
+    // Skips temperature and spoilage: they drift constantly and would rebuild models for nothing.
     public static int CargoHash(ITreeAttribute slots)
     {
         if (slots == null) return 0;
         int hash = 17;
         for (int i = 0; slots.HasAttribute("slot-" + i); i++)
-            hash = hash * 31 + ((slots["slot-" + i] as ItemstackAttribute)?.value?.GetHashCode() ?? 0);
+            hash = hash * 31 + StackHash((slots["slot-" + i] as ItemstackAttribute)?.value);
+        return hash;
+    }
+
+    // Vanilla's own stack hash stops ignoring at nested stacks, so a meal spoiling inside a crock would show.
+    private static int StackHash(ItemStack stack)
+        => stack == null ? 0 : HashCode.Combine(stack.Class, stack.Id, TreeHash(stack.Attributes));
+
+    private static int TreeHash(ITreeAttribute tree)
+    {
+        int hash = 0;
+        if (tree == null) return hash;
+        foreach (var (key, value) in tree)
+        {
+            if (GlobalConstants.IgnoredStackAttributes.Contains(key)) continue;
+            hash ^= HashCode.Combine(key, value switch
+            {
+                ItemstackAttribute nested => StackHash(nested.value),
+                ITreeAttribute child => TreeHash(child),
+                _ => value?.GetHashCode() ?? 0
+            });
+        }
         return hash;
     }
 }

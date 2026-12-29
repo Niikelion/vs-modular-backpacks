@@ -5,9 +5,7 @@
   1. On your mod page, open the description editor and switch to HTML / source view
      (the "< >" or "Source" button).
   2. Paste everything between the two PASTE markers below.
-  3. Optional: drop a screenshot row in where marked (upload images to the page first,
-     then paste their URLs into the src="" placeholders). Delete the row if unused.
-  4. Delete this comment block. Save.
+  3. Delete this comment block. Save.
 
   The whole thing is inline-styled so it renders the same regardless of the site theme,
   matching the "sectioned boxes" look of mods like ReelMower.
@@ -16,20 +14,19 @@
 <!-- ===================== PASTE FROM HERE ===================== -->
 <div style="color: #2e2a20; font-family: Georgia,'Times New Roman',serif; font-size: 16px; line-height: 1.55; max-width: 900px; margin: 0 auto;">
 
-<!-- Optional screenshot row - replace URLs, or delete this whole block
+<!-- Screenshots -->
 <div style="margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="SCREENSHOT-URL-1" alt="Backpack with addons, worn" style="flex:1; min-width:200px; border-radius:8px;" />
-  <img src="SCREENSHOT-URL-2" alt="Toolstrap holding tools" style="flex:1; min-width:200px; border-radius:8px;" />
-  <img src="SCREENSHOT-URL-3" alt="Lantern lighting a cave" style="flex:1; min-width:200px; border-radius:8px;" />
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/worn-standard.png" alt="Standard backpack with a wide sturdy pouch, a pouch, a lantern and a tool roll" style="flex: 1; min-width: 200px; max-width: 100%; border-radius: 8px;" />
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/worn-sturdy.png" alt="Sturdy backpack with sacks, pouches, a bedroll, a lantern and a shovel" style="flex: 1; min-width: 200px; max-width: 100%; border-radius: 8px;" />
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/worn-backpack-frame.png" alt="Backpack frame with a large leather pack, a reed pack, a bedroll, a linen sack and a pickaxe" style="flex: 1; min-width: 200px; max-width: 100%; border-radius: 8px;" />
 </div>
--->
 
 <!-- Hero -->
 <div style="background: linear-gradient(158deg,#7a5230,#33210f); color: #f4ecd8; padding: 24px; border-radius: 12px; border: 1px solid #2a1a0c;">
 <div style="font-size: 0.78em; letter-spacing: 0.28em; text-transform: uppercase; color: #dcc3a0;">Attach it &middot; Wear it &middot; Show it off</div>
 <div style="font-size: 2.4em; font-weight: bold; line-height: 1.1; margin: 6px 0 10px;">Immersive Modular Backpacks</div>
 <div style="font-style: italic; color: #eae2c8;">A backpack shouldn't be an invisible inventory slot you forget you're wearing.</div>
-<div style="margin-top: 10px; color: #e2ddc6;">Bolt on pouches, sacks, a toolstrap, or a lantern - extend your storage, light your way, or just show off your tools.</div>
+<div style="margin-top: 10px; color: #e2ddc6;">Bolt on pouches, sacks, tools, a bedroll, or a lantern, or start from a bare frame and stack it with packs - extend your storage, light your way, or just show off your tools.</div>
 </div>
 
 <!-- Status pills -->
@@ -48,8 +45,8 @@
 <div style="flex: 1; min-width: 250px; background: #f6ecd8; border-left: 5px solid #5a7a3a; padding: 12px 16px;"><strong style="color: #3a5230;">Set it down.</strong> Place your pack as a block and it works like a chest - <strong>Ctrl + right-click</strong> to open it, right-click to pick the whole thing back up, addons and all.</div>
 </div>
 
-<!-- Two backpacks -->
-<div style="margin: 22px 0 10px; font-size: 1.3em; font-weight: bold; color: #6b4a26; border-bottom: 2px solid #d8c9a6; padding-bottom: 5px;">Two packs to build on</div>
+<!-- Backpacks -->
+<div style="margin: 22px 0 10px; font-size: 1.3em; font-weight: bold; color: #6b4a26; border-bottom: 2px solid #d8c9a6; padding-bottom: 5px;">Three packs to build on</div>
 
 <!-- Standard -->
 <div style="background: #f6ecd8; border-left: 5px solid #96622f; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
@@ -57,21 +54,34 @@
 <div style="flex: 1; min-width: 220px;">
 <div style="font-size: 1.15em; font-weight: bold; color: #6b4a26;">Standard Backpack</div>
 <div style="color: #8a7c5c; margin: 2px 0 8px;">7 attachment points</div>
-<div style="margin-bottom: 3px;"><strong style="color: #6b4a26;">4 &times;</strong> Pouch</div>
-<div style="margin-bottom: 3px;"><strong style="color: #6b4a26;">2 &times;</strong> Toolstrap</div>
+<div style="margin-bottom: 3px;"><strong style="color: #6b4a26;">4 &times;</strong> Pouch <span style="color: #8a7c5c;">(or one Wide Sturdy Pouch across the 2 in front)</span></div>
+<div style="margin-bottom: 3px;"><strong style="color: #6b4a26;">2 &times;</strong> Tool Strap <span style="color: #8a7c5c;">or</span> Tool Roll</div>
 <div><strong style="color: #6b4a26;">1 &times;</strong> Lantern <span style="color: #8a7c5c;">or</span> Shield</div>
 </div>
 </div>
 
 <!-- Sturdy -->
-<div style="background: #f6ecd8; border-left: 5px solid #5f7078; padding: 14px 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+<div style="background: #f6ecd8; border-left: 5px solid #5f7078; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
 <img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/backpack-sturdy.png" alt="Sturdy backpack" style="width: 130px; max-width: 100%; border-radius: 6px;" />
 <div style="flex: 1; min-width: 220px;">
 <div style="font-size: 1.15em; font-weight: bold; color: #3c4a52;">Sturdy Backpack</div>
 <div style="color: #8a7c5c; margin: 2px 0 8px;">10 attachment points</div>
-<div style="margin-bottom: 3px;"><strong style="color: #3c4a52;">6 &times;</strong> Pouch <span style="color: #8a7c5c;">(2 also take a Sack)</span></div>
-<div style="margin-bottom: 3px;"><strong style="color: #3c4a52;">3 &times;</strong> Toolstrap</div>
+<div style="margin-bottom: 3px;"><strong style="color: #3c4a52;">6 &times;</strong> Pouch <span style="color: #8a7c5c;">(2 also take a Sack, or one Bedroll or Wide Sturdy Pouch across both)</span></div>
+<div style="margin-bottom: 3px;"><strong style="color: #3c4a52;">3 &times;</strong> Tool Strap <span style="color: #8a7c5c;">or</span> Tool Roll <span style="color: #8a7c5c;">(the top one also takes a Bedroll)</span></div>
 <div><strong style="color: #3c4a52;">1 &times;</strong> Lantern <span style="color: #8a7c5c;">or</span> Shield</div>
+</div>
+</div>
+
+<!-- Backpack frame -->
+<div style="background: #f6ecd8; border-left: 5px solid #7d8a4a; padding: 14px 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/backpack-frame.png" alt="Backpack frame" style="width: 130px; max-width: 100%; border-radius: 6px;" />
+<div style="flex: 1; min-width: 220px;">
+<div style="font-size: 1.15em; font-weight: bold; color: #4f5a2a;">Backpack Frame</div>
+<div style="color: #8a7c5c; margin: 2px 0 8px;">8 attachment points, no slots of its own</div>
+<div style="margin-bottom: 3px;"><strong style="color: #4f5a2a;">3 &times;</strong> Pack <span style="color: #8a7c5c;">(a Large Pack takes 2)</span></div>
+<div style="margin-bottom: 3px;"><strong style="color: #4f5a2a;">2 &times;</strong> Pouch <span style="color: #8a7c5c;">or</span> Lantern <span style="color: #8a7c5c;">or</span> Sack</div>
+<div style="margin-bottom: 3px;"><strong style="color: #4f5a2a;">2 &times;</strong> Tool Strap <span style="color: #8a7c5c;">or</span> Tool Roll</div>
+<div><strong style="color: #4f5a2a;">1 &times;</strong> Bedroll <span style="color: #8a7c5c;">or</span> Tool Strap <span style="color: #8a7c5c;">or</span> Tool Roll</div>
 </div>
 </div>
 
@@ -98,14 +108,44 @@
 </div>
 </div>
 
+<!-- Wide Pouch -->
+<div style="background: #f6ecd8; border-left: 5px solid #5f7078; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/widepouch.png" alt="Wide sturdy pouch" style="width: 130px; max-width: 100%; border-radius: 6px;" />
+<div style="flex: 1; min-width: 220px;">
+<div style="font-size: 1.15em; font-weight: bold; color: #3c4a52;">Wide Sturdy Pouch</div>
+<div style="color: #8a7c5c; margin: 2px 0 8px;">+12 slots</div>
+<div>Stretches across both lower front points of a backpack.</div>
+</div>
+</div>
+
 <!-- Toolstrap -->
-<div style="background: #f6ecd8; border-left: 5px solid #2f6f6a; padding: 14px 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+<div style="background: #f6ecd8; border-left: 5px solid #2f6f6a; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
 <img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/toolstrap.png" alt="Tool strap" style="width: 130px; max-width: 100%; border-radius: 6px;" />
 <div style="flex: 1; min-width: 220px;">
 <div style="font-size: 1.15em; font-weight: bold; color: #245852;">Tool Strap</div>
-<div style="color: #8a7c5c; margin: 2px 0 8px;">Carries 1 tool</div>
-<div>Holds a single tool. Fitted to a pack, the tool rides visibly on your back instead of vanishing into a slot.</div>
+<div style="color: #8a7c5c; margin: 2px 0 8px;">Carries 1 two-handed tool</div>
+<div>Holds an axe, pickaxe, shovel, scythe, spear or the like. Fitted to a pack, the tool rides visibly on your back instead of vanishing into a slot.</div>
 </div>
+</div>
+
+<!-- Tool roll -->
+<div style="background: #f6ecd8; border-left: 5px solid #b3975b; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/toolroll.png" alt="Tool roll" style="width: 130px; max-width: 100%; border-radius: 6px;" />
+<div style="flex: 1; min-width: 220px;">
+<div style="font-size: 1.15em; font-weight: bold; color: #7a6230;">Tool Roll</div>
+<div style="color: #8a7c5c; margin: 2px 0 8px;">Carries 2 hand tools</div>
+<div>Knives, chisels, hammers, saws, shears and the like, hung from the pack side by side. Fits anywhere a tool strap does.</div>
+</div>
+</div>
+
+<!-- Packs -->
+<div style="background: #f6ecd8; border-left: 5px solid #7d8a4a; padding: 14px 16px;">
+<div style="font-size: 1.15em; font-weight: bold; color: #4f5a2a;">Packs</div>
+<div style="color: #8a7c5c; margin: 2px 0 8px;">+3 to +22 slots</div>
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/packs.png" alt="Reed, linen, fur, leather, sturdy leather, crate packs and a bundle" style="width: 100%; border-radius: 6px;" />
+<div style="margin-top: 8px;">Seven packs for the backpack frame's shelves: reed (3), linen (4), fur (4), leather (5), sturdy leather (6), a crate (10), and a bundle (4) that only takes firewood.</div>
+<img src="https://raw.githubusercontent.com/Niikelion/vs-modular-backpacks/master/media/packs-large.png" alt="Large reed, linen, leather, sturdy leather and crate packs" style="width: 72%; margin-top: 12px; border-radius: 6px;" />
+<div style="margin-top: 8px;">Five large packs that take two shelves: reed (8), linen (10), leather (12), sturdy leather (15) and a crate (22). Both crates hold one kind of item at a time.</div>
 </div>
 
 <!-- Compatible with -->
@@ -115,21 +155,24 @@
 <div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/equus">Equus: Wild Horses</a> - bags keep rendering on the seraph. For bags on horseback, add <a style="color: #3a5230;" href="https://mods.vintagestory.at/modularbackpacksequus">Modular Backpacks: Equus Compatibility</a>.</div>
 <div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/equusdestrier">Equus: Medieval Horses</a></div>
 <div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/kcsdragons">KCs DragonFolk</a> - requires <a style="color: #3a5230;" href="https://mods.vintagestory.at/modularbackpacksdragons">Modular Backpacks: KCs DragonFolk Compatibility</a>.</div>
-<div style="margin-top: 6px;"><span style="color: #8a5a1e; font-weight: bold; margin-right: 7px;">&#9888;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/ibo">Immersive Backpack Overhaul</a> &mdash; its bags can't be attached to a backpack as addons.</div>
-<div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/storagetweaks">Storage Tweaks</a> &mdash; sort and stack work on a backpack, placed or worn. Tools stay on their toolstrap.</div>
-<div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/show/mod/44748">Roll-up bed</a> &mdash; its mattresses strap to a sturdy backpack, just like the hay bed.</div>
-<div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/playermodellib">Player Model Library</a> &mdash; bags and their addons render on custom player models, such as <a style="color: #3a5230;" href="https://mods.vintagestory.at/show/mod/58598">Rust Girls</a>.</div>
+<div style="margin-top: 6px;"><span style="color: #8a5a1e; font-weight: bold; margin-right: 7px;">&#9888;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/ibo">Immersive Backpack Overhaul</a> - its bags can't be attached to a backpack as addons.</div>
+<div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/storagetweaks">Storage Tweaks</a> - sort and stack work on a backpack, placed or worn. Tools stay on their toolstrap.</div>
+<div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/show/mod/44748">Roll-up bed</a> - its mattresses strap to a sturdy backpack, just like the hay bed.</div>
+<div style="margin-top: 6px;"><span style="color: #3a5230; font-weight: bold; margin-right: 7px;">&#10004;</span><a style="color: #3a5230;" href="https://mods.vintagestory.at/playermodellib">Player Model Library</a> - bags and their addons render on custom player models, such as <a style="color: #3a5230;" href="https://mods.vintagestory.at/show/mod/58598">Rust Girls</a>.</div>
 </div>
 
 <!-- Credits -->
 <div style="margin: 22px 0 10px; font-size: 1.3em; font-weight: bold; color: #6b4a26; border-bottom: 2px solid #d8c9a6; padding-bottom: 5px;">Credits</div>
-<div style="background: #f6ecd8; border-left: 5px solid #b08a3a; padding: 12px 16px;">Models by <a style="color: #8a5a1e;" href="https://mods.vintagestory.at/show/user/07538E686996F753744B"><strong>MeadowTealeaf</strong></a>.</div>
+<div style="background: #f6ecd8; border-left: 5px solid #b08a3a; padding: 12px 16px;">
+<div>Models by <a style="color: #8a5a1e;" href="https://mods.vintagestory.at/show/user/DFBB959125A4926420B0"><strong>Marc_IceBlade</strong></a>.</div>
+<div style="margin-top: 6px;">Tool roll recipe and support for more modded tools based on <a style="color: #8a5a1e;" href="https://mods.vintagestory.at/show/mod/72820"><strong>Modular/Immersive Backpack Fixes</strong></a> by <a style="color: #8a5a1e;" href="https://mods.vintagestory.at/show/user/4A7B35B85E591F0831F9"><strong>Dibbli</strong></a>.</div>
+</div>
 
 <!-- AI disclosure -->
 <div style="margin: 22px 0 10px; font-size: 1.3em; font-weight: bold; color: #6b4a26; border-bottom: 2px solid #d8c9a6; padding-bottom: 5px;">How this mod is made</div>
 <div style="background: #f6ecd8; border-left: 5px solid #7a6a52; padding: 12px 16px;">
 <div><strong style="color: #5a4c38;">AI assistance:</strong> I write this mod with an AI coding assistant (Claude Code) in my toolchain. It helps me implement and refactor features, dig through the Vintage Story API, and drive the game to test changes - including compatibility checks against hundreds of other mods, which would be impractical to do by hand.</div>
-<div style="margin-top: 8px;"><strong style="color: #5a4c38;">What isn't AI:</strong> the models and textures are hand-made by MeadowTealeaf, and the design decisions are mine.</div>
+<div style="margin-top: 8px;"><strong style="color: #5a4c38;">What isn't AI:</strong> the models and textures are hand-made by Marc_IceBlade and MeadowTealeaf, and the design decisions are mine.</div>
 <div style="margin-top: 8px;">Every change is reviewed, tested and released by me. If something breaks, that's on me - report it and I'll fix it.</div>
 </div>
 

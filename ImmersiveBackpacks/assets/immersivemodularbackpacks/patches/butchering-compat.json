@@ -1,0 +1,16 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "butchering:itemtypes/tool/pickaxe.json",
+		"dependsOn": [ { "modid": "butchering" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "butchering:itemtypes/tool/pickaxe.json",
+		"dependsOn": [ { "modid": "butchering" } ]
+	}
+]

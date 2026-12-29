@@ -3,14 +3,8 @@ import os from "node:os";
 import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { openWorld, type VsWorld, type Vec3 } from "vsmcp-server/testkit";
-import { MOD_PATHS, attachedAt, cargoSlots, giveToHand, pointAt } from "./support/bag.js";
-
-interface MatrixItem {
-  group: string;
-  code: string;
-  label: string;
-  preset?: string;
-}
+import { MOD_PATHS, attachedAt } from "./support/bag.js";
+import { matrixHtml, type MatrixHolder, type MatrixItem, type MatrixEntry, type SlotAcceptance } from "./support/toolstrap-matrix-report.js";
 
 // One representative per distinct model shape. Material-only texture variants are intentionally omitted.
 const ITEMS: MatrixItem[] = [
@@ -47,6 +41,8 @@ const ITEMS: MatrixItem[] = [
   { group: "Toolsmith", code: "game:pickaxe-iron", label: "Toolsmith — pickaxe", preset: "toolsmith:pickaxe" },
   { group: "Toolsmith", code: "game:shovel-copper", label: "Toolsmith — shovel", preset: "toolsmith:shovel" },
   { group: "Toolsmith", code: "game:scythe-copper", label: "Toolsmith — scythe", preset: "toolsmith:scythe" },
+  { group: "Toolsmith", code: "game:hoe-copper", label: "Toolsmith — hoe", preset: "toolsmith:hoe" },
+  { group: "Toolsmith", code: "game:prospectingpick-copper", label: "Toolsmith — prospecting pick", preset: "toolsmith:prospectingpick" },
   { group: "Dolabra", code: "dolabra:dolabra-axe", label: "Dolabra — axe" },
   { group: "Dolabra", code: "dolabra:dolabra-pick", label: "Dolabra — pick" },
   { group: "Dolabra", code: "dolabra:dolabra-blackbronze-axe", label: "Dolabra — black bronze axe" },
@@ -59,8 +55,46 @@ const ITEMS: MatrixItem[] = [
   { group: "Walking stick", code: "walkingstick:walkingstick-fine", label: "Walking stick — fine" },
   { group: "Walking stick", code: "walkingstick:walkingstick-lantern-copper", label: "Walking stick — lantern" },
   { group: "Walking stick", code: "walkingstick:walkingstick-reinforced", label: "Walking stick — reinforced" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-architect", label: "Walking stick — architect" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-blackguard", label: "Walking stick — blackguard spearstaff" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-blackthorn", label: "Walking stick — blackthorn" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-forlorn", label: "Walking stick — forlorn spearstaff" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-gas", label: "Walking stick — gas lamp" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-gun-sheathed", label: "Walking stick — hidden gearlock" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-jonas", label: "Walking stick — Jonas ash-spitter" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-pathfinder", label: "Walking stick — pathfinder" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-sheathed", label: "Walking stick — hidden blade" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-shepherds", label: "Walking stick — shepherd's axe" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-sling", label: "Walking stick — staff sling" },
+  { group: "Walking stick", code: "walkingstick:walkingstick-witch", label: "Walking stick — witch" },
   { group: "SoldierSpy Craftworks", code: "soldierspycraftworks:warpick", label: "SoldierSpy — Blackguard Warpick" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-generic-copper", label: "Knife — metal model" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-generic-flint", label: "Knife — stone model" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-dagger-ruined", label: "Ruined dagger" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-stiletto-ruined", label: "Ruined stiletto" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-khanjar-ruined", label: "Ruined khanjar" },
+  { holder: "toolroll", group: "Knife", code: "game:knife-baselard-ruined", label: "Ruined baselard" },
+  { holder: "toolroll", group: "Chisel", code: "game:chisel-copper", label: "Chisel" },
+  { holder: "toolroll", group: "Hammer", code: "game:hammer-copper", label: "Hammer" },
+  { holder: "toolroll", group: "Saw", code: "game:saw-copper", label: "Saw" },
+  { holder: "toolroll", group: "Shears", code: "game:shears-copper", label: "Shears" },
+  { holder: "toolroll", group: "Cleaver", code: "game:cleaver-copper", label: "Cleaver" },
+  { holder: "toolroll", group: "Crowbar", code: "game:crowbar-copper", label: "Crowbar — copper model" },
+  { holder: "toolroll", group: "Crowbar", code: "game:crowbar-iron", label: "Crowbar — iron model" },
+  { holder: "toolroll", group: "Wrench", code: "game:wrench-copper", label: "Wrench" },
+  { holder: "toolroll", group: "Tongs", code: "game:tongs", label: "Tongs" },
+  { holder: "toolroll", group: "Tongs", code: "game:tongsmetal-standard-copper", label: "Metal tongs" },
+  { holder: "toolroll", group: "Soldering iron", code: "game:solderingiron", label: "Soldering iron" },
+  { holder: "toolroll", group: "Toolsmith", code: "game:knife-generic-copper", label: "Toolsmith — knife", preset: "toolsmith:knife" },
+  { holder: "toolroll", group: "Toolsmith", code: "game:hammer-copper", label: "Toolsmith — hammer", preset: "toolsmith:hammer" },
+  { holder: "toolroll", group: "Toolsmith", code: "game:saw-copper", label: "Toolsmith — saw", preset: "toolsmith:saw" },
 ];
+
+// Camera and focus relative to the bag. Rolled tools hang low, so that view sits closer to the ground.
+const VIEWS: Record<MatrixHolder, { eye: Vec3; focus: Vec3 }> = {
+  toolstrap: { eye: { x: -0.5, y: -0.5, z: -0.5 }, focus: { x: 0.5, y: 0.62, z: 0.5 } },
+  toolroll: { eye: { x: -0.3, y: -1, z: -0.3 }, focus: { x: 0.5, y: 0.35, z: 0.5 } },
+};
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -76,6 +110,9 @@ try {
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
 
+  // Temp cleaners empty old unpacked mods but leave the folders, and the game then loads those mods without their dll.
+  await rm(path.join(dataPath, "Cache", "unpack"), { recursive: true, force: true });
+
   world = await openWorld({
     modPaths: [...MOD_PATHS, fixtureModPath],
     dataPath,
@@ -84,29 +121,41 @@ try {
   });
 
   const arena = await world.arena(7);
-  const bagPos = await placeConfiguredBag(world, arena);
-  const toolSlot = (await cargoSlots(world, bagPos)) - 1;
-  if (toolSlot < 0) throw new Error("Toolstrap did not contribute a cargo slot.");
+  const bags: Record<MatrixHolder, Vec3> = {
+    toolstrap: await placeConfiguredBag(world, arena.at(-2, 2, 0), "toolstrap"),
+    toolroll: await placeConfiguredBag(world, arena.at(3, 2, 0), "toolroll"),
+  };
 
-  // Close three-quarter view of the placed bag keeps the slot anchor and long tools readable.
-  await world.teleport({ x: bagPos.x - 0.5, y: bagPos.y, z: bagPos.z - 0.5 });
-  const focus = { x: bagPos.x + 0.5, y: bagPos.y + 0.62, z: bagPos.z + 0.5 };
-  await world.look(focus);
+  for (const command of ["/time set 10:00", "/weather acp 0", "/weather seti clearsky", "/weather stoprain", "/weather setprecip -1"])
+    await world.command(command);
+
+  await world.act("hotkey", { code: "togglehud" }); // strip HUD/hotbar/crosshair so shots show only the bag
   await world.wait(320); // let the automatic welcome/chat overlay fade before the first frame
 
-  const manifest: Array<MatrixItem & { file: string }> = [];
+  const manifest: MatrixEntry[] = [];
   for (let i = 0; i < ITEMS.length; i++) {
     const item = ITEMS[i];
-    const result = await world.act<{ ok: boolean; error?: string; code?: string }>("ib_matrix_set_tool", {
-      ...bagPos,
-      slot: toolSlot,
-      code: item.code,
-    });
-    if (!result.ok) throw new Error(`${item.code}: ${result.error}`);
+    const holder = item.holder ?? "toolstrap";
+    const bagPos = bags[holder];
+    const { eye, focus: focusOffset } = VIEWS[holder];
+    const focus = { x: bagPos.x + focusOffset.x, y: bagPos.y + focusOffset.y, z: bagPos.z + focusOffset.z };
+    if (holder !== (i > 0 ? ITEMS[i - 1].holder ?? "toolstrap" : undefined)) {
+      await world.teleport({ x: bagPos.x + eye.x, y: bagPos.y + eye.y, z: bagPos.z + eye.z });
+      await world.wait(20);
+    }
 
-    await world.waitFor(`${item.code} to occupy the toolstrap slot`, async () => {
+    const left = await setTool(bagPos, "left_strap", item);
+    const right = await setTool(bagPos, "right_strap", item);
+    const result = mergeResults(left, right);
+    const slots = [...left.slots, ...right.slots];
+
+    await world.waitFor(`${item.code} slot acceptance to synchronize`, async () => {
       const state = await world!.inspectBlock(bagPos);
-      return state.container?.slots.find((slot) => slot.slot === toolSlot)?.stack?.code === item.code;
+      if (!state.container) return false;
+      return slots.every((index) => {
+        const stack = state.container!.slots.find((slot) => slot.slot === index)?.stack;
+        return result.accepted ? stack?.code === item.code : !stack;
+      });
     });
     await world.look(focus);
     await world.wait(6);
@@ -114,37 +163,63 @@ try {
     const shot = await world.screenshot();
     const file = `${String(i + 1).padStart(2, "0")}-${slug(item.label)}.png`;
     await copyFile(shot.path, path.join(outputDir, file));
-    manifest.push({ ...item, file });
-    console.log(`[${i + 1}/${ITEMS.length}] ${item.label}`);
+    manifest.push({ ...item, file, accepted: result.accepted, available: result.available,
+      inventoryAccepted: result.inventoryAccepted, attachmentAccepted: result.attachmentAccepted,
+      moved: result.moved, reason: result.reason });
+    console.log(`[${i + 1}/${ITEMS.length}] ${result.accepted ? "PASS" : "FAIL"} ${item.label}: ${result.reason}`);
   }
 
   await writeFile(path.join(outputDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
-  await writeFile(path.join(outputDir, "index.html"), html(manifest));
+  await writeFile(path.join(outputDir, "index.html"), matrixHtml(manifest));
   console.log(`\nMatrix: ${path.join(outputDir, "index.html")}`);
+  if (manifest.some(item => !item.accepted)) process.exitCode = 1;
 } finally {
   await world?.close();
 }
 
-async function placeConfiguredBag(
-  activeWorld: VsWorld,
-  arena: Awaited<ReturnType<VsWorld["arena"]>>,
-): Promise<Vec3> {
-  const pedestal = arena.at(2, 1, 0);
-  const bagPos = arena.at(2, 2, 0);
+async function setTool(bagPos: Vec3, point: "left_strap" | "right_strap", item: MatrixItem) {
+  const result = await world!.act<SlotAcceptance & { ok: boolean; error?: string; code?: string; slots: number[] }>(
+    "ib_matrix_set_tool",
+    {
+      ...bagPos,
+      point,
+      code: item.code,
+      preset: item.preset,
+    },
+  );
+  if (!result.ok) throw new Error(`${item.code} at ${point}: ${result.error}`);
+
+  if (typeof result.accepted !== "boolean" || !result.slots || typeof result.available !== "boolean" || !result.reason)
+    throw new Error("Matrix fixture did not report slot acceptance. Rebuild the fixture before generating the matrix.");
+
+  return result;
+}
+
+function mergeResults(left: SlotAcceptance, right: SlotAcceptance): SlotAcceptance {
+  const accepted = left.accepted && right.accepted;
+  const available = left.available && right.available;
+  const inventoryAccepted = left.inventoryAccepted && right.inventoryAccepted;
+  const attachmentAccepted = left.attachmentAccepted && right.attachmentAccepted;
+  const moved = (left.moved ?? 0) + (right.moved ?? 0);
+  const reason = left.reason === right.reason
+    ? `Both straps: ${left.reason}`
+    : `Left: ${left.reason} Right: ${right.reason}`;
+
+  return { accepted, available, inventoryAccepted, attachmentAccepted, moved, reason };
+}
+
+async function placeConfiguredBag(activeWorld: VsWorld, bagPos: Vec3, holder: MatrixHolder): Promise<Vec3> {
+  const pedestal = { ...bagPos, y: bagPos.y - 1 };
 
   await activeWorld.place("game:rock-granite", pedestal);
-
-  await giveToHand(activeWorld, "game:backpack-normal");
-  await activeWorld.look(arena.topOf(pedestal));
-  await activeWorld.use({ shift: true });
+  await activeWorld.place("immersivemodularbackpacks:backpack-placed-normal", bagPos);
   await activeWorld.waitForBlock(bagPos, "backpack-placed-normal");
 
-  await giveToHand(activeWorld, "immersivemodularbackpacks:toolstrap");
-  const point = await pointAt(activeWorld, bagPos, "left_strap");
-  await activeWorld.look(point.aim);
-  await activeWorld.use({ shift: true });
-  await activeWorld.waitFor("the toolstrap to attach", async () =>
-    (await attachedAt(activeWorld, bagPos, "left_strap"))?.includes("toolstrap") ?? false,
+  const attachResult = await activeWorld.act<{ ok: boolean; error?: string }>("ib_matrix_attach_holders", { ...bagPos, holder });
+  if (!attachResult.ok) throw new Error(`${holder} setup failed: ${attachResult.error}`);
+  await activeWorld.waitFor(`both ${holder}s to attach`, async () =>
+    ((await attachedAt(activeWorld, bagPos, "left_strap"))?.includes(holder) ?? false)
+      && ((await attachedAt(activeWorld, bagPos, "right_strap"))?.includes(holder) ?? false),
   );
   await activeWorld.breakBlock(pedestal);
 
@@ -153,43 +228,4 @@ async function placeConfiguredBag(
 
 function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>\"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]!);
-}
-
-function html(items: Array<MatrixItem & { file: string }>): string {
-  const cards = items.map((item) => `
-    <figure>
-      <img src="${escapeHtml(item.file)}" alt="${escapeHtml(item.label)}">
-      <figcaption><strong>${escapeHtml(item.label)}</strong><code>${escapeHtml(item.code)}</code></figcaption>
-    </figure>`).join("");
-
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Toolstrap offset matrix</title>
-  <style>
-    :root { color-scheme: dark; font: 14px system-ui, sans-serif; background: #171717; color: #eee; }
-    body { margin: 24px; }
-    h1 { margin: 0 0 6px; }
-    p { margin: 0 0 20px; color: #aaa; }
-    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(630px, 1fr)); gap: 16px; }
-    figure { margin: 0; overflow: hidden; border: 1px solid #3b3b3b; border-radius: 8px; background: #222; }
-    img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-    figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; }
-    code { color: #aaa; }
-  </style>
-</head>
-<body>
-  <h1>Toolstrap offset matrix</h1>
-  <p>${items.length} geometry-distinct two-handed models generated through VSMCP.</p>
-  <main>${cards}
-  </main>
-</body>
-</html>
-`;
 }

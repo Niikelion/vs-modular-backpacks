@@ -11,365 +11,137 @@
     "attachments": []
   },
   "textures": {
-    "texture": "game:block/leather/plain"
+    "leather": "game:block/leather/plain",
+    "dark": "game:block/leather/plain",
+    "metal": "game:block/metal/sheet/copper3"
   },
   "elements": [
     {
-      "name": "Cube",
-      "from":[5.0,-0.25,7.5],
-      "to":[12.0,0.25,8.5],
+      "name": "strap_body",
+      "from": [4.5, -0.25, 7.35],
+      "to": [11.5, 0.25, 8.65],
       "faces": {
-        "north": {
-          "texture": "#texture",
-          "uv":[0.0,0.0,7.0,0.5]
-        },
-        "east": {
-          "texture": "#texture",
-          "uv":[0.0,0.0,1.0,0.5]
-        },
-        "south": {
-          "texture": "#texture",
-          "uv":[0.0,0.0,7.0,0.5]
-        },
-        "west": {
-          "texture": "#texture",
-          "uv":[0.0,0.0,1.0,0.5]
-        },
-        "up": {
-          "texture": "#texture",
-          "uv":[0.0,0.0,7.0,1.0]
-        },
-        "down": {
-          "texture": "#texture",
-          "uv":[0.0,0.0,7.0,1.0]
-        }
+        "north": { "texture": "#leather", "uv": [0.0, 0.0, 7.0, 0.5] },
+        "east": { "texture": "#leather", "uv": [0.0, 0.0, 1.5, 0.5] },
+        "south": { "texture": "#leather", "uv": [0.0, 0.0, 7.0, 0.5] },
+        "west": { "texture": "#leather", "uv": [0.0, 0.0, 1.5, 0.5] },
+        "up": { "texture": "#leather", "uv": [0.0, 0.0, 7.0, 1.5] },
+        "down": { "texture": "#dark", "uv": [0.0, 0.0, 7.0, 1.5] }
       },
-      "rotationOrigin":[5.0,-0.25,7.5],
+      "rotationOrigin": [8.0, 0.0, 8.0],
       "scaleX": 1.0,
       "scaleY": 1.0,
       "scaleZ": 1.0,
       "children": [
         {
-          "name": "Lower Buckle",
-          "from":[-1.0,0.0,-1.0],
-          "to":[0.0,0.5,2.0],
+          "name": "center_pad",
+          "from": [1.0, 0.25, -0.15],
+          "to": [6.0, 0.65, 1.45],
           "faces": {
-            "north": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,0.5]
-            },
-            "east": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,3.0,0.5]
-            },
-            "south": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,0.5]
-            },
-            "west": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,3.0,0.5]
-            },
-            "up": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,3.0]
-            },
-            "down": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,3.0]
-            }
+            "north": { "texture": "#dark", "uv": [0.0, 0.0, 5.0, 0.5] },
+            "east": { "texture": "#dark", "uv": [0.0, 0.0, 1.5, 0.5] },
+            "south": { "texture": "#dark", "uv": [0.0, 0.0, 5.0, 0.5] },
+            "west": { "texture": "#dark", "uv": [0.0, 0.0, 1.5, 0.5] },
+            "up": { "texture": "#leather", "uv": [0.0, 0.0, 5.0, 1.5] },
+            "down": { "texture": "#dark", "uv": [0.0, 0.0, 5.0, 1.5] }
           },
-          "rotationOrigin":[-1.0,0.0,-1.0],
+          "rotationOrigin": [3.5, 0.25, 0.65],
           "scaleX": 1.0,
           "scaleY": 1.0,
           "scaleZ": 1.0,
-          "children": [
-            {
-              "name": "Cube (2) (2)",
-              "from":[0.0,0.5,2.5],
-              "to":[1.0,2.0,3.0],
-              "faces": {
-                "north": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "east": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "south": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "west": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "up": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "down": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                }
-              },
-              "rotationOrigin":[0.0,0.5,2.5],
-              "scaleX": 1.0,
-              "scaleY": 1.0,
-              "scaleZ": 1.0,
-              "children": [],
-              "uv":[0.0,0.0]
-            },
-            {
-              "name": "Cube (2)",
-              "from":[0.0,0.5,0.0],
-              "to":[1.0,2.0,0.5],
-              "faces": {
-                "north": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "east": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "south": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "west": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "up": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "down": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                }
-              },
-              "rotationOrigin":[0.0,0.5,0.0],
-              "scaleX": 1.0,
-              "scaleY": 1.0,
-              "scaleZ": 1.0,
-              "children": [],
-              "uv":[0.0,0.0]
-            },
-            {
-              "name": "Cube (3)",
-              "from":[0.0,2.0,0.0],
-              "to":[1.0,2.5,3.0],
-              "faces": {
-                "north": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "east": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,3.0,0.5]
-                },
-                "south": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "west": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,3.0,0.5]
-                },
-                "up": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,3.0]
-                },
-                "down": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,3.0]
-                }
-              },
-              "rotationOrigin":[0.0,2.0,0.0],
-              "scaleX": 1.0,
-              "scaleY": 1.0,
-              "scaleZ": 1.0,
-              "children": [],
-              "uv":[0.0,0.0]
-            }
-          ],
-          "uv":[0.0,0.0]
+          "uv": [0.0, 0.0]
         },
         {
-          "name": "Upper Buckle",
-          "from":[7.0,0.0,-1.0],
-          "to":[8.0,0.5,2.0],
+          "name": "left_loop",
+          "from": [-0.65, 0.25, -0.55],
+          "to": [0.35, 2.25, 1.85],
           "faces": {
-            "north": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,0.5]
-            },
-            "east": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,3.0,0.5]
-            },
-            "south": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,0.5]
-            },
-            "west": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,3.0,0.5]
-            },
-            "up": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,3.0]
-            },
-            "down": {
-              "texture": "#texture",
-              "uv":[0.0,0.0,1.0,3.0]
-            }
+            "north": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.0] },
+            "east": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
+            "south": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.0] },
+            "west": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
+            "up": { "texture": "#leather", "uv": [0.0, 0.0, 1.0, 2.5] },
+            "down": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.5] }
           },
-          "rotationOrigin":[7.0,0.0,-1.0],
+          "rotationOrigin": [-0.15, 0.25, 0.65],
           "scaleX": 1.0,
           "scaleY": 1.0,
           "scaleZ": 1.0,
-          "children": [
-            {
-              "name": "Cube (2) (2) (2)",
-              "from":[0.0,0.5,2.5],
-              "to":[1.0,2.0,3.0],
-              "faces": {
-                "north": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "east": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "south": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "west": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "up": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "down": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                }
-              },
-              "rotationOrigin":[0.0,0.5,2.5],
-              "scaleX": 1.0,
-              "scaleY": 1.0,
-              "scaleZ": 1.0,
-              "children": [],
-              "uv":[0.0,0.0]
-            },
-            {
-              "name": "Cube (2) (3)",
-              "from":[0.0,0.5,0.0],
-              "to":[1.0,2.0,0.5],
-              "faces": {
-                "north": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "east": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "south": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,1.5]
-                },
-                "west": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,0.5,1.5]
-                },
-                "up": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "down": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                }
-              },
-              "rotationOrigin":[0.0,0.5,0.0],
-              "scaleX": 1.0,
-              "scaleY": 1.0,
-              "scaleZ": 1.0,
-              "children": [],
-              "uv":[0.0,0.0]
-            },
-            {
-              "name": "Cube (3) (2)",
-              "from":[0.0,2.0,0.0],
-              "to":[1.0,2.5,3.0],
-              "faces": {
-                "north": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "east": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,3.0,0.5]
-                },
-                "south": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,0.5]
-                },
-                "west": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,3.0,0.5]
-                },
-                "up": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,3.0]
-                },
-                "down": {
-                  "texture": "#texture",
-                  "uv":[0.0,0.0,1.0,3.0]
-                }
-              },
-              "rotationOrigin":[0.0,2.0,0.0],
-              "scaleX": 1.0,
-              "scaleY": 1.0,
-              "scaleZ": 1.0,
-              "children": [],
-              "uv":[0.0,0.0]
-            }
-          ],
-          "uv":[0.0,0.0]
+          "uv": [0.0, 0.0]
+        },
+        {
+          "name": "right_loop",
+          "from": [6.65, 0.25, -0.55],
+          "to": [7.65, 2.25, 1.85],
+          "faces": {
+            "north": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.0] },
+            "east": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
+            "south": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.0] },
+            "west": { "texture": "#dark", "uv": [0.0, 0.0, 2.5, 2.0] },
+            "up": { "texture": "#leather", "uv": [0.0, 0.0, 1.0, 2.5] },
+            "down": { "texture": "#dark", "uv": [0.0, 0.0, 1.0, 2.5] }
+          },
+          "rotationOrigin": [7.15, 0.25, 0.65],
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0,
+          "uv": [0.0, 0.0]
+        },
+        {
+          "name": "left_rivet",
+          "from": [0.55, 0.65, 0.35],
+          "to": [1.05, 1.15, 0.95],
+          "faces": {
+            "north": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "east": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "south": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "west": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "up": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] }
+          },
+          "rotationOrigin": [0.8, 0.9, 0.65],
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0,
+          "uv": [0.0, 0.0]
+        },
+        {
+          "name": "right_rivet",
+          "from": [5.95, 0.65, 0.35],
+          "to": [6.45, 1.15, 0.95],
+          "faces": {
+            "north": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "east": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "south": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "west": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] },
+            "up": { "texture": "#metal", "uv": [0.0, 0.0, 0.5, 0.5] }
+          },
+          "rotationOrigin": [6.2, 0.9, 0.65],
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0,
+          "uv": [0.0, 0.0]
         },
         {
           "name": "slot_tool_0",
-          "from":[2.5,-0.5,-0.5],
-          "to":[4.5,1.5,1.5],
+          "from": [2.0, -1.75, -0.6],
+          "to": [5.0, 2.75, 1.9],
           "faces": {},
-          "rotationOrigin":[3.5,0.5,0.5],
+          "rotationOrigin": [3.5, 0.5, 0.65],
           "scaleX": 1.0,
           "scaleY": 1.0,
           "scaleZ": 1.0,
-          "children": [],
-          "uv":[0.0,0.0]
+          "uv": [0.0, 0.0]
         }
       ],
-      "uv":[0.0,0.0]
+      "uv": [0.0, 0.0]
     }
   ],
   "animations": [],
   "textureWidth": 16,
   "textureHeight": 16,
   "textureSizes": {
-    "texture": [
-      16,
-      16
-    ]
+    "leather": [16, 16],
+    "dark": [16, 16],
+    "metal": [16, 16]
   }
 }

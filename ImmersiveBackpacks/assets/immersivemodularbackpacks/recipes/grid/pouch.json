@@ -20,5 +20,16 @@
 		"height": 2,
 		"name": "pouch",
 		"output": { "type": "item", "code": "pouch-sturdy" }
+	},
+	{
+		"ingredientPattern": "LLL,T_T,LLL",
+		"ingredients": {
+			"L": { "type": "item", "code": "game:leather-sturdy-plain" },
+			"T": { "type": "block", "code": "game:linen-*" }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "pouch",
+		"output": { "type": "item", "code": "widepouch" }
 	}
 ]

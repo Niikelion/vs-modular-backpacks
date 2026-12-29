@@ -1,0 +1,58 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-rifle.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-rifle.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-doublebarrel.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-doublebarrel.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-repeater.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-repeater.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-pistol.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "forgottenfirearms:itemtypes/tool/forgottenfirearms/gearlock-pistol.json",
+		"dependsOn": [ { "modid": "forgottenfirearms" } ]
+	}
+]

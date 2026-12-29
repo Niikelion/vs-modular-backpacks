@@ -6,7 +6,7 @@
 	"shape": { "base": "immersivemodularbackpacks:item/bag/toolstrap" },
 	"guiTransform": {
 		"translation": { "x": 0, "y": 0, "z": 0 },
-		"rotation": { "x": -68, "y": -24, "z": 0 },
+		"rotation": { "x": 112, "y": 24, "z": 0 },
 		"origin": { "x": 0.53, "y": 0.1, "z": 0.5 },
 		"scale": 1.8
 	},
@@ -15,6 +15,11 @@
 		"rotation": { "x": -180, "y": -24, "z": 0 },
 		"origin": { "x": 0.34, "y": 0.06, "z": 0.23 },
 		"scale": 0.6
+	},
+	"groundTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"origin": { "x": 0.5, "y": -0.01, "z": 0.5 },
+		"scale": 5
 	},
 	"creativeinventory": { "general": ["*"] },
 	"behaviors": [
@@ -27,13 +32,22 @@
 				{ "title": "immersivemodularbackpacks:handbook-addon-title", "text": "immersivemodularbackpacks:handbook-addon-toolstrap-text" }
 			]
 		},
-		"backpack": { "quantitySlots": 1, "storageFlags": 189, "slotBgColor": "#ffddaa" },
+		"backpack": { "quantitySlots": 1, "storageFlags": 189, "slotBgColor": "#b3975b" },
 		"immersiveBackpack": {
 			"attachmentPoints": [
-				{ "code": "tool_0", "categories": [ "twohanded" ] }
+				{ "code": "tool_0", "categories": [ "twohanded" ], "interactionColor": "#b3975b" }
 			]
 		},
-		"immersiveBackpackAttachment": { "category": "toolstrap" },
+		"immersiveBackpackAttachment": {
+			"category": "toolstrap",
+			"origin": [0.5, 0.0625, 0.5],
+			"toolTransformByPointTag": {
+				"right": {
+					"origin": { "x": 0, "y": 0.046875, "z": 0 },
+					"rotation": { "x": 180 }
+				}
+			}
+		},
 		"immersiveAttachedTransform": { "scale": 0.5 }
 	}
 }

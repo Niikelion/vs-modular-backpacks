@@ -1,0 +1,57 @@
+{
+	"code": "backpack",
+	"class": "ImmersiveBag",
+	"variantgroups": [
+		{ "code": "type", "states": [ "frame" ] }
+	],
+	"maxstacksize": 1,
+	"storageFlags": 3,
+	"creativeinventory": {
+		"general": [ "*" ]
+	},
+	"shape": { "base": "immersivemodularbackpacks:item/bag/backpack-{type}" },
+	"behaviors": [
+		{ "name": "ImmersiveBackpackPlacement" },
+		{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.25, "y1": 0, "z1": 0.25, "x2": 0.75, "y2": 0.375, "z2": 0.75 } } },
+		{ "name": "HeldBag" },
+		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:cargo-dialog-title" } }
+	],
+	"guiTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": -25, "y": 23, "z": 180 },
+		"origin": { "x": 0.5, "y": 0.43, "z": 0.5 },
+		"scale": 1.6,
+		"rotate": true
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.7, "y": -0.45, "z": -0.6 },
+		"rotation": { "x": -4, "y": 47, "z": -17 },
+		"scale": 0.81
+	},
+	"attributes": {
+		"handbook": {
+			"extraSections": [
+				{ "title": "immersivemodularbackpacks:handbook-backpack-title", "text": "immersivemodularbackpacks:handbook-frame-text" }
+			]
+		},
+		"backpack": { "quantitySlots": 0, "storageFlags": 189 },
+		"immersiveBackpack": {
+			"attachmentPoints": [
+				{ "code": "lower_pack", "categories": [ "pack" ] },
+				{ "code": "middle_pack", "categories": [ "pack" ] },
+				{ "code": "upper_pack", "categories": [ "pack" ] },
+				{ "code": "left_pouch", "categories": [ "pouch", "light", "sack" ], "tags": [ "left", "hanging" ] },
+				{ "code": "right_pouch", "categories": [ "pouch", "light", "sack" ], "mirror": [ "x" ], "tags": [ "right", "hanging" ] },
+				{ "code": "left_strap", "categories": [ "toolstrap" ], "tags": [ "left" ] },
+				{ "code": "right_strap", "categories": [ "toolstrap" ], "mirror": [ "z" ], "tags": [ "right" ] },
+				{ "code": "bedroll", "categories": [ "bedroll", "toolstrap" ] },
+				{ "code": "lower_span", "virtual": true, "slots": [ "lower_pack", "middle_pack" ], "categories": [ "largepack" ] },
+				{ "code": "upper_span", "virtual": true, "slots": [ "middle_pack", "upper_pack" ], "categories": [ "largepack" ] }
+			]
+		},
+		"attachableToEntity": {
+			"categoryCode": "backpack",
+			"attachedShape": { "base": "immersivemodularbackpacks:item/bag/backpack-frame-attached" }
+		}
+	}
+}

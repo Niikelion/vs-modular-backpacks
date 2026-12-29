@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using ImmersiveBackpacks.attachments;
+using ImmersiveModularBackpacks.Attachments;
 using ImmersiveBackpacks.inventory;
+using ImmersiveBackpacks.points;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -12,16 +13,40 @@ using Vintagestory.GameContent;
 
 namespace ImmersiveBackpacks.blocks;
 
+internal readonly record struct AttachmentInteractionTarget(
+    int OwnerPointIndex,
+    int NestedPointIndex,
+    string PointCode,
+    int CargoSlotIndex,
+    Cuboidf Box,
+    IAttachmentPointInteraction Interaction);
+
 public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttachmentHost
 {
     private InventoryGeneric cargoInv = new(1, null, null);
     private BackpackSlotLayout.SlotSpec[] cargoLayout;   // layout cargoInv was built for; rebuild when it changes
     private BlockEntityImmersiveBackpackRenderer renderer;
     private byte[] lastEmittedLight;
+    private readonly AttachmentRegistry liveNodes;
+
+    public BlockEntityImmersiveBackpack() => liveNodes = new(this);
 
     public AssetLocation BackpackItemCode { get; private set; }
     public CategoryAttachmentPoint[] AttachmentPoints { get; private set; } = [];
     public ItemStack[] AttachedItems { get; private set; } = [];
+
+    // Bag-stack attributes this block rebuilds itself, so they are not carried over verbatim. Deven's hide flag
+    // only means something while the bag is selected in hand, so it is not carried over either, as before.
+    private static readonly string[] ManagedStackAttributes =
+        [BackpackSaveData.AddonsKey, BackpackSaveData.BackpackKey, "immersiveBackpacksHideAttachmentWhileSelected"];
+    private const string ForeignStackAttributesKey = "foreignStackAttributes";
+
+    /// <summary>
+    /// The attributes of the placed bag stack that this mod does not manage (a name, a dye, another mod's data),
+    /// kept as they were and put back on the stack the bag drops as. Add-on mods may read and change it while the
+    /// bag is placed; call <c>MarkDirty(true)</c> after a change so it is saved and synced.
+    /// </summary>
+    public ITreeAttribute ForeignStackAttributes { get; private set; } = new TreeAttribute();
 
     // Horizontal placement orientation (radians), applied by the renderer.
     public float MeshAngleRad { get; set; }
@@ -43,7 +68,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         // later addon change can diff against it. Tracked per-side: client and server each run their own
         // lighting engine, so each must diff against what it last emitted.
         lastEmittedLight = ComputeLightHsv();
+        SyncLiveNodes();
     }
+
+    private void SyncLiveNodes() => liveNodes.Sync(Api, AttachmentPoints, AttachedItems, NodeAt);
 
     /// <summary>Brightest light emitted by the attached addons, or null. Read by Block.GetLightHsv.</summary>
     public byte[] ComputeLightHsv()
@@ -74,14 +102,22 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
     // Called by BackpackPlacementBehavior when the block is freshly placed.
     public void InitFromItemStack(ItemStack stack)
+        => InitFromItemStack(stack, initializeInventory: true);
+
+    internal void InitFromItemStack(ItemStack stack, bool initializeInventory)
     {
         BackpackItemCode = stack.Collectible.Code;
         LoadAttachmentConfig(Api, stack.Collectible);
         AttachedItems = new ItemStack[AttachmentPoints.Length];
 
-        var addonsTree = stack.Attributes?.GetTreeAttribute("placed_addons");
+        var foreign = stack.Attributes.Clone();
+        foreach (string key in ManagedStackAttributes) foreign.RemoveAttribute(key);
+        ForeignStackAttributes = foreign;
+
+        var addonsTree = BackpackSaveData.GetAddons(stack.Attributes);
         if (addonsTree != null)
         {
+            WarnOrphanedAddons(addonsTree, Api);
             for (int i = 0; i < AttachmentPoints.Length; i++)
             {
                 var s = addonsTree.GetItemstack(AttachmentPoints[i].Code);
@@ -91,9 +127,9 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             }
         }
 
-        cargoInv = NewCargoInv(Layout());
+        cargoInv = NewCargoInv(Layout(), initializeInventory);
 
-        var slotsTree = stack.Attributes?.GetTreeAttribute("backpack")?.GetTreeAttribute("slots");
+        var slotsTree = BackpackSaveData.GetHeldSlots(stack.Attributes);
         if (slotsTree != null)
         {
             for (int i = 0; i < cargoInv.Count; i++)
@@ -105,19 +141,26 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             }
         }
 
+        SyncLiveNodes();
         UpdateEmittedLight();
         MarkDirty(true);
     }
 
     public override bool OnPlayerRightClick(IPlayer byPlayer, BlockSelection blockSel)
     {
-        int pointIndex = blockSel.SelectionBoxIndex - 1;
+        int bodyBoxCount = Block.SelectionBoxes?.Length ?? 0;
+        bool nestedTarget = TryGetInteractionTarget(
+            blockSel.SelectionBoxIndex, bodyBoxCount, out var interactionTarget);
+        int pointIndex = nestedTarget
+            ? interactionTarget.OwnerPointIndex
+            : PointIndexForSelectionBox(blockSel.SelectionBoxIndex, bodyBoxCount);
 
         // Shift + right-click is our attach/detach gesture (box 0 is the body, boxes 1+ are the points). Always
         // consume it so a held placeable addon can't place itself against the bag; only a point box attaches.
         if (byPlayer.Entity.Controls.ShiftKey)
         {
-            if (pointIndex >= 0 && pointIndex < AttachmentPoints.Length && Api.Side == EnumAppSide.Server)
+            if (pointIndex >= 0 && pointIndex < AttachmentPoints.Length && Api.Side == EnumAppSide.Server
+                && MayRearrange(byPlayer))
                 OnPlayerInteractWithPoint(pointIndex, byPlayer);
             return true;
         }
@@ -131,10 +174,33 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             return true;
         }
 
-        if (Api.Side == EnumAppSide.Server)
+        // Nested interaction points claim their own hitboxes even while inactive, preventing the click from
+        // falling through to backpack pickup. Colour, help, and mutation are active-only concerns.
+        if (nestedTarget)
+        {
+            if (Api.Side == EnumAppSide.Server)
+                RouteAttachmentInteraction(interactionTarget, byPlayer);
+            return true;
+        }
+
+        // A plain click on a cargo-backed container attachment manipulates its visible contents. Shift remains
+        // reserved for removing the attachment itself, while clicking the backpack body still picks it up.
+        if (pointIndex >= 0 && HasInteractiveAttachmentContentAt(pointIndex))
+        {
+            if (Api.Side == EnumAppSide.Server)
+                RouteAttachmentInteraction(pointIndex, byPlayer);
+            return true;
+        }
+
+        if (Api.Side == EnumAppSide.Server && MayRearrange(byPlayer)
+            && BlockBehaviorReinforcable.AllowRightClickPickup(Api.World, Pos, byPlayer))
             PickUp(byPlayer);
         return true;
     }
+
+    // Taking the bag or its addons needs build rights in a claim; cargo and tools only need use rights, like a chest.
+    private bool MayRearrange(IPlayer byPlayer)
+        => Api.World.Claims.TryAccess(byPlayer, Pos, EnumBlockAccessFlags.BuildOrBreak);
 
     // Plain right-click returns the whole pack (addons + cargo) to the player and clears the block.
     private void PickUp(IPlayer byPlayer)
@@ -147,53 +213,97 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
     private void OnPlayerInteractWithPoint(int pointIndex, IPlayer byPlayer)
     {
-        var point = AttachmentPoints[pointIndex];
         var activeSlot = byPlayer.InventoryManager.ActiveHotbarSlot;
+        int occupiedPoint = AttachmentPointRouting.OccupiedPointAt(AttachmentPoints, AttachedItems, pointIndex);
+        if (occupiedPoint >= 0)
+        {
+            Detach(occupiedPoint, byPlayer);
+            return;
+        }
+
+        if (activeSlot.Empty) return;
+        var candidate = AttachmentFactory.For(activeSlot.Itemstack, Api.World);
+        int targetPoint = AttachmentPointRouting.AttachTargetAt(
+            AttachmentPoints, AttachedItems, pointIndex, candidate);
+        if (targetPoint >= 0) Attach(targetPoint, activeSlot, byPlayer);
+    }
+
+    private void RouteAttachmentInteraction(int pointIndex, IPlayer byPlayer)
+    {
+        int ownerIndex = OccupiedPointAt(pointIndex);
+        foreach (var target in InteractionTargets())
+            if (target.OwnerPointIndex == ownerIndex && RouteAttachmentInteraction(target, byPlayer)) return;
+    }
+
+    /// <summary>False when the addon did not take the click, so another of its points may.</summary>
+    private bool RouteAttachmentInteraction(AttachmentInteractionTarget target, IPlayer byPlayer)
+    {
+        var context = InteractionContext(target, byPlayer.InventoryManager.ActiveHotbarSlot);
+        if (!IsActive(target, context)) return false;
+
+        // An addon that throws may have moved something already, so it counts as changed.
+        var result = Guarded(target.OwnerPointIndex, AttachmentPointInteractionResult.Changed,
+            () => target.Interaction.OnInteract(context));
+        if (result == AttachmentPointInteractionResult.Changed) OnAttachmentContentChanged();
+        return result != AttachmentPointInteractionResult.Pass;
+    }
+
+    // Addon code runs whenever a player aims at or clicks the bag, so a broken addon must not take the game down.
+    private T Guarded<T>(int pointIndex, T fallback, Func<T> call)
+    {
+        try { return call(); }
+        catch (Exception e)
+        {
+            AttachmentLog.WarnOnce(Api,
+                $"Interaction failed for {AttachedItems[pointIndex]?.Collectible?.Code} at {AttachmentPoints[pointIndex].Code}: {e}");
+            return fallback;
+        }
+    }
+
+    internal bool IsActive(AttachmentInteractionTarget target, AttachmentPointInteractionContext context)
+        => Guarded(target.OwnerPointIndex, false, () => target.Interaction.IsInteractionActive(context));
+
+    internal Vec4f InteractionColor(AttachmentInteractionTarget target, AttachmentPointInteractionContext context)
+        => Guarded(target.OwnerPointIndex, null, () => target.Interaction.GetInteractionColor(context));
+
+    internal string InteractionHelpCode(AttachmentInteractionTarget target, AttachmentPointInteractionContext context)
+        => Guarded(target.OwnerPointIndex, null, () => target.Interaction.GetInteractionHelpCode(context));
+
+    private void Attach(int pointIndex, ItemSlot activeSlot, IPlayer byPlayer)
+    {
         var oldAttached = (ItemStack[])AttachedItems.Clone();
+        var point = AttachmentPoints[pointIndex];
+        var addon = activeSlot.Itemstack.Clone();
+        addon.StackSize = 1;
+        AttachedItems[pointIndex] = addon;
+        activeSlot.TakeOut(1);
+        activeSlot.MarkDirty();
 
-        if (AttachedItems[pointIndex] == null)
-        {
-            if (activeSlot.Empty) return;
-            if (!CanAcceptInPoint(point, activeSlot.Itemstack)) return;
+        RebuildCargo(oldAttached, byPlayer);
+        LoadAddonIntoCargo(addon, point.Code);
 
-            var addon = activeSlot.Itemstack.Clone();
-            addon.StackSize = 1;
-            AttachedItems[pointIndex] = addon;
-            activeSlot.TakeOut(1);
-            activeSlot.MarkDirty();
-
-            // Base + other addons keep their cargo (RebuildCargo), then this bag's own contents flow into
-            // the slots it just added.
-            RebuildCargo(oldAttached, byPlayer);
-            LoadAddonIntoCargo(addon, point.Code);
-
-            // Live-host lifecycle: fire once at the real attach, after cargo is in place so the node sees its
-            // owned tools. Nodes are otherwise rebuilt per render, so this is their only attach signal.
-            NodeAt(pointIndex)?.OnAttached(this);
-        }
-        else
-        {
-            var addon = AttachedItems[pointIndex];
-
-            // Notify the node it is leaving the host before its cargo/layout is torn down below.
-            NodeAt(pointIndex)?.OnDetached();
-
-            // A bag addon carries its cargo back inside itself. Non-bag addons (the lantern) contribute no
-            // slots, so this is a no-op for them; the guard just avoids writing an empty bag tree onto them.
-            if (addon.Collectible?.GetCollectibleInterface<IHeldBag>() != null)
-                StoreCargoIntoAddon(addon, point.Code);
-
-            Expel(addon, byPlayer);
-            AttachedItems[pointIndex] = null;
-
-            RebuildCargo(oldAttached, byPlayer);
-        }
-
+        SyncLiveNodes();
         OnAttachmentContentChanged();
     }
 
-    // The single coarse re-derive after an attachment's content changes (attach/detach today; a nested
-    // toolstrap's tool swap once that lands): re-light, re-mesh, persist + sync. The design's IAttachmentHost
+    private void Detach(int pointIndex, IPlayer byPlayer)
+    {
+        var oldAttached = (ItemStack[])AttachedItems.Clone();
+        var point = AttachmentPoints[pointIndex];
+        var addon = AttachedItems[pointIndex];
+        liveNodes.Detach(Api, point.Code);
+
+        if (addon.Collectible?.GetCollectibleInterface<IHeldBag>() != null)
+            StoreCargoIntoAddon(addon, point.Code);
+
+        Expel(addon, byPlayer);
+        AttachedItems[pointIndex] = null;
+        RebuildCargo(oldAttached, byPlayer);
+        OnAttachmentContentChanged();
+    }
+
+    // The single coarse re-derive after an attachment's content changes (attach/detach or nested content):
+    // re-light, re-mesh, persist + sync. The design's IAttachmentHost
     // push routes here too. Re-lighting and MarkDirty run on both sides; the renderer exists only client-side
     // (server relights + syncs, the sync re-marks the client renderer via FromTreeAttributes anyway).
     private void OnAttachmentContentChanged()
@@ -205,7 +315,13 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
     /// <summary>IAttachmentHost: a hosted attachment reports its content changed. Coarse by design — re-derive
     /// everything content-derived (model, light, save); layout changes are attach/detach, handled separately.</summary>
-    public void OnAttachmentInvalidated(IAttachment source) => OnAttachmentContentChanged();
+    public void OnAttachmentInvalidated(IAttachment source)
+    {
+        for (int i = 0; i < AttachmentPoints.Length; i++)
+            if (AttachedItems[i] != null && ReferenceEquals(liveNodes.Get(AttachmentPoints[i].Code), source))
+                BackpackAttachmentFactory.SaveState(source, AttachedItems[i]);
+        OnAttachmentContentChanged();
+    }
 
     // Hand a stack back to the interacting player, dropping it at the block if their inventory is full.
     private void Expel(ItemStack stack, IPlayer byPlayer)
@@ -242,7 +358,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             s.ResolveBlockOrItem(Api.World);
             cargoInv[indices[k]].Itemstack = s;
         }
-        addon.Attributes.GetTreeAttribute("backpack")?.RemoveAttribute("slots");
+        addon.Attributes.GetTreeAttribute(BackpackSaveData.BackpackKey)
+            ?.RemoveAttribute(BackpackSaveData.SlotsKey);
     }
 
     // Move the cargo from a bag's owned slots back inside the bag stack (vanilla IHeldBag layout) and clear
@@ -257,31 +374,31 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             cargoInv[indices[k]].Itemstack = null;
         }
 
-        var backpack = addon.Attributes.GetTreeAttribute("backpack");
+        var backpack = addon.Attributes.GetTreeAttribute(BackpackSaveData.BackpackKey);
         if (backpack == null)
         {
             backpack = new TreeAttribute();
-            addon.Attributes["backpack"] = backpack;
+            addon.Attributes[BackpackSaveData.BackpackKey] = backpack;
         }
-        backpack["slots"] = slots;
+        backpack[BackpackSaveData.SlotsKey] = slots;
     }
 
     // The vanilla IHeldBag content tree on a bag stack: backpack -> slots -> slot-{i}.
     private static ITreeAttribute AddonSlotsTree(ItemStack addon, bool create)
     {
-        var backpack = addon.Attributes.GetTreeAttribute("backpack");
+        var backpack = addon.Attributes.GetTreeAttribute(BackpackSaveData.BackpackKey);
         if (backpack == null)
         {
             if (!create) return null;
             backpack = new TreeAttribute();
-            addon.Attributes["backpack"] = backpack;
+            addon.Attributes[BackpackSaveData.BackpackKey] = backpack;
         }
-        var slots = backpack.GetTreeAttribute("slots");
+        var slots = backpack.GetTreeAttribute(BackpackSaveData.SlotsKey);
         if (slots == null)
         {
             if (!create) return null;
             slots = new TreeAttribute();
-            backpack["slots"] = slots;
+            backpack[BackpackSaveData.SlotsKey] = slots;
         }
         return slots;
     }
@@ -294,16 +411,109 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     public bool CanAccept(int pointIndex, ItemStack stack)
     {
         if (stack == null) return false;
-        if (pointIndex < 0 || pointIndex >= AttachmentPoints.Length) return false;
-        if (AttachedItems[pointIndex] != null) return false;
-        return CanAcceptInPoint(AttachmentPoints[pointIndex], stack);
+        var candidate = AttachmentFactory.For(stack, Api.World);
+        return AttachmentPointRouting.AttachTargetAt(
+            AttachmentPoints, AttachedItems, pointIndex, candidate) >= 0;
     }
 
-    private bool CanAcceptInPoint(CategoryAttachmentPoint point, ItemStack stack)
-        => point.Accepts(AttachmentFactory.For(stack, Api.World));
+    public int PointIndexForSelectionBox(int selectionBoxIndex, int bodyBoxCount)
+        => AttachmentPointRouting.PointForSelectionBox(AttachmentPoints, selectionBoxIndex, bodyBoxCount);
+
+    internal IReadOnlyList<AttachmentInteractionTarget> InteractionTargets()
+    {
+        if (Api == null || cargoInv == null) return [];
+
+        var targets = new List<AttachmentInteractionTarget>();
+        var ranges = BackpackSlotLayout.AddonRanges(GetBaseSlots(), AttachedItems);
+        for (int i = 0; i < AttachedItems.Length; i++)
+        {
+            int ownerIndex = i;
+            if (AttachedItems[ownerIndex] == null) continue;
+            targets.AddRange(Guarded(ownerIndex, [], () => InteractionTargetsOf(ownerIndex, ranges[ownerIndex])));
+        }
+        return targets;
+    }
+
+    private List<AttachmentInteractionTarget> InteractionTargetsOf(int ownerIndex, (int offset, int count) cargo)
+    {
+        var targets = new List<AttachmentInteractionTarget>();
+        var node = NodeAt(ownerIndex);
+        if (node?.Points == null) return targets;
+
+        int pointCount = Math.Min(node.Points.Count, cargo.count);
+        for (int nestedIndex = 0; nestedIndex < pointCount; nestedIndex++)
+        {
+            var point = node.Points[nestedIndex];
+            if (point.IsVirtual || point is not IAttachmentPointInteraction interaction) continue;
+            targets.Add(new(
+                ownerIndex,
+                nestedIndex,
+                point.Code,
+                cargo.offset + nestedIndex,
+                AttachmentComposer.TransformChildBox(AttachmentPoints[ownerIndex], node, point.Box),
+                interaction));
+        }
+        return targets;
+    }
+
+    internal bool TryGetInteractionTarget(int selectionBoxIndex, int bodyBoxCount,
+        out AttachmentInteractionTarget target)
+    {
+        int interactionIndex = selectionBoxIndex - bodyBoxCount;
+        foreach (var point in AttachmentPoints)
+            if (!point.IsVirtual) interactionIndex--;
+
+        var targets = InteractionTargets();
+        if (interactionIndex >= 0 && interactionIndex < targets.Count)
+        {
+            target = targets[interactionIndex];
+            return true;
+        }
+
+        target = default;
+        return false;
+    }
+
+    internal bool TryGetActiveInteractionAtPoint(int realPointIndex, ItemSlot activeSlot,
+        out AttachmentInteractionTarget target)
+    {
+        int ownerIndex = AttachmentPointRouting.OccupiedPointAt(
+            AttachmentPoints, AttachedItems, realPointIndex);
+        foreach (var candidate in InteractionTargets())
+        {
+            if (candidate.OwnerPointIndex != ownerIndex) continue;
+            if (!IsActive(candidate, InteractionContext(candidate, activeSlot))) continue;
+            target = candidate;
+            return true;
+        }
+
+        target = default;
+        return false;
+    }
+
+    internal AttachmentPointInteractionContext InteractionContext(
+        AttachmentInteractionTarget target, ItemSlot activeSlot)
+        => new(Api.World, activeSlot, cargoInv[target.CargoSlotIndex]);
+
+    public int OccupiedPointAt(int realPointIndex)
+        => AttachmentPointRouting.OccupiedPointAt(AttachmentPoints, AttachedItems, realPointIndex);
+
+    public IReadOnlyList<IAttachmentPoint> AvailablePointsAt(int realPointIndex)
+        => AttachmentPointRouting.AvailablePointsAt(AttachmentPoints, AttachedItems, realPointIndex);
+
+    public bool HasInteractiveAttachmentContentAt(int realPointIndex)
+    {
+        int ownerIndex = OccupiedPointAt(realPointIndex);
+        if (ownerIndex < 0) return false;
+        foreach (var target in InteractionTargets())
+            if (target.OwnerPointIndex == ownerIndex) return true;
+        return false;
+    }
 
     private void OpenCargoDialog(IPlayer byPlayer)
     {
+        // cargoInv never shrinks below one slot, but a slotless bag would hide whatever is put in it.
+        if (cargoLayout is not { Length: > 0 }) return;
         int cols = Math.Max(1, Math.Min(4, cargoInv.Count));
         string title = Lang.Get("immersivemodularbackpacks:cargo-dialog-title");
         toggleInventoryDialogClient(byPlayer, () =>
@@ -319,6 +529,10 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (item == null) return null;
         var stack = new ItemStack(item);
 
+        // Before the managed keys below, so they always win.
+        foreach (var (key, value) in ForeignStackAttributes)
+            stack.Attributes[key] = value.Clone();
+
         if (AttachedItems.Length > 0)
         {
             var addonsTree = new TreeAttribute();
@@ -327,15 +541,14 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
                 if (AttachedItems[i] == null) continue;
                 addonsTree.SetItemstack(AttachmentPoints[i].Code, AttachedItems[i]);
             }
-            stack.Attributes["placed_addons"] = addonsTree;
+            BackpackSaveData.SetAddons(stack.Attributes, addonsTree);
         }
 
         // Vanilla IHeldBag layout (backpack -> slots -> slot-{i}) so the worn bag reads the same cargo.
         var slotsTree = new TreeAttribute();
         for (int i = 0; i < cargoInv.Count; i++)
             slotsTree["slot-" + i] = new ItemstackAttribute(cargoInv[i].Itemstack);
-        var backpackTree = new TreeAttribute { ["slots"] = slotsTree };
-        stack.Attributes["backpack"] = backpackTree;
+        BackpackSaveData.SetHeldSlots(stack.Attributes, slotsTree);
 
         return stack;
     }
@@ -345,7 +558,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     private BackpackSlotLayout.SlotSpec[] Layout()
         => BackpackSlotLayout.Build(BagAttributes(), GetBaseSlots(), AttachedItems);
 
-    private InventoryGeneric NewCargoInv(BackpackSlotLayout.SlotSpec[] layout)
+    private InventoryGeneric NewCargoInv(BackpackSlotLayout.SlotSpec[] layout, bool initialize = true)
     {
         cargoLayout = layout;
         int size = Math.Max(1, layout.Length);
@@ -354,12 +567,12 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
                 ? BackpackSlotLayout.CreateDialogSlot(slotInv, layout[slotId])
                 : new(slotInv));
 
-        if (Api != null)
+        if (initialize && Api != null)
             inv.LateInitialize(InventoryClassName + "-" + Pos.X + "/" + Pos.Y + "/" + Pos.Z, Api);
 
         // A toolstrap renders the tools in the cargo slots it owns, so a cargo edit can change the model. Mark
         // the renderer dirty (client-only; renderer is null server-side) — its reconcile keys on each addon's
-        // ContentHash, so only the addon whose cargo changed re-meshes, not all of them. On the server, also
+        // RenderKey, so only the addon whose cargo changed re-meshes, not all of them. On the server, also
         // push the BE state so a cargo edit by ANY player (e.g. a remote client's dialog) reaches other clients
         // - without this the rendered tools and other clients' view stay stale until they reopen the dialog.
         inv.SlotModified += _ =>
@@ -381,14 +594,15 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     /// <summary>
     /// The unified-cargo stacks the addon at the given attachment point owns, in slot order — a toolstrap's
     /// rendered tools. Null when the point has no addon or the addon contributes no slots. The placed renderer
-    /// hands this to <c>AttachmentFactory.For</c> so the toolstrap composes its tools.
+    /// projects this through the addon's <c>IHeldBag</c> contract so the toolstrap composes its tools.
     /// </summary>
     // The live-host attachment node for the addon at a point (its owned cargo composed in), or null if empty.
     private IAttachment NodeAt(int pointIndex)
     {
         if (pointIndex < 0 || pointIndex >= AttachedItems.Length) return null;
         var addon = AttachedItems[pointIndex];
-        return addon == null ? null : AttachmentFactory.For(addon, Api.World, OwnedCargo(pointIndex));
+        return addon == null ? null : BackpackAttachmentFactory.For(
+            addon, Api.World, OwnedCargo(pointIndex), AttachmentPoints[pointIndex]);
     }
 
     public IReadOnlyList<ItemStack> OwnedCargo(int pointIndex)
@@ -436,16 +650,17 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             slots.Add(i);
         }
 
-        var filled = new Dictionary<string, int>();   // owner -> how many of its new slots are taken
+        // Every stack keeps its position within its owner, so a tool stays in the loop it was put in.
+        var seen = new Dictionary<string, int>();
         int oldCount = cargoInv?.Count ?? 0;
         for (int oldIdx = 0; oldIdx < oldCount; oldIdx++)
         {
+            string owner = oldIdx < oldOwners.Count ? oldOwners[oldIdx] : "";
+            int pos = seen.GetValueOrDefault(owner, 0);
+            seen[owner] = pos + 1;
+
             var stack = cargoInv?[oldIdx]?.Itemstack;
             if (stack == null) continue;
-
-            string owner = oldIdx < oldOwners.Count ? oldOwners[oldIdx] : "";
-            int pos = filled.GetValueOrDefault(owner, 0);
-            filled[owner] = pos + 1;
 
             if (newSlotsByOwner.TryGetValue(owner, out var slots) && pos < slots.Count)
                 newInv[slots[pos]].Itemstack = stack;
@@ -453,7 +668,25 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
                 Expel(stack, byPlayer);
         }
 
+        SwapCargo(newInv);
+    }
+
+    // The old inventory's slots still hold the moved stacks, so anyone who has it open could take them twice.
+    // Move those players to the new inventory and empty the old one.
+    private void SwapCargo(InventoryGeneric newInv)
+    {
+        var old = cargoInv;
         cargoInv = newInv;
+        if (Api?.Side != EnumAppSide.Server || old == null) return;
+
+        string[] viewers = [.. old.openedByPlayerGUIds ?? []];
+        foreach (string uid in viewers)
+        {
+            var manager = Api.World.PlayerByUid(uid)?.InventoryManager;
+            manager?.CloseInventory(old);
+            manager?.OpenInventory(newInv);
+        }
+        foreach (var slot in old) slot.Itemstack = null;
     }
 
     // Attributes of the bag item this block was placed from - the source of both its base slot count and,
@@ -474,48 +707,11 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             return;
         }
 
-        // Slots authored as slot_<code> markers in the bag's item shape (16-unit) take precedence: the box
-        // becomes the [0,1] hitbox and the marker's composed rotation is the placed orientation. The patch
-        // "hitbox"/"placed" are the fallback for unported bags. Use the passed api (during FromTreeAttributes
-        // the BE's own Api is not set yet, so callers pass worldForResolving.Api).
+        // Use the passed api: during FromTreeAttributes the BE's own Api is not set yet.
         string shapeBase = (coll as Item)?.Shape?.Base?.ToString() ?? (coll as Block)?.Shape?.Base?.ToString();
-        var shapeSlots = api != null
-            ? AttachmentMesh.ReadSlots(api, shapeBase, coll.Code.Domain)
-            : new();
-
-        var raw = pointsJson.AsArray();
         var points = new List<CategoryAttachmentPoint>();
-        foreach (var entry in raw)
-        {
-            var code = entry["code"].AsString();
-            var cats = entry["categories"].AsArray<string>() ?? [];
-
-            Cuboidf hitbox;
-            AttachmentTransform transform;
-            Vec3f origin;
-            if (code != null && shapeSlots.TryGetValue(code, out var marker))
-            {
-                // Geometry comes entirely from the slot marker: box -> [0,1] hitbox, composed rotation ->
-                // the placed orientation, pivot -> the placement anchor. The addon's own attachedTransform
-                // (scale etc.) is folded in later.
-                var b = marker.Box;
-                hitbox = new(b.X1 / 16f, b.Y1 / 16f, b.Z1 / 16f, b.X2 / 16f, b.Y2 / 16f, b.Z2 / 16f);
-                transform = AttachmentTransform.FromRotation(marker.Rotation);
-                origin = new(marker.Origin.X / 16f, marker.Origin.Y / 16f, marker.Origin.Z / 16f);
-            }
-            else
-            {
-                // No marker: fall back to a patch-defined hitbox/placed (legacy/unported bags); anchor at the
-                // hitbox center.
-                float[] hb = entry["hitbox"].AsArray<float>();
-                if (hb == null || hb.Length < 6) continue;
-                hitbox = new(hb[0], hb[1], hb[2], hb[3], hb[4], hb[5]);
-                transform = AttachmentTransform.FromJson(entry["placed"]);
-                origin = new((hb[0] + hb[3]) / 2f, (hb[1] + hb[4]) / 2f, (hb[2] + hb[5]) / 2f);
-            }
-
-            points.Add(new(code, cats, hitbox, transform, origin));
-        }
+        foreach (var slot in SlotDataLoader.Load(api, coll, pointsJson, shapeBase))
+            points.Add(new CategoryAttachmentPoint(slot));
         AttachmentPoints = [.. points];
     }
 
@@ -525,6 +721,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
         tree.SetString("backpackItemCode", BackpackItemCode?.ToString() ?? "");
         tree.SetFloat("meshAngle", MeshAngleRad);
+        tree[ForeignStackAttributesKey] = ForeignStackAttributes.Clone();
 
         var addonsTree = new TreeAttribute();
         for (int i = 0; i < AttachmentPoints.Length; i++)
@@ -532,20 +729,23 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             if (AttachedItems[i] == null) continue;
             addonsTree.SetItemstack(AttachmentPoints[i].Code, AttachedItems[i]);
         }
-        tree["placed_addons"] = addonsTree;
+        BackpackSaveData.SetAddons(tree, addonsTree);
     }
 
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldForResolving)
     {
         BackpackItemCode = new(tree.GetString("backpackItemCode", "game:linensack"));
         MeshAngleRad = tree.GetFloat("meshAngle", 0f);
+        // Bags placed before this key existed have none to restore, so an empty tree loses nothing.
+        ForeignStackAttributes = tree.GetTreeAttribute(ForeignStackAttributesKey)?.Clone() ?? new TreeAttribute();
         var item = worldForResolving.GetItem(BackpackItemCode);
         if (item != null) LoadAttachmentConfig(worldForResolving.Api, item);
 
-        var addonsTree = tree.GetTreeAttribute("placed_addons");
+        var addonsTree = BackpackSaveData.GetAddons(tree);
         AttachedItems = new ItemStack[AttachmentPoints.Length];
         if (addonsTree != null)
         {
+            WarnOrphanedAddons(addonsTree, worldForResolving.Api);
             for (int i = 0; i < AttachmentPoints.Length; i++)
             {
                 var s = addonsTree.GetItemstack(AttachmentPoints[i].Code);
@@ -572,12 +772,23 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         // to client so load-time calls (Api still null) and server are unaffected.
         if (Api?.Side == EnumAppSide.Client)
         {
+            SyncLiveNodes();
             UpdateEmittedLight();
             // The cargo inventory instance was just replaced; an open dialog still points at the old one and
             // shows stale slots. Rebind it to the new inventory so attaching/detaching a slot-bearing addon
             // updates the open UI live instead of requiring the player to close and reopen it.
             if (layoutChanged) RebindOpenDialog();
         }
+    }
+
+    private void WarnOrphanedAddons(ITreeAttribute addons, ICoreAPI api)
+    {
+        var known = new HashSet<string>();
+        foreach (var point in AttachmentPoints) known.Add(point.Code);
+        foreach (var entry in addons)
+            if (!known.Contains(entry.Key) && entry.Value is ItemstackAttribute { value: not null })
+                api?.Logger.Warning("Dropping orphaned attachment {0} from point {1} on {2}.",
+                    entry.Value, entry.Key, BackpackItemCode);
     }
 
     // Reopen the cargo dialog against the current inventory when one is open and the slot layout just changed.
@@ -592,6 +803,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
     public override void OnBlockUnloaded()
     {
         base.OnBlockUnloaded();
+        liveNodes.Clear(Api);
         renderer?.Dispose();
     }
 
@@ -606,6 +818,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             Api?.World.BlockAccessor.RemoveBlockLight(lastEmittedLight, Pos);
 
         base.OnBlockRemoved();
+        liveNodes.Clear(Api);
         renderer?.Dispose();
     }
 

@@ -1,0 +1,24 @@
+[
+	{
+		"ingredientPattern": "SRS,S_S,SRS",
+		"ingredients": {
+			"S": { "type": "item", "code": "game:stick", "quantity": 3 },
+			"R": { "type": "item", "code": "game:rope", "quantity": 2 }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "backpack-frame",
+		"output": { "type": "item", "code": "backpack-frame" }
+	},
+	{
+		"ingredientPattern": "SRS,S_S,SRS",
+		"ingredients": {
+			"S": { "type": "item", "code": "game:stick", "quantity": 3 },
+			"R": { "type": "item", "code": "game:flaxtwine", "quantity": 2 }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "backpack-frame",
+		"output": { "type": "item", "code": "backpack-frame" }
+	}
+]

@@ -1,0 +1,57 @@
+[
+	{
+		"ingredientPattern": "XBX,X_X,XBX",
+		"ingredients": {
+			"X": { "type": "item", "code": "game:*", "allowedVariants": [ "papyrustops", "cattailtops" ], "quantity": 4 },
+			"B": { "type": "item", "code": "game:rope" }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "largepack",
+		"output": { "type": "item", "code": "largepack-reed" }
+	},
+	{
+		"ingredientPattern": "XBX,X_X,XBX",
+		"ingredients": {
+			"X": { "type": "block", "code": "game:linen-*" },
+			"B": { "type": "item", "code": "game:flaxtwine", "quantity": 2 }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "largepack",
+		"output": { "type": "item", "code": "largepack-linen" }
+	},
+	{
+		"ingredientPattern": "XBX,X_X,XBX",
+		"ingredients": {
+			"X": { "type": "item", "code": "game:leather-normal-*", "quantity": 2 },
+			"B": { "type": "item", "code": "game:flaxtwine" }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "largepack",
+		"output": { "type": "item", "code": "largepack-leather" }
+	},
+	{
+		"ingredientPattern": "XBX,X_X,XBX",
+		"ingredients": {
+			"X": { "type": "item", "code": "game:leather-sturdy-plain", "quantity": 2 },
+			"B": { "type": "block", "code": "game:linen-*" }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "largepack",
+		"output": { "type": "item", "code": "largepack-sturdy" }
+	},
+	{
+		"ingredientPattern": "XBX,X_X,XBX",
+		"ingredients": {
+			"X": { "type": "item", "code": "game:plank-*", "quantity": 4 },
+			"B": { "type": "item", "code": "game:metalnailsandstrips-*" }
+		},
+		"width": 3,
+		"height": 3,
+		"name": "largepack",
+		"output": { "type": "item", "code": "largepack-crate" }
+	}
+]

@@ -1,3 +1,4 @@
+using ImmersiveModularBackpacks.Attachments;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -26,7 +27,7 @@ namespace ImmersiveBackpacks;
 /// Tuning workflow: attach the addon to a *placed* backpack, hold a second one of the same item, then open the
 /// editor's <c>Immersive attachment</c> tab. tfedit edits the collectible in the active hotbar slot, and a
 /// collectible is shared by every stack of that item - so the attached copy follows the held one. The placed
-/// renderer composes its transform per frame, so edits land immediately; the worn bag is re-tesselated per edit.
+/// and worn bags are rebuilt per edit, so edits land immediately.
 /// </summary>
 public static class AttachmentTransformEditor
 {
@@ -56,8 +57,7 @@ public static class AttachmentTransformEditor
     {
         if (data is not TreeAttribute tree || tree.GetString("target") != Target) return;
 
-        // Composed worn/held meshes bake the transform in, so they must be rebuilt; the placed block composes
-        // its transform each frame and needs nothing.
+        // Every host keeps its composed meshes and placements until this changes.
         AttachmentTransform.TuningGeneration++;
         capi.World.Player?.Entity?.MarkShapeModified();
     }

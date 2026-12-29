@@ -1,0 +1,54 @@
+[
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool" } },
+		"file": "stonequarryforked:itemtypes/tool/chisel*",
+		"dependsOn": [ { "modid": "stonequarryforked" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "stonequarryforked:itemtypes/tool/chisel*",
+		"dependsOn": [ { "modid": "stonequarryforked" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "handtool" } },
+		"file": "stonequarry:itemtypes/tool/chisel*"
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "handtool" ],
+		"file": "stonequarry:itemtypes/tool/chisel*"
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "stonequarryforked:itemtypes/tool/rubblehammer*",
+		"dependsOn": [ { "modid": "stonequarryforked" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "stonequarryforked:itemtypes/tool/rubblehammer*",
+		"dependsOn": [ { "modid": "stonequarryforked" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "immersiveBackpackAttachment": { "category": "twohanded" } },
+		"file": "stonequarry:itemtypes/tool/rubblehammer*"
+	},
+	{
+		"op": "addmerge",
+		"path": "/tags",
+		"value": [ "twohanded" ],
+		"file": "stonequarry:itemtypes/tool/rubblehammer*"
+	}
+]

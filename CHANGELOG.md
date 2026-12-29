@@ -1,5 +1,56 @@
 # Changelog
 
+## 2.0.0
+
+- **Public attachment API.** Attachment contracts now live in `ImmersiveModularBackpacks.Attachments`, with
+  baked slot geometry and lifecycle hooks for external addons and hosts.
+- **Breaking, for mods compiled against this one:** the attachment classes moved there from
+  `ImmersiveBackpacks.attachments`, so such a mod needs a new build. Backpack Fixes 1.0.14 and older is one of them;
+  2.0 logs a warning when it finds it.
+- **Virtual attachment slots.** A spanning addon can occupy several real points; the sturdy backpack's new
+  `front_span` carries bedrolls across both lower-front points.
+- **Mirrored slot transforms.** Attachment points can mirror an addon's offset and rotation per local axis;
+  right-side backpack points mirror the left ones.
+- **Backpack frame.** A bare carrying frame with three pack shelves, two side points for a pouch, lantern or sack,
+  two tool strap points and a bedroll point. Comes with seven packs: reed, linen, fur, leather, sturdy leather, crate and
+  a bundle that takes firewood and is just its ropes while empty.
+- **Large packs.** Reed, linen, leather, sturdy leather and crate packs that take two of the frame's shelves and hold
+  8 to 22 slots.
+- **Pack crates hold one kind of item at a time.** The first item put in decides which, for 10 slots in the small one and
+  22 in the large one.
+- **Wide sturdy pouch.** Twelve slots across both lower front points of either backpack, for the price of
+  two sturdy pouches.
+- **Sacks on the frame hang by a rope.** Any addon can now use another model on points with a given tag, through
+  `immersiveBackpackAttachment.attachedShapeByPointTag`.
+- **Attribute Rendering Library support.** Attached items show their own variant's model and textures, worn bags
+  included. Attachment settings can differ per variant too, written the library's way under `ARL_attributes`. An item
+  still needs an attachment category to fit a bag.
+- **Breaking, for the same mods:** attachment settings are read per item stack, so the methods that read them take an
+  `ItemStack` instead of a collectible. `AttachmentAttributes.AddSource` lets a mod supply its own.
+- **New models** for the backpacks, pouches and tool strap, plus the backpack frame and its packs, by Marc_IceBlade.
+- **The tool roll is back.** It carries two hand tools, hung from their handles, wherever a tool strap fits. Recipe
+  and tool categories are based on Dibbli's Modular/Immersive Backpack Fixes.
+- **More modded tools.** Toolsmith's hammers and saws, and tools from Improved Metallurgy, Smithing Plus, Butchering,
+  In Dapple Groves, Immersive Woodworking, Stone Quarry, Gearlock Firearms and Caplock Firearms fit a tool strap or
+  tool roll.
+- **Addons are easier to see on the ground.** Packs, pouches, tool straps and tool rolls lie there bigger than they ride
+  on a bag.
+- **A broken addon no longer takes the game down.** It is skipped and logged while the rest of the bag still draws and
+  can be used.
+- **Compatibility add-ons need an update too.** Equus and KCs DragonFolk Compatibility 1.1.0 carry the new models.
+- **Fixed:** in a land claim, visitors who may only use blocks could pick up a placed bag or take its addons. Both now
+  need build rights, and a reinforced bag cannot be picked up, as in vanilla.
+- **Fixed:** cargo could be lost or duplicated when addons changed while someone had the bag open.
+- **Fixed:** taking one addon off could move a tool to another slot of a different addon.
+- **Fixed:** food spoiling or cooling inside a bag, or in a crock inside it, rebuilt the wearer's model over and over
+  and snapped sitting or emoting players back to standing.
+- **Fixed:** holding a click on a placed bag a moment too long attached an addon and took it straight off again.
+- **Fixed:** round shields on a worn bag showed bismuth bronze with Combat Overhaul installed, whatever they were made
+  of.
+- **Fixed:** an addon with its own transform origin sat in the wrong place on a placed bag.
+- **Fixed:** placing a bag and picking it up again dropped its name, dye and anything else other mods had stored on it.
+  By mcdnl90.
+
 ## 1.8.0
 
 - **Breaking, for mod authors: the shared attachment transform moved to its own top-level attribute**, and is now

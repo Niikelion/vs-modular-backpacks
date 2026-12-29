@@ -1,0 +1,61 @@
+{
+	"code": "largepack",
+	"class": "Item",
+	"variantgroups": [
+		{ "code": "type", "states": [ "reed", "linen", "leather", "sturdy", "crate" ] }
+	],
+	"maxstacksize": 1,
+	"storageFlags": 3,
+	"creativeinventory": {
+		"general": [ "*" ]
+	},
+	"shape": { "base": "immersivemodularbackpacks:item/bag/largepack-{type}" },
+	"behaviorsByType": {
+		"*-crate": [
+			{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.21, "y1": 0, "z1": 0.21, "x2": 0.79, "y2": 0.65, "z2": 0.79 } } },
+			{ "name": "ImmersiveSingleItemBag" },
+			{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:pack-contents" } }
+		],
+		"*": [
+			{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.21, "y1": 0, "z1": 0.21, "x2": 0.79, "y2": 0.65, "z2": 0.79 } } },
+			{ "name": "HeldBag" },
+			{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:pack-contents" } }
+		]
+	},
+	"guiTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": -25, "y": 23, "z": 180 },
+		"origin": { "x": 0.5, "y": 0.2, "z": 0.5 },
+		"scale": 2.4,
+		"rotate": true
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.7, "y": -0.4, "z": -0.6 },
+		"rotation": { "x": -4, "y": 47, "z": -17 },
+		"scale": 0.81
+	},
+	"groundTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": 180, "y": 33, "z": -180 },
+		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
+		"scale": 6
+	},
+	"attributes": {
+		"handbook": {
+			"extraSections": [
+				{ "title": "immersivemodularbackpacks:handbook-addon-title", "text": "immersivemodularbackpacks:handbook-addon-largepack-text" }
+			]
+		},
+		"backpackByType": {
+			"*-reed": { "quantitySlots": 8 },
+			"*-linen": { "quantitySlots": 10 },
+			"*-leather": { "quantitySlots": 12 },
+			"*-sturdy": { "quantitySlots": 15 },
+			"*-crate": { "quantitySlots": 22, "slotBgColor": "#a67c52" }
+		},
+		"groundStorageTransform": { "origin": { "x": 0.5, "y": 0, "z": 0.5 }, "scale": 1.6 },
+		"immersiveBackpackAttachment": {
+			"category": "largepack"
+		}
+	}
+}

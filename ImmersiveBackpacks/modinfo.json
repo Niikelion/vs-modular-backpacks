@@ -6,10 +6,12 @@
         "Niikelion"
     ],
     "contributors": [
-        "MeadowTealeaf"
+        "Marc_IceBlade",
+        "MeadowTealeaf",
+        "Dibbli"
     ],
     "description": "Makes vanilla backpacks more modular and immersive",
-    "version": "1.7.10",
+    "version": "2.0.0",
     "dependencies": {
         "game": ""
     }

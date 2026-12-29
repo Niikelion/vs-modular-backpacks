@@ -16,6 +16,11 @@
 		"origin": { "x": 0.34, "y": 0.06, "z": 0.23 },
 		"scale": 0.6
 	},
+	"groundTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"origin": { "x": 0.5, "y": -0.05, "z": 0.5 },
+		"scale": 5
+	},
 	"creativeinventory": { "general": ["*"] },
 	"behaviors": [
 		{ "name": "HeldBag", "properties": { "tags": [ "handtool" ] } },
@@ -27,14 +32,14 @@
 				{ "title": "immersivemodularbackpacks:handbook-addon-title", "text": "immersivemodularbackpacks:handbook-addon-toolroll-text" }
 			]
 		},
-		"backpack": { "quantitySlots": 2, "storageFlags": 189, "slotBgColor": "#ffddaa" },
+		"backpack": { "quantitySlots": 2, "storageFlags": 189, "slotBgColor": "#b3975b" },
 		"immersiveBackpack": {
 			"attachmentPoints": [
-				{ "code": "tool_0", "categories": [ "handtool" ] },
-				{ "code": "tool_1", "categories": [ "handtool" ] }
+				{ "code": "tool_0", "categories": [ "handtool" ], "interactionColor": "#b3975b" },
+				{ "code": "tool_1", "categories": [ "handtool" ], "interactionColor": "#b3975b" }
 			]
 		},
 		"immersiveBackpackAttachment": { "category": "toolstrap" },
-		"immersiveAttachedTransform": { "scale": 0.5 }
+		"immersiveAttachedTransform": { "translation": { "x": 0.32, "y": 0, "z": 0 }, "scale": 0.5 }
 	}
 }

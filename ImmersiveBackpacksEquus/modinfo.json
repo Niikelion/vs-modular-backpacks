@@ -6,10 +6,10 @@
         "Niikelion"
     ],
     "description": "Renders Modular Backpacks' bags on Equus horses. Requires Equus and Modular Backpacks.",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "dependencies": {
         "game": "",
         "equus": "",
-        "immersivemodularbackpacks": ""
+        "immersivemodularbackpacks": "2.0.0"
     }
 }
