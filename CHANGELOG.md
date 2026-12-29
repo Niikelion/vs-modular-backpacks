@@ -1,10 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **The "Immersive attachment" tab in `.tfedit` is easy to reach.** It is now above the game's other extra tabs. It used to
-  come last, where the editor cuts the list off.
-
 ## 2.0.0
 
 - **Public attachment API.** Attachment contracts now live in `ImmersiveModularBackpacks.Attachments`, with

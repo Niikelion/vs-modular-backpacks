@@ -40,9 +40,7 @@ public static class AttachmentTransformEditor
 
     public static void Register(ICoreClientAPI capi)
     {
-        // First, because the editor cuts its tab list off at the end. The list is static and outlives a world.
-        GuiDialogTransformEditor.extraTransforms.RemoveAll(t => t.AttributeName == Target);
-        GuiDialogTransformEditor.extraTransforms.Insert(0, new TransformConfig
+        GuiDialogTransformEditor.extraTransforms.Add(new TransformConfig
         {
             AttributeName = Target,
             Title = "Immersive attachment"

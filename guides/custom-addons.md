@@ -134,8 +134,8 @@ Then `immersiveAttachedTransform` moves, turns and scales it:
 
 1. Attach the addon to a placed bag.
 2. Hold another one of the same item.
-3. Run `.tfedit` (with a dot) and open the **Immersive attachment** tab. In version 2.0.0 it is last in the list and
-   cut off: click the thin strip below **In firepit**.
+3. Run `.tfedit` (with a dot) and open the **Immersive attachment** tab, the last one in the list. The game cuts the list
+   off there, so click the thin strip below **In firepit**.
 4. If your transform has no `origin`, set Origin X, Y and Z to `0` first. The editor starts them at `0.5`, which moves
    the addon.
 5. Change the values. The attached addon follows.
