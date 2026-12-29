@@ -25,5 +25,5 @@ public class CategoryAttachmentPoint(
             slot.Origin, slot.Mirror, slot.Virtual, slot.Slots, slot.Tags) { }
 
     public override bool Accepts(IAttachment attachment)
-        => AttachmentCategories.Accepts(Categories, attachment.Stack.Collectible);
+        => AttachmentCategories.Accepts(Categories, attachment.Stack);
 }

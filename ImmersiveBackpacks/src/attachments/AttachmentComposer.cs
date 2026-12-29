@@ -38,12 +38,13 @@ public static class AttachmentComposer
     /// </summary>
     public static Shape? ComposeShape(ICoreAPI api, IAttachment node)
     {
-        var shape = StackShape(api, node.Stack);
+        var attached = AttachmentMesh.AttachedShapeComposite(node.Stack, PointTags(node));
+        var shape = attached == null ? StackShape(api, node.Stack) : null;
         if (shape == null)
         {
             var coll = node.Stack.Collectible;
             if (coll == null) return null;
-            var baseComposite = AttachmentMesh.AttachedShapeComposite(coll) ?? GetDisplayShape(coll);
+            var baseComposite = attached ?? GetDisplayShape(coll);
             shape = LoadShape(api, baseComposite?.Base?.ToString(), coll.Code.Domain);
             if (shape?.Elements == null || shape.Elements.Length == 0) return shape;
 
@@ -60,8 +61,8 @@ public static class AttachmentComposer
     /// Shape providers for collectibles whose geometry lives in stack attributes rather than in a static
     /// display shape (a Toolsmith tinkered tool). The worn counterpart of the
     /// <see cref="IAttachmentMeshSource"/> escape hatch, which serves the placed/held mesh path only.
-    /// Tried before the node's display shape; a provider returns null to defer. Textures are the provider's
-    /// job, since it is the only one that knows what its shape references.
+    /// Tried before the node's display shape, but not when it has an attached shape; a provider returns null to
+    /// defer. Textures are the provider's job, since it is the only one that knows what its shape references.
     /// </summary>
     public static readonly List<System.Func<ICoreAPI, ItemStack, Shape?>> StackShapeSources = [];
 
@@ -111,14 +112,16 @@ public static class AttachmentComposer
         if (childShape?.Elements is not { Length: > 0 }) return null;
         PrefixShape(childShape, prefix);
 
-        var itemTransform = AttachmentTransform.ForItem(child!.Stack.Collectible, "worn").Mirrored(pt.Mirror);
+        var itemTransform = AttachmentTransform.ForItem(child!.Stack, "worn").Mirrored(pt.Mirror);
         var tf = pt.Transform.CombinedWith(itemTransform);
         // Anchor by the child's fixed model origin (16-unit), not its geometry bounds - content-stable.
-        var childOrigin = AttachmentMesh.ModelOrigin(child.Stack.Collectible);
+        var childOrigin = AttachmentMesh.ModelOrigin(child.Stack);
         return (childShape, WrapAddon(childShape.Elements,
             [pt.Origin.X * 16.0, pt.Origin.Y * 16.0, pt.Origin.Z * 16.0], tf,
             [childOrigin.X * 16.0, childOrigin.Y * 16.0, childOrigin.Z * 16.0]));
     }
+
+    private static IReadOnlyList<string>? PointTags(IAttachment node) => (node as ItemAttachment)?.PointTags;
 
     // One broken attachment, often another mod's item, must not take the whole host (or the game) down with it.
     private static T? Guarded<T>(ICoreAPI api, IAttachment node, IAttachmentPoint point, System.Func<T?> compose)
@@ -156,7 +159,7 @@ public static class AttachmentComposer
     /// </summary>
     public static MeshData? ComposeMesh(ICoreClientAPI capi, IAttachment node)
     {
-        var baseMesh = AttachmentMesh.Tessellate(capi, node.Stack);
+        var baseMesh = AttachmentMesh.Tessellate(capi, node.Stack, PointTags(node));
         if (baseMesh == null) return null;
         baseMesh = AttachmentMeshNormalizer.CloneForComposition(baseMesh);
 
@@ -208,8 +211,8 @@ public static class AttachmentComposer
     public static Matrixf PlacementMatrix(IAttachmentPoint point, IAttachment child)
     {
         // Anchor by the fixed model origin so container contents never move the container itself.
-        var origin = AttachmentMesh.ModelOrigin(child.Stack.Collectible);
-        var itemTransform = AttachmentTransform.ForItem(child.Stack.Collectible, "placed").Mirrored(point.Mirror);
+        var origin = AttachmentMesh.ModelOrigin(child.Stack);
+        var itemTransform = AttachmentTransform.ForItem(child.Stack, "placed").Mirrored(point.Mirror);
         var tf = point.Transform.CombinedWith(itemTransform);
         float s = tf.Scale;
         return new Matrixf().Identity()
@@ -261,7 +264,8 @@ public static class AttachmentComposer
         shape.TextureSizes = RekeySizes(shape.TextureSizes, prefix);
     }
 
-    private static void ApplyAddonTextures(ItemStack addonStack, Shape addonShape)
+    /// <summary>Gives a shape the textures of the stack it is drawn for, as every addon gets them.</summary>
+    public static void ApplyAddonTextures(ItemStack addonStack, Shape addonShape)
     {
         if (addonStack.Collectible.GetCollectibleInterface<IAttachableToEntity>() is { } atta)
         {

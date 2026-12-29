@@ -18,6 +18,7 @@ public class ImmersiveBackpacksModSystem : ModSystem
         api.RegisterCollectibleBehaviorClass("ImmersiveBackpackPlacement", typeof(BackpackPlacementBehavior));
         api.RegisterCollectibleBehaviorClass("ImmersiveToolstrapAttachment", typeof(ToolstrapAttachmentBehavior));
         api.RegisterCollectibleBehaviorClass("ImmersiveEmptyBagShape", typeof(EmptyBagShapeBehavior));
+        api.RegisterCollectibleBehaviorClass("ImmersiveSingleItemBag", typeof(SingleItemBagBehavior));
         api.RegisterEntityBehaviorClass("immersivebackpacklight", typeof(EntityBehaviorBackpackLight));
 
         WarnAboutOldBackpackFixes(api);

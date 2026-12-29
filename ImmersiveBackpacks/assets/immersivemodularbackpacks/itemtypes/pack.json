@@ -17,6 +17,11 @@
 			{ "name": "ImmersiveEmptyBagShape", "properties": { "shape": { "base": "immersivemodularbackpacks:item/bag/pack-firewood-empty" } } },
 			{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:pack-contents" } }
 		],
+		"*-crate": [
+			{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.22, "y1": 0, "z1": 0.22, "x2": 0.78, "y2": 0.32, "z2": 0.78 } } },
+			{ "name": "ImmersiveSingleItemBag" },
+			{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:pack-contents" } }
+		],
 		"*": [
 			{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.22, "y1": 0, "z1": 0.22, "x2": 0.78, "y2": 0.32, "z2": 0.78 } } },
 			{ "name": "HeldBag" },
@@ -53,7 +58,7 @@
 			"*-fur": { "quantitySlots": 4 },
 			"*-leather": { "quantitySlots": 5 },
 			"*-sturdy": { "quantitySlots": 6 },
-			"*-crate": { "quantitySlots": 6 },
+			"*-crate": { "quantitySlots": 10, "slotBgColor": "#a67c52" },
 			"*-firewood": { "quantitySlots": 4, "slotBgColor": "#8a6a45" }
 		},
 		"groundStorageTransform": { "origin": { "x": 0.5, "y": 0, "z": 0.5 }, "scale": 1.6 },

@@ -26,5 +26,19 @@
 		"value": { "iboBagSize": "bagsmall" },
 		"file": "immersivemodularbackpacks:itemtypes/pack.json",
 		"dependsOn": [ { "modid": "immersivebackpackoverhaul" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "iboBagSize": "bagsmall" },
+		"file": "immersivemodularbackpacks:itemtypes/largepack.json",
+		"dependsOn": [ { "modid": "immersivebackpackoverhaul" } ]
+	},
+	{
+		"op": "addmerge",
+		"path": "/attributes",
+		"value": { "iboBagSize": "bagsmall" },
+		"file": "immersivemodularbackpacks:itemtypes/widepouch.json",
+		"dependsOn": [ { "modid": "immersivebackpackoverhaul" } ]
 	}
 ]

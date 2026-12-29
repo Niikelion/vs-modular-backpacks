@@ -3,7 +3,7 @@ import { test, before, after, describe } from "node:test";
 import { strict as assert } from "node:assert";
 import { openWorld, type Vec3, type VsWorld } from "vsmcp-server/testkit";
 import {
-  MOD_PATHS, DATA_PATH, aimAt, attach, attachedAt, cargoSlots, holdOnly, inspectBlock, itemsIn, nestedAt, pickUp, placeBag, shiftUseAt,
+  MOD_PATHS, DATA_PATH, aimAt, attach, attachedAt, cargoSlots, holdOnly, inspectBlock, itemsIn, nestedAt, openCargo, pickUp, placeBag, shiftUseAt,
   takeInHand, useNested,
 } from "./support/bag.js";
 
@@ -29,17 +29,6 @@ async function cargo(pos: Vec3): Promise<Record<string, number>> {
   for (const { stack } of (await inspectBlock(world, pos)).container?.slots ?? [])
     if (stack) counts[stack.code] = (counts[stack.code] ?? 0) + (stack.quantity ?? stack.stackSize ?? 1);
   return counts;
-}
-
-/** Ctrl + right-click opens the cargo; returns the open inventory's id. */
-async function openCargo(pos: Vec3, point: string): Promise<string> {
-  await aimAt(world, pos, point, (bag) => bag.points.find((p: any) => p.code === point));
-  await world.act("use", { ctrl: true });
-  await world.act("look_stop");
-  return world.waitFor("the cargo dialog", async () => {
-    const { inventories } = await world.act<{ inventories: { id: string }[] }>("list_inventories");
-    return inventories.find((i) => i.id.includes("immersive") || i.id.includes(`${pos.x}`))?.id ?? false;
-  });
 }
 
 describe("slots shared by a wide addon", () => {
@@ -154,6 +143,20 @@ describe("tool carriers", () => {
 });
 
 describe("cargo", () => {
+  test("a bag keeps other mods' data when it is placed and picked up", async () => {
+    const pos = await placeBag(world, "game:backpack-normal", "backpack-placed-normal", { othermodLabel: "Ore bag" });
+    await attach(world, pos, "left_pouch", `${MOD}:pouch-normal`);
+    await pickUp(world, pos);
+    await world.waitFor("the bag to come back with its label", async () => {
+      for (const inv of ["hotbar", "backpack"]) {
+        const { slots } = await world.act<{ slots: any[] }>("get_inventory", { inv });
+        const bag = slots.find((s) => s.code === "game:backpack-normal");
+        if (bag) return bag.attributes?.othermodLabel === "Ore bag" && !!bag.attributes?.placed_addons;
+      }
+      return false;
+    });
+  });
+
   test("an addon keeps its contents when taken off, and other addons keep theirs", async () => {
     const pos = await normal();
     await attach(world, pos, "left_strap", `${MOD}:toolstrap`);
@@ -177,7 +180,7 @@ describe("cargo", () => {
     const pos = await normal();
     await world.command("/clearinv");
     await world.wait(8);
-    const before = await openCargo(pos, "left_pouch");
+    const before = await openCargo(world, pos, "left_pouch");
     await world.give("game:stick", 5);
     await world.wait(8);
     const slot = await world.selectItem("stick");

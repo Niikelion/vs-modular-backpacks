@@ -6,15 +6,21 @@ using Vintagestory.API.Common;
 namespace ImmersiveModularBackpacks.Attachments;
 
 /// <summary>
-/// Per-stack textures from vanilla's <c>attributes.textures</c> table, keyed by patterns such as
+/// Per-stack textures from a mod's <see cref="Sources"/>, or from vanilla's <c>attributes.textures</c> table, keyed by patterns such as
 /// <c>{metal}-{wood}-none</c>. Read from the JSON because a mod may replace the class that normally applies it
 /// (Combat Overhaul does, for shields).
 /// </summary>
 public static class AttachmentStackTextures
 {
-    /// <summary>Texture code to path for this stack; empty when the item has no such table or nothing matches.</summary>
+    /// <summary>Client-side providers for stacks that keep their textures elsewhere; null defers.</summary>
+    public static readonly List<System.Func<ItemStack, IReadOnlyDictionary<string, AssetLocation>?>> Sources = [];
+
+    /// <summary>Texture code to path for this stack; empty when no source or table knows it.</summary>
     public static IReadOnlyDictionary<string, AssetLocation> For(ItemStack stack)
     {
+        foreach (var source in Sources)
+            if (source(stack) is { Count: > 0 } own) return own;
+
         var none = new Dictionary<string, AssetLocation>();
         var attributes = stack.Collectible?.Attributes;
         if (attributes == null || !attributes["textures"].Exists || !attributes["variantGroups"].Exists) return none;

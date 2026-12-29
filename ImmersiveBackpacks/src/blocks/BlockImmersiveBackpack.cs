@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ImmersiveModularBackpacks.Attachments;
 using ImmersiveBackpacks.points;
 using Vintagestory.API.Client;
@@ -255,9 +256,9 @@ public class BlockImmersiveBackpack : Block, ICustomSelectionBoxRender
             var all = new List<ItemStack>();
             foreach (var obj in api.World.Collectibles)
             {
-                if (AttachmentCategories.Of(obj).Length == 0) continue;
+                if (!AttachmentCategories.MayAttach(obj)) continue;
                 var stacks = RepresentativeStacks(obj);
-                if (stacks != null) all.AddRange(stacks);
+                if (stacks != null) all.AddRange(stacks.Where(s => AttachmentCategories.Of(s).Length > 0));
             }
             return all;
         });

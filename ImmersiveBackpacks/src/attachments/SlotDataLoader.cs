@@ -134,7 +134,7 @@ public static class SlotDataLoader
 
     private static string? ShapeBase(CollectibleObject collectible)
     {
-        var shape = AttachmentMesh.AttachedShapeComposite(collectible)
+        var shape = AttachmentMesh.AttachedShapeComposite(collectible.Attributes?["immersiveBackpackAttachment"], collectible.Code?.Domain ?? "game")
             ?? (collectible as Item)?.Shape
             ?? (collectible as Block)?.Shape;
         return shape?.Base?.ToString();

@@ -45,6 +45,8 @@ BackpackAssetTests.Run();
 AttachmentMeshTests.Run();
 AttachmentOriginTests.Run();
 ApiRobustnessTests.Run();
+AttributeRenderingLibraryTests.Run();
+SingleItemBagTests.Run();
 
 var sparseShape = new Shape
 {

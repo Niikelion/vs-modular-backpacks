@@ -141,14 +141,16 @@ export async function holdOnly(world: VsWorld, code: string, attributes?: Record
   if (!attributes) return giveToHand(world, code);
   await world.give(code, 1, attributes);
   await world.wait(8);
-  return world.selectItem(code.split(":").pop()!);
+  return takeInHand(world, code.split(":").pop()!);
 }
 
 let arena: Awaited<ReturnType<VsWorld["arena"]>> | undefined;
 
 /** Place a new bag, on a cleared spot. A new arena takes seconds, so all bags of a file share one. */
-export async function placeBag(world: VsWorld, bag: string, placed: string): Promise<Vec3> {
-  await holdOnly(world, bag);
+export async function placeBag(world: VsWorld, bag: string, placed: string,
+  attributes?: Record<string, unknown>): Promise<Vec3> {
+  await world.act("look_stop");
+  await holdOnly(world, bag, attributes);
   arena ??= await world.arena();
   const pos = arena.at(2, 1, 0);
   await world.breakBlock(pos);
@@ -257,4 +259,15 @@ export async function pickUp(world: VsWorld, pos: Vec3) {
     }
   }
   throw new Error("The bag could not be picked up.");
+}
+
+/** Opens a placed bag's cargo and returns the inventory id. Once per game run: the bridge sends no mouse-up event. */
+export async function openCargo(world: VsWorld, pos: Vec3, point: string): Promise<string> {
+  await aimAt(world, pos, point, (bag) => bag.points.find((p: any) => p.code === point));
+  await world.act("use", { ctrl: true });
+  await world.act("look_stop");
+  return world.waitFor("the cargo dialog", async () => {
+    const { inventories } = await world.act<{ inventories: { id: string }[] }>("list_inventories");
+    return inventories.find((i) => i.id.includes("immersive") || i.id.includes(`${pos.x}`))?.id ?? false;
+  });
 }

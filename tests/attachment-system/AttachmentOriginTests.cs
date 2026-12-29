@@ -96,7 +96,7 @@ internal static class AttachmentOriginTests
 
         var expected = new Matrixf().Identity().Translate(point.Origin.X, point.Origin.Y, point.Origin.Z)
             .Mul(Matrix(pointTransform))
-            .Mul(Matrix(AttachmentTransform.ForItem(item, "placed").Mirrored(point.Mirror)))
+            .Mul(Matrix(AttachmentTransform.ForItem(new ItemStack(item), "placed").Mirrored(point.Mirror)))
             .Translate(-0.09f, -0.03f, -0.19f).Values;
         var worn = new Matrixf().Identity()
             .Translate((float)wrapper.From[0] / 16, (float)wrapper.From[1] / 16, (float)wrapper.From[2] / 16)

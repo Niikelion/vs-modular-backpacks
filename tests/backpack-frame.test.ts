@@ -5,7 +5,8 @@ import { openWorld, type VsWorld } from "vsmcp-server/testkit";
 import { MOD_PATHS, DATA_PATH, attach, attachedAt, cargoSlots, holdOnly, pickUp, placeBag, shiftUseAt, itemsIn } from "./support/bag.js";
 
 const MOD = "immersivemodularbackpacks";
-const PACKS: Record<string, number> = { reed: 3, linen: 4, fur: 4, leather: 5, sturdy: 6, crate: 6, firewood: 4 };
+const PACKS: Record<string, number> = { reed: 3, linen: 4, fur: 4, leather: 5, sturdy: 6, crate: 10, firewood: 4 };
+const LARGE_PACKS: Record<string, number> = { reed: 8, linen: 10, leather: 12, sturdy: 15, crate: 22 };
 
 let world: VsWorld;
 before(async () => {
@@ -71,6 +72,12 @@ describe("backpack frame", () => {
     ["pack-leather", "LTL,LLL", { L: ["leather-normal-plain", 1], T: ["flaxtwine", 1] }],
     ["pack-sturdy", "LNL,LLL", { L: ["leather-sturdy-plain", 1], N: ["linen-normal-down", 1] }],
     ["pack-crate", "PNP,PPP", { P: ["plank-oak", 2], N: ["metalnailsandstrips-copper", 1] }],
+    ["largepack-reed", "XBX,X_X,XBX", { X: ["cattailtops", 4], B: ["rope", 1] }],
+    ["largepack-linen", "XBX,X_X,XBX", { X: ["linen-normal-down", 1], B: ["flaxtwine", 2] }],
+    ["largepack-leather", "XBX,X_X,XBX", { X: ["leather-normal-plain", 2], B: ["flaxtwine", 1] }],
+    ["largepack-sturdy", "XBX,X_X,XBX", { X: ["leather-sturdy-plain", 2], B: ["linen-normal-down", 1] }],
+    ["largepack-crate", "XBX,X_X,XBX", { X: ["plank-oak", 4], B: ["metalnailsandstrips-copper", 1] }],
+    ["widepouch", "LLL,T_T,LLL", { L: ["leather-sturdy-plain", 1], T: ["linen-normal-down", 1] }],
     ["pack-firewood", "RR", { R: ["rope", 1] }],
   ] as [string, string, Record<string, [string, number]>][])
     test(`${output} crafts from ${Object.values(items).map(([code]) => code).join(", ")}`, () => crafts(output, grid, items));
@@ -83,12 +90,48 @@ describe("backpack frame", () => {
     });
   }
 
+  for (const [type, slots] of Object.entries(LARGE_PACKS)) {
+    test(`largepack-${type} takes two shelves and adds ${slots} slots`, async () => {
+      const pos = await placeFrame();
+      await attach(world, pos, "lower_span", `${MOD}:largepack-${type}`, { at: "lower_pack" });
+      await world.waitFor("cargo to grow", async () => (await cargoSlots(world, pos)) === slots);
+    });
+  }
+
+  test("a large pack takes the upper two shelves when the lowest is taken, and blocks both", async () => {
+    const pos = await placeFrame();
+    await attach(world, pos, "lower_pack", `${MOD}:pack-reed`);
+    await attach(world, pos, "upper_span", `${MOD}:largepack-crate`, { at: "middle_pack" });
+    await holdOnly(world, `${MOD}:pack-reed`);
+    await shiftUseAt(world, pos, "upper_pack");
+    await world.waitFor("the large pack to come off", async () => (await attachedAt(world, pos, "upper_span")) === null);
+    assert.equal(await attachedAt(world, pos, "upper_pack"), null);
+  });
+
+  for (const [bag, block, left, right] of [
+    ["game:backpack-normal", "backpack-placed-normal", "front_left_pouch", "front_right_pouch"],
+    ["game:backpack-sturdy", "backpack-placed-sturdy", "lower_front_left", "lower_front_right"],
+  ])
+    test(`the wide sturdy pouch spans both front points of ${bag}`, async () => {
+      const pos = await placeBag(world, bag, block);
+      const before = await cargoSlots(world, pos);
+      await attach(world, pos, "front_span", `${MOD}:widepouch`, { at: right });
+      await world.waitFor("cargo to grow", async () => (await cargoSlots(world, pos)) === before + 12);
+      await holdOnly(world, `${MOD}:pouch-normal`);
+      await shiftUseAt(world, pos, left);
+      await world.waitFor("the wide pouch to come off", async () => (await attachedAt(world, pos, "front_span")) === null);
+    });
+
+  for (const code of ["game:lantern-large-up", "game:linensack", "game:miningbag", "game:miningbagsturdy"])
+    test(`a frame side takes ${code}`, async () => {
+      await attach(world, await placeFrame(), "left_pouch", code);
+    });
+
   test("every point takes its addon, and all of it survives pick-up", async () => {
     const pos = await placeFrame();
     const loadout: [string, string][] = [
       ["lower_pack", `${MOD}:pack-crate`], ["middle_pack", `${MOD}:pack-leather`], ["upper_pack", `${MOD}:pack-reed`],
-      ["left_pouch", `${MOD}:pouch-normal`], ["right_pouch", `${MOD}:pouch-sturdy`],
-      ["bottom_left", "game:linensack"], ["bottom_right", "game:miningbag"],
+      ["left_pouch", `${MOD}:pouch-normal`], ["right_pouch", "game:linensack"],
       ["left_strap", `${MOD}:toolstrap`], ["right_strap", `${MOD}:toolstrap`],
       ["bedroll", "game:bed-hay-head-north"],
     ];
@@ -114,6 +157,27 @@ describe("backpack frame", () => {
       await world.wait(8);
       assert.equal(await itemsIn(world, "backpack", `game:${code}`), fits ? 1 : 0, code);
     }
+  });
+
+  test("a pack crate holds one kind of item at a time", async () => {
+    await world.command("/clearinv");
+    await world.wait(8);
+    await world.give(`${MOD}:pack-crate`, 1);
+    await world.wait(8);
+    const put = async (from: { inv: string; slot: number }, slot: number, quantity?: number) => {
+      await world.act("move_item", { from, to: { inv: "backpack", slot }, quantity }).catch(() => {});
+      await world.wait(8);
+    };
+    // 0-3 are the bag slots, 4 onwards the crate's. Whatever is given merges into the crate when it fits.
+    await world.give("game:firewood", 2);
+    await world.wait(8);
+    await put({ inv: "hotbar", slot: await world.selectItem("firewood") }, 5);
+    await put({ inv: "backpack", slot: 5 }, 7, 1);
+    assert.equal(await itemsIn(world, "backpack", "game:firewood"), 2, "firewood in two slots");
+    await world.give("game:stick", 1);
+    await world.wait(8);
+    await put({ inv: "hotbar", slot: await world.selectItem("stick") }, 6);
+    assert.equal(await itemsIn(world, "backpack", "game:stick"), 0, "a stick beside firewood");
   });
 
   // One window per game run: the bridge sends no mouse-up event, which vanilla waits for before the next one.

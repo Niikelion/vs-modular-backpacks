@@ -40,13 +40,13 @@
 				{ "code": "lower_pack", "categories": [ "pack" ] },
 				{ "code": "middle_pack", "categories": [ "pack" ] },
 				{ "code": "upper_pack", "categories": [ "pack" ] },
-				{ "code": "left_pouch", "categories": [ "pouch" ], "tags": [ "left" ] },
-				{ "code": "right_pouch", "categories": [ "pouch" ], "mirror": [ "x" ], "tags": [ "right" ] },
-				{ "code": "bottom_left", "categories": [ "light", "sack" ], "tags": [ "left" ], "placed": { "translation": { "x": -0.1875, "y": 0.1875, "z": 0 } }, "worn": { "rotation": { "x": 0, "y": 0, "z": -10 }, "origin": { "x": 0, "y": 0.3, "z": 0 } } },
-				{ "code": "bottom_right", "categories": [ "light", "sack" ], "mirror": [ "x" ], "tags": [ "right" ], "placed": { "translation": { "x": 0.1875, "y": 0.1875, "z": 0 } }, "worn": { "rotation": { "x": 0, "y": 0, "z": 10 }, "origin": { "x": 0, "y": 0.3, "z": 0 } } },
+				{ "code": "left_pouch", "categories": [ "pouch", "light", "sack" ], "tags": [ "left", "hanging" ] },
+				{ "code": "right_pouch", "categories": [ "pouch", "light", "sack" ], "mirror": [ "x" ], "tags": [ "right", "hanging" ] },
 				{ "code": "left_strap", "categories": [ "toolstrap" ], "tags": [ "left" ] },
 				{ "code": "right_strap", "categories": [ "toolstrap" ], "mirror": [ "z" ], "tags": [ "right" ] },
-				{ "code": "bedroll", "categories": [ "bedroll", "toolstrap" ] }
+				{ "code": "bedroll", "categories": [ "bedroll", "toolstrap" ] },
+				{ "code": "lower_span", "virtual": true, "slots": [ "lower_pack", "middle_pack" ], "categories": [ "largepack" ] },
+				{ "code": "upper_span", "virtual": true, "slots": [ "middle_pack", "upper_pack" ], "categories": [ "largepack" ] }
 			]
 		},
 		"attachableToEntity": {

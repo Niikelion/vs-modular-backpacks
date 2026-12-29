@@ -11,7 +11,8 @@ import { test, before, after, describe } from "node:test";
 import { strict as assert } from "node:assert";
 import { openWorld, type Vec3, type VsWorld } from "vsmcp-server/testkit";
 import {
-  type BagPoint, MOD_PATHS, DATA_PATH, aimAt, attachedAt, cargoSlots, giveToHand, pointAt,
+  type BagPoint, MOD_PATHS, DATA_PATH, aimAt, attach, attachedAt, cargoSlots, giveToHand, inspectBlock, openCargo, placeBag as placeOn,
+  pointAt,
 } from "./support/bag.js";
 
 const BACKPACK = "game:backpack-normal";
@@ -131,5 +132,27 @@ describe("attaching addons to a placed backpack", () => {
     await world.waitFor("the member box to detach front_span", async () =>
       (await attachedAt(world, bagPos, "front_span")) === null,
     );
+  });
+
+  test("two crates on a frame each keep to their own kind of item", async () => {
+    const pos = await placeOn(world, "immersivemodularbackpacks:backpack-frame", "backpack-placed-frame");
+    for (const point of ["lower_pack", "upper_pack"]) await attach(world, pos, point, "immersivemodularbackpacks:pack-crate");
+    await world.command("/clearinv");
+    await world.wait(8);
+    const window = await openCargo(world, pos, "lower_pack");
+    // Slots 0-9 belong to the lower crate, 10-19 to the upper one.
+    for (const [code, slot, fits] of [
+      ["firewood", 0, true], ["stick", 1, false], ["stick", 10, true], ["firewood", 11, false], ["firewood", 1, true],
+    ] as const) {
+      await world.command("/clearinv");
+      await world.wait(8);
+      await world.give(`game:${code}`, 1);
+      await world.wait(8);
+      const from = { inv: "hotbar", slot: await world.selectItem(code) };
+      await world.act("move_item", { from, to: { inv: window, slot } }).catch(() => {});
+      await world.wait(15);
+      const stored = (await inspectBlock(world, pos)).container?.slots.find((s) => s.slot === slot)?.stack?.code ?? null;
+      assert.equal(stored, fits ? `game:${code}` : null, `${code} in slot ${slot}`);
+    }
   });
 });

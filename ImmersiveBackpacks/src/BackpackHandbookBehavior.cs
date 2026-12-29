@@ -79,9 +79,8 @@ public class BackpackHandbookBehavior : CollectibleBehavior, ICustomHandbookPage
 
         foreach (var coll in capi.World.Collectibles)
         {
-            var categories = AttachmentCategories.Of(coll);
             string baseCode = coll.Code?.FirstCodePart();
-            if (categories.Length == 0 || baseCode == null) continue;
+            if (baseCode == null || !AttachmentCategories.MayAttach(coll)) continue;
 
             var stacks = coll.GetHandBookStacks(capi);
             if (stacks == null || stacks.Count == 0)
@@ -89,7 +88,8 @@ public class BackpackHandbookBehavior : CollectibleBehavior, ICustomHandbookPage
 
             // A multi-category addon shows up under each of its categories. GroupsForBackpack later filters
             // these through the concrete backpack's actual attachment points.
-            foreach (string category in categories)
+            foreach (var stack in stacks)
+            foreach (string category in AttachmentCategories.Of(stack))
             {
                 string key = category + "/" + baseCode;
                 if (!groups.TryGetValue(key, out var group))
@@ -99,7 +99,7 @@ public class BackpackHandbookBehavior : CollectibleBehavior, ICustomHandbookPage
                     group = (category, name, new List<ItemStack>());
                     groups[key] = group;
                 }
-                group.stacks.AddRange(stacks);
+                group.stacks.Add(stack);
             }
         }
 

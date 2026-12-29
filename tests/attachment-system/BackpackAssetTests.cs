@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using ImmersiveModularBackpacks.Attachments;
 using Newtonsoft.Json.Linq;
+using Vintagestory.API.Common;
 
 internal static class BackpackAssetTests
 {
@@ -14,6 +16,7 @@ internal static class BackpackAssetTests
     {
         FrameLightsCanBeTurnedOff();
         EveryShapeHasEveryPoint();
+        SacksHaveAHangingShape();
 
         const string configPath = "/attributes/immersiveBackpackByType";
         var patches = JArray.Parse(File.ReadAllText(
@@ -68,6 +71,24 @@ internal static class BackpackAssetTests
                 && (string)p["condition"]["when"] == "immersivebackpacksLightSlots"
                 && (string)p["condition"]["isValue"] == "false"),
             "The frame's light patches must only run when light slots are disabled.");
+    }
+
+    private static void SacksHaveAHangingShape()
+    {
+        var points = FramePoints().Where(p => p["categories"].Values<string>().Contains("sack")).ToArray();
+        Assert(points.Length == 2 && points.All(p => p["tags"].Values<string>().Contains("hanging")),
+            "The frame's sack points must ask for the hanging shape.");
+
+        foreach (var patch in Asset("ImmersiveBackpacks/assets/immersivemodularbackpacks/patches/attachable-items.json")
+                     .Where(p => p["value"]["attachedShapeByPointTag"] != null))
+        {
+            var item = new ItemStack(new Item { Code = new("game:sack"), Attributes = new(new JObject { ["immersiveBackpackAttachment"] = patch["value"] }) });
+            string hanging = AttachmentMesh.AttachedShapeComposite(item, ["left", "hanging"])?.Base.ToString();
+            Assert(hanging != null && File.Exists(Path.Combine(root, "ImmersiveBackpacks/assets",
+                    hanging.Replace(":", "/shapes/") + ".json")), $"Missing hanging shape {hanging}.");
+            Assert(AttachmentMesh.AttachedShapeComposite(item, ["left"]) == null
+                && AttachmentMesh.AttachedShapeComposite(item) == null, "Other points must show the sack's own model.");
+        }
     }
 
     // A worn shape without a marker silently hides whatever is attached there.

@@ -21,6 +21,7 @@ internal static class SaveCompatibilityTests
         CurrentHeldBagLoadsLegacyState();
         CurrentBlockEntityLoadsLegacyState();
         PlacedItemWornPlacedRoundTrip();
+        UnknownStackAttributesSurvivePlacing();
         EmptyHeldBagCanReceiveProjectedCargo();
     }
 
@@ -99,6 +100,39 @@ internal static class SaveCompatibilityTests
         var reloaded = context.NewBlockEntity();
         reloaded.FromTreeAttributes(TreeAttribute.CreateFromBytes(savedAgain.ToBytes()), context.World);
         AssertBlockEntityState(reloaded);
+    }
+
+    private static void UnknownStackAttributesSurvivePlacing()
+    {
+        const string hideFlag = "immersiveBackpacksHideAttachmentWhileSelected";
+        var context = TestContext.Create();
+        var stack = new ItemStack(context.Bag) { Attributes = Load("pre-2.0-held-backpack.tree.b64") };
+        stack.Attributes.SetString("nametagName", "Ore bag");
+        stack.Attributes.GetOrAddTreeAttribute("othermod").SetInt("dye", 3);
+        stack.Attributes.SetInt(hideFlag, 1);
+
+        var placed = context.NewBlockEntity();
+        placed.Api = context.Api;
+        placed.InitFromItemStack(stack, initializeInventory: false);
+        stack.Attributes.GetTreeAttribute("othermod").SetInt("dye", 9);
+
+        var saved = new TreeAttribute();
+        placed.ToTreeAttributes(saved);
+        var reloaded = context.NewBlockEntity();
+        reloaded.FromTreeAttributes(TreeAttribute.CreateFromBytes(saved.ToBytes()), context.World);
+        reloaded.AttachedItems[1] = null!;
+
+        var dropped = reloaded.CreateDropItemStack(context.World).Attributes;
+        Assert(dropped.GetString("nametagName") == "Ore bag" && dropped.GetTreeAttribute("othermod")?.GetInt("dye") == 3,
+            "Placing a bag must keep what other mods wrote on it.");
+        Assert(!dropped.HasAttribute(hideFlag), "The held-only hide flag must not be carried over.");
+        Assert(BackpackSaveData.GetStack(BackpackSaveData.GetAddons(dropped), "left") != null
+            && BackpackSaveData.GetStack(BackpackSaveData.GetAddons(dropped), "top") == null,
+            "The bag's own addons must win over the ones it was placed with.");
+
+        var legacy = context.NewBlockEntity();
+        legacy.FromTreeAttributes(Load("pre-2.0-placed-backpack.tree.b64"), context.World);
+        Assert(legacy.ForeignStackAttributes.Count == 0, "Bags placed before 2.0 have nothing extra to restore.");
     }
 
     private static void AssertBlockEntityState(BlockEntityImmersiveBackpack blockEntity)

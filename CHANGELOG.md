@@ -11,9 +11,22 @@
   `front_span` carries bedrolls across both lower-front points.
 - **Mirrored slot transforms.** Attachment points can mirror an addon's offset and rotation per local axis;
   right-side backpack points mirror the left ones.
-- **Backpack frame.** A bare carrying frame with three pack shelves, two pouch points, two tool strap points, two
-  hanging points and a bedroll point. Comes with seven packs: reed, linen, fur, leather, sturdy leather, crate and
+- **Backpack frame.** A bare carrying frame with three pack shelves, two side points for a pouch, lantern or sack,
+  two tool strap points and a bedroll point. Comes with seven packs: reed, linen, fur, leather, sturdy leather, crate and
   a bundle that takes firewood and is just its ropes while empty.
+- **Large packs.** Reed, linen, leather, sturdy leather and crate packs that take two of the frame's shelves and hold
+  8 to 22 slots.
+- **Pack crates hold one kind of item at a time.** The first item put in decides which, for 10 slots in the small one and
+  22 in the large one.
+- **Wide sturdy pouch.** Twelve slots across both lower front points of either backpack, for the price of
+  two sturdy pouches.
+- **Sacks on the frame hang by a rope.** Any addon can now use another model on points with a given tag, through
+  `immersiveBackpackAttachment.attachedShapeByPointTag`.
+- **Attribute Rendering Library support.** Attached items show their own variant's model and textures, worn bags
+  included. Attachment settings can differ per variant too, written the library's way under `ARL_attributes`. An item
+  still needs an attachment category to fit a bag.
+- **Breaking, for the same mods:** attachment settings are read per item stack, so the methods that read them take an
+  `ItemStack` instead of a collectible. `AttachmentAttributes.AddSource` lets a mod supply its own.
 - **New models** for the backpacks, pouches and tool strap, plus the backpack frame and its packs, by Marc_IceBlade.
 - **The tool roll is back.** It carries two hand tools, hung from their handles, wherever a tool strap fits. Recipe
   and tool categories are based on Dibbli's Modular/Immersive Backpack Fixes.
@@ -35,6 +48,8 @@
 - **Fixed:** round shields on a worn bag showed bismuth bronze with Combat Overhaul installed, whatever they were made
   of.
 - **Fixed:** an addon with its own transform origin sat in the wrong place on a placed bag.
+- **Fixed:** placing a bag and picking it up again dropped its name, dye and anything else other mods had stored on it.
+  By mcdnl90.
 
 ## 1.8.0
 

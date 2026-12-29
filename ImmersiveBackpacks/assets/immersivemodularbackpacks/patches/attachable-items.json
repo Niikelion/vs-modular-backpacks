@@ -2,7 +2,10 @@
 	{
 		"op": "add",
 		"path": "/attributes/immersiveBackpackAttachment",
-		"value": { "category": "sack" },
+		"value": {
+			"category": "sack",
+			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/linensack-hanging" } }
+		},
 		"file": "game:itemtypes/wearable/bag/linensack.json"
 	},
 	{
@@ -26,7 +29,10 @@
 	{
 		"op": "add",
 		"path": "/attributes/immersiveBackpackAttachment",
-		"value": { "category": "sack" },
+		"value": {
+			"category": "sack",
+			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/miningbagsturdy-hanging" } }
+		},
 		"file": "game:itemtypes/wearable/bag/miningbagsturdy.json"
 	},
 	{

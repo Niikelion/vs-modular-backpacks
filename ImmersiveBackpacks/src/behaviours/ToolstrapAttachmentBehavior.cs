@@ -60,12 +60,12 @@ public class ToolstrapAttachmentBehavior(CollectibleObject collObj) : Collectibl
             if (declared is not { Exists: true }) return [];
 
             // Shared sizing applied to each tool slot in both render contexts.
-            var toolTf = AttachmentTransform.FromModelTransform(
-                coll.Attributes?["immersiveBackpackAttachment"]["toolTransform"]);
-            var transformsByTag = coll.Attributes?["immersiveBackpackAttachment"]["toolTransformByPointTag"];
+            var config = AttachmentAttributes.Read(Stack, "immersiveBackpackAttachment");
+            var toolTf = AttachmentTransform.FromModelTransform(config["toolTransform"]);
+            var transformsByTag = config["toolTransformByPointTag"];
             foreach (string tag in parentPointTags)
                 toolTf = toolTf.CombinedWith(
-                    AttachmentTransform.FromModelTransform(transformsByTag?[tag]));
+                    AttachmentTransform.FromModelTransform(transformsByTag[tag]));
 
             var list = new List<IAttachmentPoint>();
             foreach (var slot in SlotDataLoader.Load(world.Api, coll, declared,

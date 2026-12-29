@@ -1,8 +1,10 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
 
@@ -19,7 +21,7 @@ public static class AttachmentMesh
     /// lantern's metal/lining/glass) go through <see cref="IContainedMeshSource"/> so the attached variant
     /// renders, rather than <c>TesselateBlock</c> which always uses the block's default material.
     /// </summary>
-    public static MeshData? Tessellate(ICoreClientAPI capi, ItemStack stack)
+    public static MeshData? Tessellate(ICoreClientAPI capi, ItemStack stack, IReadOnlyList<string>? pointTags = null)
     {
         if (stack.Collectible == null) return null;
         int itemAtlas = capi.ItemTextureAtlas.AtlasTextures[0].TextureId;
@@ -27,10 +29,22 @@ public static class AttachmentMesh
 
         // An addon may declare a separate, usually smaller, shape for while it's attached (the hay bed shows as
         // a rolled bedroll, not a whole bed).
-        var attached = ResolveAttachedShape(capi, stack.Collectible);
+        var attached = ResolveAttachedShape(capi, stack, pointTags);
+        var ownTextures = attached == null ? null : AttachmentStackTextures.For(stack);
         if (attached != null && stack.Item != null)
         {
-            capi.Tesselator.TesselateShape(stack.Item, attached, out var customMesh);
+            MeshData customMesh;
+            if (ownTextures!.Count == 0 && attached.Textures?.Keys.All(stack.Item.Textures.ContainsKey) != false)
+                capi.Tesselator.TesselateShape(stack.Item, attached, out customMesh);
+            else
+            {
+                // The shape brings textures the item doesn't have; the item's own still win, and the stack's over those.
+                attached.Textures ??= new();
+                foreach (var tex in stack.Item.Textures) attached.Textures[tex.Key] = tex.Value.Base;
+                foreach (var (code, path) in ownTextures) attached.Textures[code] = path;
+                capi.Tesselator.TesselateShape(stack.Item.Code.ToString(), attached, out customMesh,
+                    new ContainedTextureSource(capi, capi.ItemTextureAtlas, attached.Textures, stack.Item.Code.ToString()));
+            }
             return TagAtlas(customMesh, itemAtlas);
         }
 
@@ -41,9 +55,15 @@ public static class AttachmentMesh
             // per-variant textures. ShapeTextureSource looks in its own dict first and falls back to the shape's,
             // so seeding it with the block's textures covers both. It inserts whatever it finds into the block atlas.
             var texSource = new ShapeTextureSource(capi, attached,
-                AttachedShapeComposite(stack.Collectible)?.Base?.ToString() ?? stack.Collectible.Code.ToString());
+                AttachedShapeComposite(stack, pointTags)?.Base?.ToString() ?? stack.Collectible.Code.ToString());
             if (stack.Block?.Textures != null)
                 foreach (var tex in stack.Block.Textures) texSource.textures[tex.Key] = tex.Value;
+            foreach (var (code, path) in ownTextures!)
+            {
+                var texture = new CompositeTexture(path);
+                texture.Bake(capi.Assets);
+                texSource.textures[code] = texture;
+            }
             if (stack.Block == null) return null;
             capi.Tesselator.TesselateShape(stack.Block.Code.ToString(), attached, out var customMesh, texSource);
             return TagAtlas(customMesh, blockAtlas);
@@ -96,18 +116,29 @@ public static class AttachmentMesh
     /// The CompositeShape an addon renders with while attached to a bag, read from its
     /// <c>immersiveBackpackAttachment.attachedShape</c>, or null to fall back to the collectible's own
     /// display shape. Lets an addon look smaller/different when attached than on the ground or in the GUI.
+    /// <c>attachedShapeByPointTag</c> replaces it on points carrying that tag, in the order of the point's tags.
     /// </summary>
-    public static CompositeShape? AttachedShapeComposite(CollectibleObject? collectible)
+    public static CompositeShape? AttachedShapeComposite(ItemStack? stack, IReadOnlyList<string>? pointTags = null)
+        => stack?.Collectible == null
+            ? null
+            : AttachedShapeComposite(AttachmentAttributes.Read(stack, "immersiveBackpackAttachment"),
+                stack.Collectible.Code.Domain, pointTags);
+
+    internal static CompositeShape? AttachedShapeComposite(JsonObject? config, string domain,
+        IReadOnlyList<string>? pointTags = null)
     {
-        if (collectible?.Attributes?["immersiveBackpackAttachment"]["attachedShape"] is not { Exists: true } attr)
-            return null;
-        var cs = attr.AsObject<CompositeShape>(null, collectible.Code.Domain);
+        if (config is not { Exists: true }) return null;
+        var byTag = config["attachedShapeByPointTag"];
+        var attr = pointTags?.Select(tag => byTag[tag]).FirstOrDefault(shape => shape.Exists) ?? config["attachedShape"];
+        if (!attr.Exists) return null;
+        var cs = attr.AsObject<CompositeShape>(null, domain);
         return string.IsNullOrEmpty(cs?.Base?.Path) ? null : cs;
     }
 
-    private static Shape? ResolveAttachedShape(ICoreClientAPI capi, CollectibleObject collectible)
+    private static Shape? ResolveAttachedShape(ICoreClientAPI capi, ItemStack stack,
+        IReadOnlyList<string>? pointTags)
     {
-        var cs = AttachedShapeComposite(collectible);
+        var cs = AttachedShapeComposite(stack, pointTags);
         if (cs == null) return null;
         var loc = cs.Base.CopyWithPathPrefixAndAppendixOnce("shapes/", ".json");
         return Shape.TryGet(capi, loc.ToString());
@@ -262,9 +293,9 @@ public static class AttachmentMesh
     /// = (8,0,8) in 16-unit space — so an addon sits horizontally centred with its base on the point. An addon
     /// authored around a different origin overrides it via <c>immersiveBackpackAttachment.origin</c> (block-space).
     /// </summary>
-    public static Vec3f ModelOrigin(CollectibleObject? collectible)
+    public static Vec3f ModelOrigin(ItemStack? stack)
     {
-        float[]? arr = collectible?.Attributes?["immersiveBackpackAttachment"]["origin"].AsArray<float>();
+        float[]? arr = AttachmentAttributes.Read(stack, "immersiveBackpackAttachment")["origin"].AsArray<float>();
         return arr is { Length: >= 3 } ? new(arr[0], arr[1], arr[2]) : new Vec3f(0.5f, 0f, 0.5f);
     }
 }

@@ -44,9 +44,9 @@ public class AttachmentTransform
     public static AttachmentTransform FromRotation(float[] rotation)
         => new() { Rotation = rotation is { Length: >= 3 } ? rotation : [0f, 0f, 0f] };
 
-    /// <summary>Reads a per-item transform override from a collectible's immersiveBackpackAttachment.{key}.</summary>
-    public static AttachmentTransform FromItem(CollectibleObject? collectible, string key)
-        => FromModelTransform(collectible?.Attributes?["immersiveBackpackAttachment"][key]);
+    /// <summary>Reads a stack's transform override from its immersiveBackpackAttachment.{key}.</summary>
+    public static AttachmentTransform FromItem(ItemStack? stack, string key)
+        => FromModelTransform(AttachmentAttributes.Read(stack, "immersiveBackpackAttachment")[key]);
 
     /// <summary>The top-level attribute holding the shared per-item transform. See <see cref="Attached"/>.</summary>
     public const string AttachedTransformKey = "immersiveAttachedTransform";
@@ -64,14 +64,13 @@ public class AttachmentTransform
     /// The old nested key is still read when the top-level key is absent, but it uses the same ModelTransform
     /// format as every other transform.
     /// </summary>
-    public static AttachmentTransform Attached(CollectibleObject? collectible)
+    public static AttachmentTransform Attached(ItemStack? stack)
     {
-        var attributes = collectible?.Attributes;
-        var declared = attributes?[AttachedTransformKey];
+        var declared = AttachmentAttributes.Read(stack, AttachedTransformKey);
 
         return declared is { Exists: true }
             ? FromModelTransform(declared)
-            : FromModelTransform(attributes?["immersiveBackpackAttachment"]["attachedTransform"]);
+            : FromItem(stack, "attachedTransform");
     }
 
     /// <summary>
@@ -124,8 +123,8 @@ public class AttachmentTransform
     /// (<paramref name="contextKey"/> = "placed" or "worn") combined with the shared transform
     /// that applies in every context.
     /// </summary>
-    public static AttachmentTransform ForItem(CollectibleObject? collectible, string contextKey)
-        => FromItem(collectible, contextKey).CombinedWith(Attached(collectible));
+    public static AttachmentTransform ForItem(ItemStack? stack, string contextKey)
+        => FromItem(stack, contextKey).CombinedWith(Attached(stack));
 
     /// <summary>Affine composition of this parent transform with <paramref name="other"/> in local space.
     /// The other transform is applied first, followed by this one.</summary>

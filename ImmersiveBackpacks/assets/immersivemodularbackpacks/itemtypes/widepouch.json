@@ -1,0 +1,48 @@
+{
+	"code": "widepouch",
+	"class": "Item",
+	"maxstacksize": 1,
+	"storageFlags": 3,
+	"creativeinventory": {
+		"general": [ "*" ]
+	},
+	"shape": { "base": "immersivemodularbackpacks:item/bag/widepouch" },
+	"behaviors": [
+		{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.15, "y1": 0, "z1": 0.15, "x2": 0.85, "y2": 0.57, "z2": 0.85 } } },
+		{ "name": "HeldBag" },
+		{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:pouch-contents" } }
+	],
+	"guiTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": -25, "y": 23, "z": 180 },
+		"origin": { "x": 0.5, "y": 0.1, "z": 0.5 },
+		"scale": 4.4,
+		"rotate": true
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.7, "y": -0.4, "z": -0.6 },
+		"rotation": { "x": -4, "y": 47, "z": -17 },
+		"scale": 1.1
+	},
+	"groundTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
+		"scale": 8
+	},
+	"attributes": {
+		"handbook": {
+			"extraSections": [
+				{ "title": "immersivemodularbackpacks:handbook-addon-title", "text": "immersivemodularbackpacks:handbook-addon-widepouch-text" }
+			]
+		},
+		"backpack": { "quantitySlots": 12 },
+		"groundStorageTransform": { "origin": { "x": 0.5, "y": 0, "z": 0.5 }, "scale": 2.7 },
+		"immersiveBackpackAttachment": {
+			"category": "widepouch"
+		},
+		"immersiveAttachedTransform": {
+			"translation": { "x": 0, "y": 0, "z": -0.05 },
+			"scale": 1.35
+		}
+	}
+}
