@@ -1,6 +1,0 @@
-[
-	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "game:itemtypes/resource/firewood.json" },
-	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "game:itemtypes/resource/firewood-aged.json" },
-	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "fseasonedfirewood:itemtypes/resource/firewood-seasoned.json", "dependsOn": [ { "modid": "fseasonedfirewood" } ] },
-	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "fseasonedfirewood:itemtypes/resource/firewood-prepared.json", "dependsOn": [ { "modid": "fseasonedfirewood" } ] }
-]
