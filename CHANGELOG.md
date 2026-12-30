@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- **Bundles take more than firewood.** Sticks, cloth, bones, or tool handles from Toolsmith and Armory fit too, one kind
+  at a time, and the bundle looks like what is in it. Cloth of different colours can share a bundle.
+- **Bundles have six slots** instead of four. Existing ones grow too, and cargo behind an attached one stays where it was.
+- **For add-on mods:** `ImmersiveSingleItemBag` can mix items that share a tag, and `ImmersiveEmptyBagShape` can show a
+  model per kind of content.
+
 ## 2.0.1
 
 - **Fixed:** a backpack or frame with Attribute Rendering Library variants showed its default textures while placed or

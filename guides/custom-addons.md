@@ -83,8 +83,8 @@ Two behaviours from this mod work on any item with slots:
 
 | Behaviour | What it does |
 |---|---|
-| `ImmersiveSingleItemBag` | Replaces `HeldBag`. All slots hold the same item, like a crate. |
-| `ImmersiveEmptyBagShape` | Shows another model while the item is empty: `"properties": { "shape": { "base": "mymod:item/empty" } }`. List it before `GroundStoredHeldBag`. |
+| `ImmersiveSingleItemBag` | Replaces `HeldBag`. All slots hold the same item, like a crate. From 2.1, with `"mixWithinTag": true` they hold any items that share one of its `tags`, like a bundle. |
+| `ImmersiveEmptyBagShape` | Shows another model while the item is empty: `"properties": { "shape": { "base": "mymod:item/empty" } }`. From 2.1, `shapesByTag` adds a model per tag of the first item inside. List it before `GroundStoredHeldBag`. |
 
 [`pack.json`](../ImmersiveBackpacks/assets/immersivemodularbackpacks/itemtypes/pack.json) uses both.
 

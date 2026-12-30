@@ -5,7 +5,7 @@ import { openWorld, type VsWorld } from "vsmcp-server/testkit";
 import { MOD_PATHS, DATA_PATH, attach, attachedAt, cargoSlots, holdOnly, pickUp, placeBag, shiftUseAt, itemsIn } from "./support/bag.js";
 
 const MOD = "immersivemodularbackpacks";
-const PACKS: Record<string, number> = { reed: 3, linen: 4, fur: 4, leather: 5, sturdy: 6, crate: 10, firewood: 4 };
+const PACKS: Record<string, number> = { reed: 3, linen: 4, fur: 4, leather: 5, sturdy: 6, crate: 10, firewood: 6 };
 const LARGE_PACKS: Record<string, number> = { reed: 8, linen: 10, leather: 12, sturdy: 15, crate: 22 };
 
 let world: VsWorld;
@@ -144,18 +144,35 @@ describe("backpack frame", () => {
     await world.expectItem("backpack-frame");
   });
 
-  test("the bundle takes firewood and nothing else", async () => {
-    for (const [code, fits] of [["firewood", true], ["agedfirewood", true], ["stick", false]] as const) {
+  test("the bundle takes one kind of goods at a time", async () => {
+    const put = async (code: string, slot: number) => {
+      await world.give(`game:${code}`, 1);
+      await world.wait(8);
+      const { slots } = await world.act<any>("get_inventory", { inv: "hotbar" });
+      const from = slots.find((s: any) => s.code === `game:${code}`)?.slot;
+      if (from === undefined) return; // it merged into the bundle by itself
+      await world.act("move_item", { from: { inv: "hotbar", slot: from }, to: { inv: "backpack", slot } }).catch(() => {});
+      await world.wait(8);
+    };
+    // 0-3 are the bag slots, 4-9 the bundle's.
+    for (const [first, sameKind, other] of [
+      ["firewood", "agedfirewood", "stick"], ["stick", null, "firewood"],
+      ["cloth-red", "cloth-plain", "bone"], ["bone", "bone-tiny", "cloth-red"],
+    ] as const) {
       await world.command("/clearinv");
       await world.wait(8);
       await world.give(`${MOD}:pack-firewood`, 1);
       await world.wait(8);
-      await world.give(`game:${code}`, 1);
-      await world.wait(8);
-      const slot = await world.selectItem(code);
-      await world.act("move_item", { from: { inv: "hotbar", slot }, to: { inv: "backpack", slot: 4 } }).catch(() => {});
-      await world.wait(8);
-      assert.equal(await itemsIn(world, "backpack", `game:${code}`), fits ? 1 : 0, code);
+      await put("flaxfibers", 4);
+      assert.equal(await itemsIn(world, "backpack", "game:flaxfibers"), 0, "flax fibers");
+      await put(first, 9);
+      assert.equal(await itemsIn(world, "backpack", `game:${first}`), 1, first);
+      await put(other, 5);
+      assert.equal(await itemsIn(world, "backpack", `game:${other}`), 0, `${other} beside ${first}`);
+      if (!sameKind) continue;
+      await put(sameKind, 6);
+      assert.ok(await itemsIn(world, "backpack", `game:${sameKind}`) > 0, `${sameKind} beside ${first}`);
+      assert.equal(await itemsIn(world, "backpack", "game:"), 2);
     }
   });
 
@@ -219,6 +236,14 @@ describe("backpack frame", () => {
     await move({ inv: window, slot: 3 }, { inv: "hotbar", slot: 8 });
     assert.equal(await itemsIn(world, window, "game:firewood"), 0);
     assert.equal((await world.slot("hotbar", 8))?.quantity, 6);
+
+    // Emptied, it takes another kind, and only that one.
+    await world.give("game:cloth-red", 2);
+    await world.wait(8);
+    await move({ inv: "hotbar", slot: (await world.selectItem("cloth-red")) as number }, { inv: window, slot: 5 });
+    assert.equal((await world.slot(window, 5))?.quantity, 2);
+    await move({ inv: "hotbar", slot: 8 }, { inv: window, slot: 0 }).catch(() => {});
+    assert.equal(await itemsIn(world, window, "game:firewood"), 0);
   });
 
   test("a pack point refuses a pouch", async () => {

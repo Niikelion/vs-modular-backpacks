@@ -14,9 +14,13 @@ internal static class SingleItemBagTests
 
     public static void Run()
     {
+        TestTagRegistry.Install();
         PlacedCratesKeepToThemselves();
         WornCratesKeepToThemselves();
         CrateOnItsOwn();
+        BundlesMixWithinOneKind();
+        OldBundlesGrow();
+        CargoBehindAGrownAddonStaysPut();
         Console.WriteLine("Single-item crate checks passed.");
     }
 
@@ -68,6 +72,105 @@ internal static class SingleItemBagTests
         bag.Store(stack, (ItemSlotBagContent)inv[0]);
         var reloaded = bag.GetOrCreateSlots(stack, inv, 0, world);
         Assert(reloaded.Count == 2 && reloaded[0].Itemstack?.Collectible == stone, "A crate must keep its cargo.");
+    }
+
+    private static void BundlesMixWithinOneKind()
+    {
+        Item red = Tagged(511, "cloth-red", "cloth"), blue = Tagged(512, "cloth-blue", "cloth"), bone = Tagged(513, "bone", "bones");
+        var specs = BackpackSlotLayout.Build(null, 1, [new ItemStack(Bundle())]);
+        foreach (var inv in new[]
+        {
+            new InventoryGeneric(specs.Length, "bundle-1", null, (id, self) => BackpackSlotLayout.CreateDialogSlot(self, specs[id])),
+            new InventoryGeneric(specs.Length, "bundle-1", null, (id, self) => BackpackSlotLayout.CreateBagSlot(self, 0, id, specs[id]))
+        })
+        {
+            Assert(Fits(inv[1], red) && Fits(inv[1], bone) && !Fits(inv[1], stone), "An empty bundle takes its kinds only.");
+            inv[2].Itemstack = new ItemStack(red);
+            Assert(Fits(inv[1], blue) && !Fits(inv[1], bone), "A bundle mixes within one kind only.");
+            Assert(inv[2].CanHold(new DummySlot(new ItemStack(bone))), "Its only stack can be swapped for another kind.");
+        }
+    }
+
+    private static void OldBundlesGrow()
+    {
+        var stack = new ItemStack(Bundle());
+        BackpackSaveData.SetHeldSlots(stack.Attributes, Saved("slot-", 2, (1, stone)));
+        var bag = stack.Collectible.GetCollectibleInterface<IHeldBag>();
+        var slots = bag.GetOrCreateSlots(stack, new InventoryGeneric(4, "old-1", null), 0, WorldOf(stone));
+        Assert(slots.Count == 4 && slots.TrueForAll(s => s != null), "An old bundle must grow to the new size.");
+        Assert(slots[0].Empty && slots[1].Itemstack?.Collectible == stone, "Its cargo must stay in place.");
+    }
+
+    // One slot of the bag's own, a bundle grown from two slots to four, then a crate of two.
+    private static void CargoBehindAGrownAddonStaysPut()
+    {
+        ItemStack?[] addons = [new(Bundle()), null, new(Crate())];
+        (int, Item)[] old = [(0, ore), (2, stone), (3, ore), (4, stone)];
+        var held = new TreeAttribute();
+        BackpackSaveData.SetHeldSlots(held, Saved("slot-", 5, old));
+        var placed = new TreeAttribute();
+        placed["inventory"] = Inventory(5, Saved("", 5, old));
+
+        for (int pass = 0; pass < 2; pass++) // the second one must change nothing
+        {
+            CargoMigration.Held(held, 1, addons);
+            CargoMigration.Placed(placed, 1, addons);
+            var inventory = placed.GetTreeAttribute("inventory");
+            Assert(BackpackSaveData.GetHeldSlots(held)!.Count == 7 && inventory.GetInt("qslots") == 7, "The saved size must grow.");
+            CheckMoved(BackpackSaveData.GetHeldSlots(held)!, "slot-");
+            CheckMoved(inventory.GetTreeAttribute("slots"), "");
+        }
+
+        var unknown = new TreeAttribute();
+        BackpackSaveData.SetHeldSlots(unknown, Saved("slot-", 3, (2, stone)));
+        CargoMigration.Held(unknown, 1, addons);
+        Assert(BackpackSaveData.GetHeldSlots(unknown)!.Count == 3, "A save of another size must be left alone.");
+    }
+
+    private static void CheckMoved(ITreeAttribute slots, string prefix)
+    {
+        for (int i = 0; i < 7; i++)
+        {
+            int expected = i switch { 0 or 5 => ore.Id, 2 or 6 => stone.Id, _ => 0 };
+            Assert((slots.GetItemstack(prefix + i)?.Id ?? 0) == expected, $"Cargo ended up in the wrong slot ({prefix}{i}).");
+        }
+    }
+
+    private static TreeAttribute Saved(string prefix, int count, params (int slot, Item item)[] cargo)
+    {
+        var slots = new TreeAttribute();
+        for (int i = 0; i < count; i++) slots[prefix + i] = new ItemstackAttribute(null);
+        foreach (var (slot, item) in cargo) slots[prefix + slot] = new ItemstackAttribute(new ItemStack(item));
+        return slots;
+    }
+
+    private static TreeAttribute Inventory(int size, TreeAttribute slots)
+    {
+        var tree = new TreeAttribute();
+        tree.SetInt("qslots", size);
+        tree["slots"] = slots;
+        return tree;
+    }
+
+    private static IWorldAccessor WorldOf(Item item) => InterfaceProxy<IWorldAccessor>.Create((method, _)
+        => method.Name == "GetItem" ? item : InterfaceProxy<IWorldAccessor>.Default(method.ReturnType));
+
+    private static Item Tagged(int id, string code, string tag)
+    {
+        var item = Plain(id, code);
+        item.Tags = SingleItemBagBehavior.ReadTag(tag);
+        return item;
+    }
+
+    private static Item Bundle()
+    {
+        var item = Plain(510, "bundle");
+        item.Attributes = new JsonObject(JObject.Parse(
+            """{ "backpack": { "quantitySlots": 4, "previousQuantitySlots": 2 } }"""));
+        var behavior = new SingleItemBagBehavior(item);
+        behavior.Initialize(new JsonObject(JObject.Parse("""{ "tags": [ "cloth", "bones" ], "mixWithinTag": true }""")));
+        item.CollectibleBehaviors = [behavior];
+        return item;
     }
 
     private static bool Fits(ItemSlot slot, Item item)

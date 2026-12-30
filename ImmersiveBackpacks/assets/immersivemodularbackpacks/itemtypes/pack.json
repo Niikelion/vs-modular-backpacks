@@ -13,8 +13,19 @@
 	"behaviorsByType": {
 		"*-firewood": [
 			{ "name": "GroundStorable", "properties": { "layout": "SingleCenter", "collisionBox": { "x1": 0.22, "y1": 0, "z1": 0.22, "x2": 0.78, "y2": 0.32, "z2": 0.78 } } },
-			{ "name": "HeldBag", "properties": { "tags": [ "firewood" ] } },
-			{ "name": "ImmersiveEmptyBagShape", "properties": { "shape": { "base": "immersivemodularbackpacks:item/bag/pack-firewood-empty" } } },
+			{ "name": "ImmersiveSingleItemBag", "properties": {
+				"tags": [ "firewood", "bundle-sticks", "bundle-cloth", "bundle-bones", "bundle-handles" ],
+				"mixWithinTag": true
+			} },
+			{ "name": "ImmersiveEmptyBagShape", "properties": {
+				"shape": { "base": "immersivemodularbackpacks:item/bag/pack-firewood-empty" },
+				"shapesByTag": {
+					"bundle-sticks": { "base": "immersivemodularbackpacks:item/bag/bundle-sticks" },
+					"bundle-cloth": { "base": "immersivemodularbackpacks:item/bag/bundle-cloth" },
+					"bundle-bones": { "base": "immersivemodularbackpacks:item/bag/bundle-bones" },
+					"bundle-handles": { "base": "immersivemodularbackpacks:item/bag/bundle-handles" }
+				}
+			} },
 			{ "name": "GroundStoredHeldBag", "properties": { "dialogTitleLangCode": "immersivemodularbackpacks:pack-contents" } }
 		],
 		"*-crate": [
@@ -59,7 +70,7 @@
 			"*-leather": { "quantitySlots": 5 },
 			"*-sturdy": { "quantitySlots": 6 },
 			"*-crate": { "quantitySlots": 10, "slotBgColor": "#a67c52" },
-			"*-firewood": { "quantitySlots": 4, "slotBgColor": "#8a6a45" }
+			"*-firewood": { "quantitySlots": 6, "previousQuantitySlots": 4, "slotBgColor": "#8a6a45" }
 		},
 		"groundStorageTransform": { "origin": { "x": 0.5, "y": 0, "z": 0.5 }, "scale": 1.6 },
 		"immersiveBackpackAttachment": {

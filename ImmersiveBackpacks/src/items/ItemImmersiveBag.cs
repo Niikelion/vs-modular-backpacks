@@ -79,6 +79,7 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
     public List<ItemSlotBagContent> GetOrCreateSlots(ItemStack bagstack, InventoryBase parentinv,
         int bagIndex, IWorldAccessor world)
     {
+        MigrateCargo(bagstack);
         var specs = BuildLayout(bagstack);
         var slots = SlotsTree(bagstack, create: true);
 
@@ -103,6 +104,7 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
 
     public ItemStack[] GetContents(ItemStack bagstack, IWorldAccessor world)
     {
+        MigrateCargo(bagstack);
         var slots = SlotsTree(bagstack, create: false);
         if (slots == null) return null;
 
@@ -230,6 +232,7 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
     // the bag's own points, since a worn shape may lack some.
     internal IAttachment BagNodeFor(ItemStack stack, Shape markerShape = null, string context = "placed")
     {
+        MigrateCargo(stack);
         var ownPoints = Points();
         var pts = (markerShape == null
                 ? ownPoints
@@ -310,6 +313,10 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         int baseSlots = Attributes?["backpack"]["quantitySlots"].AsInt() ?? 0;
         return BackpackSlotLayout.Build(Attributes, baseSlots, ReadAddons(bagStack));
     }
+
+    /// <summary>Call before reading cargo by slot number.</summary>
+    internal void MigrateCargo(ItemStack bagStack)
+        => CargoMigration.Held(bagStack.Attributes, Attributes?["backpack"]["quantitySlots"].AsInt() ?? 0, ReadAddons(bagStack));
 
     private JsonObject PointConfig => Attributes?["immersiveBackpack"]["attachmentPoints"];
 

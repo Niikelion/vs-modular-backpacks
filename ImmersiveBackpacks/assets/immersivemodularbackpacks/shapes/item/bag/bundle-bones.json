@@ -1,0 +1,5428 @@
+{
+	"editor": {
+		"allAngles": false
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {
+		"bone": "game:block/creature/bone",
+		"ropeold": "game:item/resource/ropeold"
+	},
+	"elements": [
+		{
+			"name": "rope2",
+			"from": [
+				9.5,
+				0.0,
+				6.0
+			],
+			"to": [
+				10.3,
+				2.9,
+				10.0
+			],
+			"rotationOrigin": [
+				9.5,
+				0.0,
+				6.0
+			],
+			"faces": {
+				"north": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.5,
+						2.9
+					]
+				},
+				"east": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						4.0,
+						2.9
+					]
+				},
+				"south": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.5,
+						2.9
+					]
+				},
+				"west": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						4.0,
+						2.9
+					]
+				},
+				"up": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.5,
+						4.0
+					]
+				},
+				"down": {
+					"texture": "#ropeold",
+					"uv": [
+						0.0,
+						0.0,
+						0.5,
+						4.0
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "rope1",
+					"from": [
+						-3.4,
+						0.0,
+						0.0
+					],
+					"to": [
+						-2.6,
+						2.9,
+						4.0
+					],
+					"rotationOrigin": [
+						-3.4,
+						0.0,
+						0.0
+					],
+					"faces": {
+						"north": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								2.9
+							]
+						},
+						"east": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								4.0,
+								2.9
+							]
+						},
+						"south": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								2.9
+							]
+						},
+						"west": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								4.0,
+								2.9
+							]
+						},
+						"up": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								4.0
+							]
+						},
+						"down": {
+							"texture": "#ropeold",
+							"uv": [
+								0.0,
+								0.0,
+								0.5,
+								4.0
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone00",
+			"from": [
+				5.958,
+				0.452,
+				7.0
+			],
+			"to": [
+				10.958,
+				1.012,
+				7.56
+			],
+			"rotationOrigin": [
+				8.458,
+				0.732,
+				7.28
+			],
+			"rotationX": 22.5,
+			"rotationY": 1.207,
+			"rotationZ": -2.138,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						8.5,
+						1.5,
+						13.5,
+						2.06
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						5.5,
+						9.0,
+						10.5,
+						9.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						0.5,
+						14.5,
+						1.06,
+						15.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						8.0,
+						3.0,
+						8.56,
+						3.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						0.5,
+						1.0,
+						5.5,
+						1.56
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						6.5,
+						6.5,
+						11.5,
+						7.06
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob0000",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								3.5,
+								1.75,
+								4.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								8.5,
+								1.75,
+								9.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								0.5,
+								13.92,
+								1.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								15.0,
+								3.92,
+								15.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								1.5,
+								4.25,
+								1.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								12.5,
+								9.75,
+								12.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0001",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								3.5,
+								1.25,
+								4.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								8.5,
+								1.25,
+								9.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								4.5,
+								4.42,
+								5.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								2.0,
+								13.42,
+								2.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								3.5,
+								9.25,
+								3.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								9.5,
+								9.75,
+								9.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0010",
+					"from": [
+						4.85,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.6,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						5.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								13.0,
+								9.25,
+								13.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								2.5,
+								11.25,
+								3.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								9.0,
+								3.42,
+								9.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								5.5,
+								6.42,
+								6.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								2.0,
+								2.25,
+								2.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								1.5,
+								9.75,
+								1.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0011",
+					"from": [
+						4.85,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.6,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						5.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								3.0,
+								10.25,
+								3.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								10.5,
+								8.25,
+								11.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								12.0,
+								13.92,
+								12.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								7.0,
+								10.42,
+								7.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								14.5,
+								9.75,
+								14.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								9.5,
+								6.25,
+								9.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone01",
+			"from": [
+				6.036,
+				0.452,
+				7.86
+			],
+			"to": [
+				10.636,
+				1.012,
+				8.42
+			],
+			"rotationOrigin": [
+				8.336,
+				0.732,
+				8.14
+			],
+			"rotationX": -22.5,
+			"rotationY": 2.239,
+			"rotationZ": -2.091,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						4.5,
+						8.0,
+						9.1,
+						8.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						7.5,
+						14.0,
+						12.1,
+						14.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						5.0,
+						11.5,
+						5.56,
+						12.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						7.0,
+						4.5,
+						7.56,
+						5.06
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						9.5,
+						1.0,
+						14.1,
+						1.56
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						1.5,
+						8.0,
+						6.1,
+						8.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob0100",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								2.5,
+								7.25,
+								3.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								5.0,
+								12.75,
+								5.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								14.5,
+								4.92,
+								15.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								15.5,
+								6.5,
+								15.92,
+								7.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								2.0,
+								1.25,
+								2.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								10.0,
+								12.75,
+								10.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0101",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								11.0,
+								5.75,
+								11.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								9.5,
+								6.25,
+								10.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								15.5,
+								9.0,
+								15.92,
+								9.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								1.0,
+								14.92,
+								1.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								2.5,
+								13.75,
+								2.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								8.5,
+								15.75,
+								8.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0110",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								11.0,
+								8.25,
+								11.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								1.0,
+								11.25,
+								1.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								11.5,
+								1.92,
+								12.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								10.0,
+								9.92,
+								10.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								14.0,
+								9.75,
+								14.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								12.0,
+								5.25,
+								12.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0111",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								10.5,
+								14.75,
+								11.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								0.0,
+								6.25,
+								0.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								5.5,
+								14.92,
+								6.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								9.5,
+								5.42,
+								10.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								15.5,
+								2.25,
+								15.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								6.5,
+								1.25,
+								6.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone02",
+			"from": [
+				5.303,
+				0.452,
+				8.72
+			],
+			"to": [
+				10.303,
+				1.012,
+				9.28
+			],
+			"rotationOrigin": [
+				7.803,
+				0.732,
+				9.0
+			],
+			"rotationX": 0,
+			"rotationY": -0.817,
+			"rotationZ": 2.084,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						7.5,
+						1.0,
+						12.5,
+						1.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						2.5,
+						7.0,
+						7.5,
+						7.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						6.0,
+						8.5,
+						6.56,
+						9.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						14.0,
+						4.56,
+						14.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						2.0,
+						13.0,
+						7.0,
+						13.56
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						6.5,
+						13.5,
+						11.5,
+						14.06
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob0200",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								4.0,
+								9.25,
+								4.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								6.5,
+								11.75,
+								7.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								10.5,
+								11.42,
+								11.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								15.0,
+								12.42,
+								15.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								4.5,
+								4.25,
+								4.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								5.5,
+								1.75,
+								5.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0201",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								3.5,
+								2.75,
+								4.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								3.5,
+								11.25,
+								4.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								7.5,
+								0.42,
+								8.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								4.0,
+								5.92,
+								4.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								0.0,
+								5.25,
+								0.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								13.0,
+								2.75,
+								13.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0210",
+					"from": [
+						4.85,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.6,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						5.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								5.5,
+								9.25,
+								6.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								9.0,
+								10.25,
+								9.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								15.0,
+								10.42,
+								15.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								11.0,
+								4.42,
+								11.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								1.5,
+								14.25,
+								1.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								12.5,
+								7.75,
+								12.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob0211",
+					"from": [
+						4.85,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.6,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						5.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								6.0,
+								6.75,
+								6.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								1.5,
+								6.75,
+								2.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								10.0,
+								15.42,
+								10.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								0.5,
+								12.92,
+								1.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								2.0,
+								3.75,
+								2.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								14.0,
+								3.75,
+								14.42
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone10",
+			"from": [
+				5.488,
+				1.002,
+				6.57
+			],
+			"to": [
+				10.088,
+				1.562,
+				7.13
+			],
+			"rotationOrigin": [
+				7.788,
+				1.282,
+				6.85
+			],
+			"rotationX": -22.5,
+			"rotationY": -3.579,
+			"rotationZ": -2.499,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						2.0,
+						8.5,
+						6.6,
+						9.06
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						1.5,
+						15.0,
+						6.1,
+						15.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						5.5,
+						9.5,
+						6.06,
+						10.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						0.0,
+						1.0,
+						0.56,
+						1.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						3.0,
+						9.5,
+						7.6,
+						10.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						6.0,
+						2.0,
+						10.6,
+						2.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob1000",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								4.0,
+								10.75,
+								4.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								5.5,
+								15.75,
+								6.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								7.5,
+								11.92,
+								8.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								1.5,
+								3.92,
+								2.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								15.5,
+								14.25,
+								15.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								15.0,
+								7.75,
+								15.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1001",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								4.5,
+								8.25,
+								5.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								2.0,
+								1.75,
+								2.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								11.5,
+								3.42,
+								12.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								11.5,
+								10.92,
+								12.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								15.0,
+								4.75,
+								15.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								5.0,
+								13.75,
+								5.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1010",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								0.0,
+								8.75,
+								0.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								15.0,
+								3.75,
+								15.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								2.0,
+								11.92,
+								2.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								12.0,
+								0.92,
+								12.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								9.5,
+								8.75,
+								9.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								2.5,
+								10.75,
+								2.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1011",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								13.5,
+								11.75,
+								14.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								8.0,
+								4.75,
+								8.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								14.5,
+								11.92,
+								15.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								5.5,
+								5.42,
+								6.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								7.0,
+								12.75,
+								7.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								10.5,
+								9.25,
+								10.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone11",
+			"from": [
+				5.228,
+				1.002,
+				7.43
+			],
+			"to": [
+				10.528,
+				1.562,
+				7.99
+			],
+			"rotationOrigin": [
+				7.878,
+				1.282,
+				7.71
+			],
+			"rotationX": 0,
+			"rotationY": 2.449,
+			"rotationZ": 1.592,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						3.5,
+						3.0,
+						8.8,
+						3.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						8.0,
+						7.5,
+						13.3,
+						8.06
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						5.5,
+						11.5,
+						6.06,
+						12.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						0.0,
+						0.0,
+						0.56,
+						0.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						7.5,
+						9.3,
+						8.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						3.0,
+						9.3,
+						3.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob1100",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								9.5,
+								11.75,
+								10.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								5.5,
+								15.75,
+								6.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								12.5,
+								14.42,
+								13.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								15.0,
+								11.42,
+								15.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								2.5,
+								6.25,
+								2.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								3.0,
+								4.25,
+								3.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1101",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								7.5,
+								4.25,
+								8.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								5.0,
+								3.75,
+								5.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								7.5,
+								6.92,
+								8.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								7.5,
+								0.42,
+								8.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								11.0,
+								15.25,
+								11.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								2.5,
+								13.25,
+								2.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1110",
+					"from": [
+						5.15,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.9,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						5.525,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								10.5,
+								13.75,
+								11.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								14.5,
+								2.25,
+								15.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								12.5,
+								12.42,
+								13.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								7.5,
+								6.42,
+								8.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								5.5,
+								14.75,
+								5.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								10.5,
+								7.25,
+								10.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1111",
+					"from": [
+						5.15,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.9,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						5.525,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								12.5,
+								1.75,
+								13.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								11.5,
+								15.75,
+								12.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								7.0,
+								12.92,
+								7.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								11.5,
+								12.92,
+								12.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								2.5,
+								15.75,
+								2.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								5.0,
+								12.25,
+								5.42
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone12",
+			"from": [
+				6.194,
+				1.002,
+				8.29
+			],
+			"to": [
+				10.794,
+				1.562,
+				8.85
+			],
+			"rotationOrigin": [
+				8.494,
+				1.282,
+				8.57
+			],
+			"rotationX": 0,
+			"rotationY": -2.791,
+			"rotationZ": 2.024,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						10.0,
+						2.0,
+						14.6,
+						2.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						9.5,
+						13.0,
+						14.1,
+						13.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						9.5,
+						7.5,
+						10.06,
+						8.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						10.5,
+						14.5,
+						11.06,
+						15.06
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						5.5,
+						2.0,
+						10.1,
+						2.56
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						8.5,
+						8.5,
+						13.1,
+						9.06
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob1200",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								0.0,
+								2.75,
+								0.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								12.5,
+								0.75,
+								13.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								8.0,
+								3.42,
+								8.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								6.5,
+								4.42,
+								7.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								6.0,
+								14.25,
+								6.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								6.5,
+								13.75,
+								6.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1201",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								4.0,
+								0.75,
+								4.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								4.5,
+								3.75,
+								5.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								12.0,
+								7.92,
+								12.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								4.0,
+								10.42,
+								4.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								13.0,
+								9.25,
+								13.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								4.0,
+								13.75,
+								4.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1210",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								14.5,
+								1.25,
+								15.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								5.5,
+								12.25,
+								6.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								10.5,
+								14.92,
+								11.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								13.0,
+								13.42,
+								13.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								4.0,
+								15.25,
+								4.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								4.5,
+								9.25,
+								4.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1211",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								8.0,
+								8.75,
+								8.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								13.5,
+								0.75,
+								14.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								12.0,
+								14.42,
+								12.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								9.5,
+								5.92,
+								10.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								4.5,
+								0.75,
+								4.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								2.5,
+								4.5,
+								3.25,
+								4.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone13",
+			"from": [
+				5.695,
+				1.002,
+				9.15
+			],
+			"to": [
+				10.695,
+				1.562,
+				9.71
+			],
+			"rotationOrigin": [
+				8.195,
+				1.282,
+				9.43
+			],
+			"rotationX": 0,
+			"rotationY": 0.452,
+			"rotationZ": -0.87,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						8.0,
+						8.0,
+						13.0,
+						8.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						8.5,
+						7.5,
+						13.5,
+						8.06
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						12.5,
+						12.0,
+						13.06,
+						12.56
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						1.5,
+						14.0,
+						2.06,
+						14.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						8.5,
+						0.5,
+						13.5,
+						1.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						3.5,
+						3.0,
+						8.5,
+						3.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob1300",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								0.5,
+								4.75,
+								1.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								1.5,
+								12.75,
+								2.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								8.5,
+								14.42,
+								9.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								12.0,
+								0.92,
+								12.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								2.0,
+								14.75,
+								2.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								10.0,
+								7.75,
+								10.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1301",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								8.0,
+								10.25,
+								8.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								8.0,
+								10.25,
+								8.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								11.0,
+								6.42,
+								11.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								7.0,
+								8.92,
+								7.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								15.0,
+								8.75,
+								15.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								7.5,
+								8.75,
+								7.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1310",
+					"from": [
+						4.85,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.6,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						5.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								8.0,
+								11.75,
+								8.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								14.0,
+								14.75,
+								14.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								14.5,
+								8.42,
+								15.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								13.0,
+								6.42,
+								13.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								4.0,
+								7.75,
+								4.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								3.5,
+								7.25,
+								3.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob1311",
+					"from": [
+						4.85,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.6,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						5.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								7.0,
+								6.75,
+								7.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								1.0,
+								5.75,
+								1.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								6.5,
+								7.92,
+								7.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								3.0,
+								2.42,
+								3.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								9.5,
+								11.25,
+								9.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								3.5,
+								13.25,
+								3.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone20",
+			"from": [
+				6.152,
+				1.552,
+				6.57
+			],
+			"to": [
+				10.752,
+				2.112,
+				7.13
+			],
+			"rotationOrigin": [
+				8.452,
+				1.832,
+				6.85
+			],
+			"rotationX": -22.5,
+			"rotationY": 1.282,
+			"rotationZ": -1.785,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						2.0,
+						15.0,
+						6.6,
+						15.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						7.0,
+						3.5,
+						11.6,
+						4.06
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						11.5,
+						15.0,
+						12.06,
+						15.56
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						1.5,
+						6.0,
+						2.06,
+						6.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						7.5,
+						2.5,
+						12.1,
+						3.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						10.5,
+						13.0,
+						15.1,
+						13.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob2000",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								2.5,
+								4.25,
+								3.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								6.5,
+								11.75,
+								7.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								5.0,
+								12.92,
+								5.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								3.0,
+								13.42,
+								3.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								5.5,
+								10.0,
+								6.25,
+								10.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								11.5,
+								1.75,
+								11.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2001",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								5.0,
+								0.75,
+								5.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								7.0,
+								9.25,
+								7.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								11.0,
+								14.42,
+								11.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								6.0,
+								0.92,
+								6.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								9.0,
+								5.75,
+								9.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								2.0,
+								8.75,
+								2.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2010",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								14.5,
+								2.25,
+								15.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								3.5,
+								13.25,
+								4.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								3.0,
+								1.0,
+								3.42,
+								1.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								4.0,
+								8.42,
+								4.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								5.5,
+								1.25,
+								5.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								4.0,
+								4.75,
+								4.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2011",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								6.5,
+								13.75,
+								7.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								14.5,
+								14.25,
+								15.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								6.0,
+								8.42,
+								6.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								8.5,
+								4.92,
+								9.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								15.5,
+								15.25,
+								15.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								10.0,
+								11.75,
+								10.42
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone21",
+			"from": [
+				5.623,
+				1.552,
+				7.43
+			],
+			"to": [
+				10.223,
+				2.112,
+				7.99
+			],
+			"rotationOrigin": [
+				7.923,
+				1.832,
+				7.71
+			],
+			"rotationX": -22.5,
+			"rotationY": -2.533,
+			"rotationZ": 1.976,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						15.0,
+						8.6,
+						15.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						0.0,
+						10.0,
+						4.6,
+						10.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						1.0,
+						12.5,
+						1.56,
+						13.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						1.0,
+						4.56,
+						1.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						9.5,
+						13.5,
+						14.1,
+						14.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						3.5,
+						1.0,
+						8.1,
+						1.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob2100",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								13.5,
+								4.75,
+								14.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								7.0,
+								2.25,
+								7.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								5.0,
+								0.42,
+								5.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								14.5,
+								13.42,
+								15.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								8.5,
+								15.25,
+								8.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								4.0,
+								10.25,
+								4.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2101",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								8.0,
+								1.25,
+								8.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								3.5,
+								11.75,
+								4.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								2.5,
+								3.92,
+								3.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								0.5,
+								8.42,
+								1.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								2.5,
+								6.0,
+								3.25,
+								6.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								9.5,
+								15.25,
+								9.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2110",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								4.5,
+								10.75,
+								5.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								12.0,
+								8.75,
+								12.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								4.5,
+								6.92,
+								5.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								8.0,
+								14.42,
+								8.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								5.5,
+								11.25,
+								5.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								11.0,
+								4.75,
+								11.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2111",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								12.5,
+								0.0,
+								13.25,
+								0.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								0.5,
+								4.75,
+								1.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								0.0,
+								0.42,
+								0.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								8.0,
+								6.42,
+								8.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								7.5,
+								8.25,
+								7.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								14.0,
+								15.25,
+								14.42
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone22",
+			"from": [
+				5.927,
+				1.552,
+				8.29
+			],
+			"to": [
+				10.527,
+				2.112,
+				8.85
+			],
+			"rotationOrigin": [
+				8.227,
+				1.832,
+				8.57
+			],
+			"rotationX": -22.5,
+			"rotationY": -0.543,
+			"rotationZ": -0.025,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						6.0,
+						8.0,
+						10.6,
+						8.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						4.5,
+						11.0,
+						9.1,
+						11.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						3.0,
+						3.5,
+						3.56,
+						4.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						5.0,
+						3.0,
+						5.56,
+						3.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						11.0,
+						11.5,
+						15.6,
+						12.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						10.0,
+						2.0,
+						14.6,
+						2.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob2200",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								5.5,
+								6.75,
+								6.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								13.0,
+								1.25,
+								13.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								0.0,
+								4.42,
+								0.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								10.0,
+								2.42,
+								10.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								8.0,
+								12.25,
+								8.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								5.0,
+								7.25,
+								5.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2201",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								1.0,
+								1.25,
+								1.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								13.0,
+								11.25,
+								13.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								13.5,
+								12.42,
+								14.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								9.5,
+								9.42,
+								10.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								9.0,
+								4.25,
+								9.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								14.5,
+								1.25,
+								14.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2210",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								2.5,
+								2.5,
+								3.25,
+								3.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								7.0,
+								4.75,
+								7.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								4.0,
+								0.42,
+								4.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								15.0,
+								11.92,
+								15.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								10.0,
+								5.75,
+								10.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								1.0,
+								4.25,
+								1.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2211",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								14.0,
+								15.75,
+								14.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								3.0,
+								5.25,
+								3.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								2.5,
+								11.42,
+								3.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								5.0,
+								0.42,
+								5.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								2.5,
+								6.75,
+								2.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								8.5,
+								8.25,
+								8.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone23",
+			"from": [
+				5.575,
+				1.552,
+				9.15
+			],
+			"to": [
+				10.875,
+				2.112,
+				9.71
+			],
+			"rotationOrigin": [
+				8.225,
+				1.832,
+				9.43
+			],
+			"rotationX": 0,
+			"rotationY": 0.038,
+			"rotationZ": -2.475,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						13.0,
+						9.3,
+						13.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						1.0,
+						2.0,
+						6.3,
+						2.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						6.0,
+						9.0,
+						6.56,
+						9.56
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						0.5,
+						6.0,
+						1.06,
+						6.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						0.0,
+						4.5,
+						5.3,
+						5.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						4.5,
+						10.0,
+						9.8,
+						10.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob2300",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								1.0,
+								4.25,
+								1.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								15.0,
+								9.75,
+								15.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								10.5,
+								4.92,
+								11.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								12.0,
+								12.42,
+								12.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								15.5,
+								5.75,
+								15.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								9.0,
+								2.75,
+								9.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2301",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								9.5,
+								12.25,
+								10.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								2.0,
+								10.75,
+								2.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								13.0,
+								1.42,
+								13.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								11.5,
+								13.92,
+								12.18
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								4.0,
+								11.75,
+								4.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								0.5,
+								15.25,
+								0.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2310",
+					"from": [
+						5.15,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.9,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						5.525,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								10.5,
+								13.75,
+								11.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								12.5,
+								9.75,
+								13.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								1.0,
+								7.42,
+								1.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								0.5,
+								0.92,
+								1.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								11.5,
+								2.75,
+								11.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								3.0,
+								15.75,
+								3.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob2311",
+					"from": [
+						5.15,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.9,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						5.525,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								13.0,
+								6.75,
+								13.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								8.5,
+								7.75,
+								9.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								10.0,
+								1.92,
+								10.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								10.0,
+								0.92,
+								10.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								7.5,
+								9.25,
+								7.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								8.0,
+								8.25,
+								8.42
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone30",
+			"from": [
+				5.766,
+				2.102,
+				7.43
+			],
+			"to": [
+				10.366,
+				2.662,
+				7.99
+			],
+			"rotationOrigin": [
+				8.066,
+				2.382,
+				7.71
+			],
+			"rotationX": 0,
+			"rotationY": 1.986,
+			"rotationZ": 0.015,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						8.5,
+						1.0,
+						13.1,
+						1.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						10.5,
+						8.0,
+						15.1,
+						8.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						1.0,
+						11.5,
+						1.56,
+						12.06
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						11.5,
+						7.5,
+						12.06,
+						8.06
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						4.0,
+						12.5,
+						8.6,
+						13.06
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						1.0,
+						13.5,
+						5.6,
+						14.06
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob3000",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								3.5,
+								4.75,
+								4.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								12.0,
+								12.25,
+								12.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								3.5,
+								6.92,
+								4.22
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								7.5,
+								14.92,
+								8.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								13.5,
+								12.0,
+								14.25,
+								12.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								15.0,
+								1.75,
+								15.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob3001",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								14.5,
+								10.5,
+								15.25,
+								11.18
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								4.5,
+								12.0,
+								5.25,
+								12.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								1.0,
+								9.5,
+								1.42,
+								10.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								1.0,
+								6.42,
+								1.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								9.5,
+								4.5,
+								10.25,
+								4.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								8.0,
+								5.75,
+								8.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob3010",
+					"from": [
+						4.45,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						4.825,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								10.0,
+								11.5,
+								10.75,
+								12.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								4.5,
+								11.75,
+								5.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								0.0,
+								4.42,
+								0.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								15.0,
+								0.5,
+								15.42,
+								1.22
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								8.5,
+								8.25,
+								8.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								3.0,
+								11.25,
+								3.42
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob3011",
+					"from": [
+						4.45,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.2,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						4.825,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								11.0,
+								3.0,
+								11.75,
+								3.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								10.5,
+								7.5,
+								11.25,
+								8.18
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								11.0,
+								9.42,
+								11.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								9.0,
+								7.0,
+								9.42,
+								7.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								7.0,
+								14.5,
+								7.75,
+								14.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								3.5,
+								12.75,
+								3.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "bone31",
+			"from": [
+				5.209,
+				2.102,
+				8.29
+			],
+			"to": [
+				10.509,
+				2.662,
+				8.85
+			],
+			"rotationOrigin": [
+				7.859,
+				2.382,
+				8.57
+			],
+			"rotationX": 0,
+			"rotationY": 3.49,
+			"rotationZ": -2.412,
+			"faces": {
+				"north": {
+					"texture": "#bone",
+					"uv": [
+						7.0,
+						1.0,
+						12.3,
+						1.56
+					],
+					"autoUv": false
+				},
+				"south": {
+					"texture": "#bone",
+					"uv": [
+						8.0,
+						15.0,
+						13.3,
+						15.56
+					],
+					"autoUv": false
+				},
+				"east": {
+					"texture": "#bone",
+					"uv": [
+						7.0,
+						4.0,
+						7.56,
+						4.56
+					],
+					"autoUv": false
+				},
+				"west": {
+					"texture": "#bone",
+					"uv": [
+						6.0,
+						3.0,
+						6.56,
+						3.56
+					],
+					"autoUv": false
+				},
+				"up": {
+					"texture": "#bone",
+					"uv": [
+						3.0,
+						1.0,
+						8.3,
+						1.56
+					],
+					"autoUv": false
+				},
+				"down": {
+					"texture": "#bone",
+					"uv": [
+						9.0,
+						1.0,
+						14.3,
+						1.56
+					],
+					"autoUv": false
+				}
+			},
+			"children": [
+				{
+					"name": "knob3100",
+					"from": [
+						-0.6,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								2.0,
+								11.5,
+								2.75,
+								12.22
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								8.0,
+								4.0,
+								8.75,
+								4.72
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								2.0,
+								11.92,
+								2.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								8.5,
+								14.0,
+								8.92,
+								14.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								11.5,
+								2.25,
+								11.92
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								15.5,
+								4.25,
+								15.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob3101",
+					"from": [
+						-0.6,
+						-0.08,
+						0.28
+					],
+					"to": [
+						0.15,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						-0.225,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								14.0,
+								14.0,
+								14.75,
+								14.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								6.0,
+								8.25,
+								6.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								0.5,
+								2.5,
+								0.92,
+								3.18
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								15.0,
+								0.42,
+								15.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								7.5,
+								14.0,
+								8.25,
+								14.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								9.5,
+								6.75,
+								9.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob3110",
+					"from": [
+						5.15,
+						-0.12,
+						-0.14
+					],
+					"to": [
+						5.9,
+						0.6,
+						0.28
+					],
+					"rotationOrigin": [
+						5.525,
+						0.24,
+						0.07
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								2.0,
+								12.25,
+								2.72
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								6.5,
+								5.5,
+								7.25,
+								6.22
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								12.0,
+								5.0,
+								12.42,
+								5.72
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								3.5,
+								13.0,
+								3.92,
+								13.72
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								0.0,
+								5.75,
+								0.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								5.0,
+								10.5,
+								5.75,
+								10.92
+							],
+							"autoUv": false
+						}
+					}
+				},
+				{
+					"name": "knob3111",
+					"from": [
+						5.15,
+						-0.08,
+						0.28
+					],
+					"to": [
+						5.9,
+						0.6,
+						0.7
+					],
+					"rotationOrigin": [
+						5.525,
+						0.26,
+						0.49
+					],
+					"faces": {
+						"north": {
+							"texture": "#bone",
+							"uv": [
+								13.0,
+								6.0,
+								13.75,
+								6.68
+							],
+							"autoUv": false
+						},
+						"south": {
+							"texture": "#bone",
+							"uv": [
+								1.5,
+								15.0,
+								2.25,
+								15.68
+							],
+							"autoUv": false
+						},
+						"east": {
+							"texture": "#bone",
+							"uv": [
+								6.0,
+								11.0,
+								6.42,
+								11.68
+							],
+							"autoUv": false
+						},
+						"west": {
+							"texture": "#bone",
+							"uv": [
+								0.0,
+								14.0,
+								0.42,
+								14.68
+							],
+							"autoUv": false
+						},
+						"up": {
+							"texture": "#bone",
+							"uv": [
+								11.5,
+								9.0,
+								12.25,
+								9.42
+							],
+							"autoUv": false
+						},
+						"down": {
+							"texture": "#bone",
+							"uv": [
+								4.0,
+								11.5,
+								4.75,
+								11.92
+							],
+							"autoUv": false
+						}
+					}
+				}
+			]
+		}
+	]
+}
