@@ -1,7 +1,10 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using ImmersiveBackpacks.inventory;
 using ImmersiveModularBackpacks.Attachments;
+using Newtonsoft.Json.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -10,18 +13,28 @@ using Vintagestory.GameContent;
 
 namespace ImmersiveBackpacks.behaviours;
 
-/// <summary>A second model for a bag that holds nothing (the bundle: just its ropes), wherever it is drawn.</summary>
+/// <summary>
+/// Another model for a bag that holds nothing (the bundle: just its ropes), wherever it is drawn. With
+/// <c>shapesByTag</c>, also one per tag of the first item in it.
+/// </summary>
 public class EmptyBagShapeBehavior(CollectibleObject collObj) : CollectibleBehavior(collObj), IContainedMeshSource,
     IContainedInteractable
 {
     private ICoreAPI? api;
     private CompositeShape? emptyShape;
-    private MultiTextureMeshRef? emptyMeshRef;
+    private readonly List<ContentLook> contentLooks = [];
+    private readonly Dictionary<string, MultiTextureMeshRef?> meshRefs = new();
+
+    private sealed record ContentLook(string Code, TagSet Tag, CompositeShape Shape);
 
     public override void Initialize(JsonObject properties)
     {
         base.Initialize(properties);
         emptyShape = properties["shape"].AsObject<CompositeShape>(null, collObj.Code.Domain);
+        var byTag = properties["shapesByTag"];
+        foreach (string tag in (byTag.Token as JObject)?.Properties().Select(p => p.Name) ?? [])
+            contentLooks.Add(new(tag, SingleItemBagBehavior.ReadTag(tag),
+                byTag[tag].AsObject(new CompositeShape(), collObj.Code.Domain)));
     }
 
     public override void OnLoaded(ICoreAPI coreApi)
@@ -30,25 +43,27 @@ public class EmptyBagShapeBehavior(CollectibleObject collObj) : CollectibleBehav
         api = coreApi;
     }
 
-    /// <summary>Worn counterpart, for <see cref="AttachmentComposer.StackShapeSources"/>. Null while filled.</summary>
+    /// <summary>Worn counterpart, for <see cref="AttachmentComposer.StackShapeSources"/>. Null for the item's own model.</summary>
     public static Shape? WornShape(ICoreAPI api, ItemStack stack)
         => stack.Collectible?.GetBehavior<EmptyBagShapeBehavior>()?.ShapeFor(api, stack);
 
     public override void OnBeforeRender(ICoreClientAPI capi, ItemStack itemstack, EnumItemRenderTarget target,
         ref ItemRenderInfo renderinfo)
     {
-        if (!IsEmpty(itemstack)) return;
-        if (emptyMeshRef == null && BuildMesh(capi, itemstack, capi.ItemTextureAtlas) is { } mesh)
-            emptyMeshRef = capi.Render.UploadMultiTextureMesh(
-                AttachmentMesh.TagAtlas(mesh, capi.ItemTextureAtlas.AtlasTextures[0].TextureId));
-        if (emptyMeshRef != null) renderinfo.ModelRef = emptyMeshRef;
+        string key = LookKey(itemstack);
+        if (!meshRefs.TryGetValue(key, out var meshRef))
+            meshRefs[key] = meshRef = BuildMesh(capi, itemstack, capi.ItemTextureAtlas) is { } mesh
+                ? capi.Render.UploadMultiTextureMesh(
+                    AttachmentMesh.TagAtlas(mesh, capi.ItemTextureAtlas.AtlasTextures[0].TextureId))
+                : null;
+        if (meshRef != null) renderinfo.ModelRef = meshRef;
     }
 
-    // Null while filled, which makes callers draw the item's own model.
+    // Null makes callers draw the item's own model.
     public MeshData? GenMesh(ItemSlot slot, ITextureAtlasAPI targetAtlas, BlockPos? atBlockPos)
         => api is ICoreClientAPI capi ? BuildMesh(capi, slot.Itemstack, targetAtlas) : null;
 
-    public string GetMeshCacheKey(ItemSlot slot) => collObj.Code + (IsEmpty(slot.Itemstack) ? "-empty" : "");
+    public string GetMeshCacheKey(ItemSlot slot) => collObj.Code + LookKey(slot.Itemstack);
 
     // ---- open on the ground: vanilla's behaviour, plus telling clients when the look changes ----
 
@@ -74,15 +89,15 @@ public class EmptyBagShapeBehavior(CollectibleObject collObj) : CollectibleBehav
 
     private void SyncWhileOpen(BlockEntityContainer be, ItemSlot slot, IPlayer byPlayer)
     {
-        bool wasEmpty = IsEmpty(slot.Itemstack);
+        string shownLook = LookKey(slot.Itemstack);
         // The client confirms the window a moment later, so allow for that before taking "not open" as closed.
         float grace = 3;
         long listener = 0;
         listener = be.RegisterGameTickListener(dt =>
         {
-            if (slot.Itemstack?.Collectible == collObj && IsEmpty(slot.Itemstack) != wasEmpty)
+            if (slot.Itemstack?.Collectible == collObj && LookKey(slot.Itemstack) is var look && look != shownLook)
             {
-                wasEmpty = !wasEmpty;
+                shownLook = look;
                 be.MarkDirty(true);
             }
 
@@ -95,8 +110,8 @@ public class EmptyBagShapeBehavior(CollectibleObject collObj) : CollectibleBehav
 
     public override void OnUnloaded(ICoreAPI coreApi)
     {
-        emptyMeshRef?.Dispose();
-        emptyMeshRef = null;
+        foreach (var meshRef in meshRefs.Values) meshRef?.Dispose();
+        meshRefs.Clear();
         base.OnUnloaded(coreApi);
     }
 
@@ -109,10 +124,34 @@ public class EmptyBagShapeBehavior(CollectibleObject collObj) : CollectibleBehav
     }
 
     private Shape? ShapeFor(ICoreAPI coreApi, ItemStack? stack)
-        => IsEmpty(stack)
-            ? AttachmentComposer.LoadShape(coreApi, emptyShape?.Base?.ToString(), collObj.Code.Domain)
+    {
+        var composite = IsEmpty(stack) ? emptyShape : LookOf(stack)?.Shape;
+        return AttachmentComposer.LoadShape(coreApi, composite?.Base?.ToString(), collObj.Code.Domain);
+    }
+
+    private string LookKey(ItemStack? stack)
+    {
+        if (IsEmpty(stack)) return "-empty";
+        return LookOf(stack) is { } look ? "-" + look.Code : "";
+    }
+
+    private ContentLook? LookOf(ItemStack? stack)
+        => contentLooks.Count > 0 && FirstItem(stack) is { } content
+            ? contentLooks.FirstOrDefault(look => content.Collectible.GetTags(content).Overlaps(look.Tag))
             : null;
 
     private bool IsEmpty(ItemStack? stack)
         => stack != null && collObj.GetCollectibleInterface<IHeldBag>()?.IsEmpty(stack) == true;
+
+    private ItemStack? FirstItem(ItemStack? stack)
+    {
+        var slots = BackpackSaveData.GetHeldSlots(stack?.Attributes);
+        for (int i = 0; slots?.HasAttribute("slot-" + i) == true; i++)
+        {
+            if ((slots["slot-" + i] as ItemstackAttribute)?.value is not { StackSize: > 0 } content) continue;
+            if (content.Collectible == null && api != null) content.ResolveBlockOrItem(api.World);
+            if (content.Collectible != null) return content;
+        }
+        return null;
+    }
 }

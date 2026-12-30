@@ -14,7 +14,9 @@ public static class BackpackSlotLayout
     public const int DefaultStorageFlags = 189;
 
     /// <param name="SingleItemGroup">First slot of the crate this slot belongs to; -1 outside of one.</param>
-    public record SlotSpec(EnumItemStorageFlags Flags, TagSet Tags, string Color, int SingleItemGroup = -1);
+    /// <param name="Kinds">Tags of which the group's items share one, instead of being the same item.</param>
+    public record SlotSpec(EnumItemStorageFlags Flags, TagSet Tags, string Color, int SingleItemGroup = -1,
+        IReadOnlyList<TagSet> Kinds = null);
 
     public static int AddonSlotCount(ItemStack stack)
         => stack?.Collectible?.GetCollectibleInterface<IHeldBag>()?.GetQuantitySlots(stack) ?? 0;
@@ -63,8 +65,8 @@ public static class BackpackSlotLayout
             int count = AddonSlotCount(stack);
             if (count <= 0) continue;
             var spec = AddonSpec(stack);
-            if (stack.Collectible.GetCollectibleInterface<IHeldBag>() is SingleItemBagBehavior)
-                spec = spec with { SingleItemGroup = list.Count };
+            if (stack.Collectible.GetCollectibleInterface<IHeldBag>() is SingleItemBagBehavior single)
+                spec = spec with { SingleItemGroup = list.Count, Kinds = single.Kinds };
             for (int i = 0; i < count; i++) list.Add(spec);
         }
         return list.ToArray();
@@ -74,7 +76,7 @@ public static class BackpackSlotLayout
     {
         var slot = spec.SingleItemGroup < 0
             ? new ItemSlotBagContent(inv, bagIndex, slotIndex, spec.Flags)
-            : new SingleItemBagSlot(inv, bagIndex, slotIndex, spec.Flags, spec.SingleItemGroup);
+            : new SingleItemBagSlot(inv, bagIndex, slotIndex, spec.Flags, spec.SingleItemGroup, spec.Kinds);
         slot.CanStoreTags = spec.Tags;
         slot.HexBackgroundColor = spec.Color;
         return slot;
@@ -84,7 +86,7 @@ public static class BackpackSlotLayout
     {
         var slot = spec.SingleItemGroup < 0
             ? new ItemSlotSurvival(inv)
-            : new SingleItemDialogSlot(inv, spec.SingleItemGroup);
+            : new SingleItemDialogSlot(inv, spec.SingleItemGroup, spec.Kinds);
         slot.StorageType = spec.Flags;
         slot.CanStoreTags = spec.Tags;
         slot.HexBackgroundColor = spec.Color;

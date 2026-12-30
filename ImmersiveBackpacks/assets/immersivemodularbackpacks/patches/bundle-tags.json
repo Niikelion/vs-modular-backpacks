@@ -1,0 +1,16 @@
+[
+	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "game:itemtypes/resource/firewood.json" },
+	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "game:itemtypes/resource/firewood-aged.json" },
+	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "fseasonedfirewood:itemtypes/resource/firewood-seasoned.json", "dependsOn": [ { "modid": "fseasonedfirewood" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "firewood" ], "file": "fseasonedfirewood:itemtypes/resource/firewood-prepared.json", "dependsOn": [ { "modid": "fseasonedfirewood" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-sticks" ], "file": "game:itemtypes/resource/stick.json" },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-cloth" ], "file": "game:itemtypes/resource/cloth.json" },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-cloth" ], "file": "tailorsdelight:itemtypes/resource/cloth.json", "dependsOn": [ { "modid": "tailorsdelight" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-bones" ], "file": "game:itemtypes/resource/bone.json" },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-bones" ], "file": "game:itemtypes/resource/bone-tiny.json" },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-handles" ], "file": "toolsmith:itemtypes/handles/crudehandle.json", "dependsOn": [ { "modid": "toolsmith" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-handles" ], "file": "toolsmith:itemtypes/handles/handle.json", "dependsOn": [ { "modid": "toolsmith" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-handles" ], "file": "toolsmith:itemtypes/handles/carpentedhandle.json", "dependsOn": [ { "modid": "toolsmith" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-handles" ], "file": "armory:itemtypes/handle.json", "dependsOn": [ { "modid": "armory" } ] },
+	{ "op": "addmerge", "path": "/tags", "value": [ "bundle-handles" ], "file": "armory:itemtypes/handle.json", "dependsOn": [ { "modid": "armoryfork" } ] }
+]

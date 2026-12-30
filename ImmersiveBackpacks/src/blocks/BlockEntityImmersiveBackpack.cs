@@ -129,6 +129,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
 
         cargoInv = NewCargoInv(Layout(), initializeInventory);
 
+        CargoMigration.Held(stack.Attributes, GetBaseSlots(), AttachedItems);
         var slotsTree = BackpackSaveData.GetHeldSlots(stack.Attributes);
         if (slotsTree != null)
         {
@@ -771,6 +772,7 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (layoutChanged)
             cargoInv = NewCargoInv(layout);
 
+        CargoMigration.Placed(tree, baseSlots, AttachedItems);
         base.FromTreeAttributes(tree, worldForResolving);
         renderer?.MarkDirty();
 
