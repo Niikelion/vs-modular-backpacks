@@ -47,6 +47,7 @@ AttachmentOriginTests.Run();
 ApiRobustnessTests.Run();
 AttributeRenderingLibraryTests.Run();
 SingleItemBagTests.Run();
+SwingTests.Run();
 
 var sparseShape = new Shape
 {

@@ -444,6 +444,8 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
 
         AttachmentComposer.ComposeChildrenInto(capi, combined, BagNodeFor(stack, combined, "worn"));
 
+        if (forEntity is EntityPlayer) AttachmentSwing.Rig(combined);
+
         // The caller does NOT step-parent-prepare IWearableShapeSupplier results, so do it here.
         combined.SubclassForStepParenting(texturePrefixCode);
         return combined;

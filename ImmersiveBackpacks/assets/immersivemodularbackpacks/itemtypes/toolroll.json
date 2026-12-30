@@ -39,7 +39,7 @@
 				{ "code": "tool_1", "categories": [ "handtool" ], "interactionColor": "#b3975b" }
 			]
 		},
-		"immersiveBackpackAttachment": { "category": "toolstrap" },
+		"immersiveBackpackAttachment": { "category": "toolstrap", "toolSwing": 8 },
 		"immersiveAttachedTransform": { "translation": { "x": 0.32, "y": 0, "z": 0 }, "scale": 0.5 }
 	}
 }

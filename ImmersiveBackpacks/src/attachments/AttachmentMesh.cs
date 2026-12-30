@@ -128,11 +128,44 @@ public static class AttachmentMesh
         IReadOnlyList<string>? pointTags = null)
     {
         if (config is not { Exists: true }) return null;
-        var byTag = config["attachedShapeByPointTag"];
-        var attr = pointTags?.Select(tag => byTag[tag]).FirstOrDefault(shape => shape.Exists) ?? config["attachedShape"];
+        return ReadShape(ByTag(config["attachedShapeByPointTag"], pointTags) ?? config["attachedShape"], domain);
+    }
+
+    /// <summary>
+    /// What an addon hangs from on points with a tag, such as a rope, read from
+    /// <c>immersiveBackpackAttachment.hangerByPointTag</c>. It is in the addon's own model space.
+    /// </summary>
+    internal static CompositeShape? HangerComposite(ItemStack? stack, IReadOnlyList<string>? pointTags)
+    {
+        if (stack?.Collectible == null || pointTags is not { Count: > 0 }) return null;
+        var config = AttachmentAttributes.Read(stack, "immersiveBackpackAttachment");
+        return config is { Exists: true } && ByTag(config["hangerByPointTag"], pointTags) is { } hanger
+            ? ReadShape(hanger, stack.Collectible.Code.Domain)
+            : null;
+    }
+
+    private static JsonObject? ByTag(JsonObject byTag, IReadOnlyList<string>? pointTags)
+        => pointTags?.Select(tag => byTag[tag]).FirstOrDefault(value => value.Exists);
+
+    private static CompositeShape? ReadShape(JsonObject attr, string domain)
+    {
         if (!attr.Exists) return null;
         var cs = attr.AsObject<CompositeShape>(null, domain);
         return string.IsNullOrEmpty(cs?.Base?.Path) ? null : cs;
+    }
+
+    internal static MeshData? TessellateHanger(ICoreClientAPI capi, ItemStack stack, IReadOnlyList<string>? pointTags)
+    {
+        var composite = HangerComposite(stack, pointTags);
+        var shape = AttachmentComposer.LoadShape(capi, composite?.Base?.ToString(), stack.Collectible.Code.Domain);
+        if (shape?.Elements == null) return null;
+        // Merged into the addon's mesh, so it has to come from the same atlas.
+        bool isItem = stack.Item != null;
+        var textures = isItem
+            ? (ITexPositionSource)new ContainedTextureSource(capi, capi.ItemTextureAtlas, shape.Textures ?? [], composite!.Base!.ToString())
+            : new ShapeTextureSource(capi, shape, composite!.Base!.ToString());
+        capi.Tesselator.TesselateShape(composite.Base.ToString(), shape, out var mesh, textures);
+        return TagAtlas(mesh, (isItem ? capi.ItemTextureAtlas.AtlasTextures : capi.BlockTextureAtlas.AtlasTextures)[0].TextureId);
     }
 
     private static Shape? ResolveAttachedShape(ICoreClientAPI capi, ItemStack stack,
