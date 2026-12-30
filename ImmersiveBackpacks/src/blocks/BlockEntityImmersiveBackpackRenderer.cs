@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ImmersiveModularBackpacks.Attachments;
 using ImmersiveBackpacks.inventory;
+using ImmersiveBackpacks.items;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
@@ -13,7 +14,8 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
 {
     private readonly record struct AttachmentMeshKey(int PointIndex, ulong RenderKey);
 
-    private MeshRef bodyMeshRef;
+    private MultiTextureMeshRef bodyMeshRef;
+    private string bodyLook;
     // Multi-texture so a composed addon whose faces span both atlases (item-atlas strap + block-atlas tool)
     // binds each atlas per sub-mesh, instead of one atlas for the whole addon.
     private readonly Dictionary<AttachmentMeshKey, MultiTextureMeshRef> attachmentMeshRefs = new();
@@ -71,13 +73,12 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
         float angle = be.MeshAngleRad;
 
         // Body (always an item, fully opaque). Rotated about the block's vertical centre axis.
-        prog.Tex2D = capi.ItemTextureAtlas.AtlasTextures[0].TextureId;
         prog.ModelMatrix = modelMat.Identity()
             .Translate(pos.X - camPos.X + 0.5, pos.Y - camPos.Y, pos.Z - camPos.Z + 0.5)
             .RotateY(angle)
             .Translate(-0.5, 0, -0.5)
             .Values;
-        rpi.RenderMesh(bodyMeshRef);
+        rpi.RenderMultiTextureMesh(bodyMeshRef, "tex");
 
         // Attachments: opaque now, transparent (e.g. lantern glass) collected for a blended second pass.
         // No culling: addon meshes like the linensack sack have open/flap geometry (some faces disabled)
@@ -150,16 +151,7 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
             return;
         }
 
-        if (bodyMeshRef == null)
-        {
-            var bodyItem = capi.World.GetItem(be.BackpackItemCode);
-            if (bodyItem != null)
-            {
-                capi.Tesselator.TesselateItem(bodyItem, out MeshData bodyMesh);
-                if (bodyMesh != null)
-                    bodyMeshRef = capi.Render.UploadMesh(bodyMesh);
-            }
-        }
+        RebuildBody();
 
         int n = be.AttachmentPoints.Length;
         pointKeys = new AttachmentMeshKey?[n];
@@ -199,6 +191,29 @@ public class BlockEntityImmersiveBackpackRenderer(BlockPos pos, ICoreClientAPI c
         }
 
         PruneStaleMeshes(desired);
+    }
+
+    private void RebuildBody()
+    {
+        if (be.BodyStack(capi.World) is not { } stack) return;
+        MeshData mesh;
+        string look = null;
+        try
+        {
+            look = stack.Collectible.Code + "|" + ItemImmersiveBag.LookKey(stack);
+            if (bodyMeshRef != null && look == bodyLook) return;
+            mesh = AttachmentMesh.Tessellate(capi, stack);
+        }
+        catch (Exception e)
+        {
+            capi.Logger.Error("Drawing the plain {0} at {1}, its own look failed: {2}", stack.Collectible.Code, pos, e);
+            capi.Tesselator.TesselateItem(stack.Item, out mesh);
+            AttachmentMesh.TagAtlas(mesh, capi.ItemTextureAtlas.AtlasTextures[0].TextureId);
+        }
+
+        bodyMeshRef?.Dispose();
+        bodyMeshRef = mesh == null ? null : capi.Render.UploadMultiTextureMesh(mesh);
+        bodyLook = look;
     }
 
     private void UploadAttachment(AttachmentMeshKey key, IAttachment node)

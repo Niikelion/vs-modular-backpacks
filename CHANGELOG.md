@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- **Fixed:** a backpack or frame with Attribute Rendering Library variants showed its default textures while placed or
+  worn. Two variants carrying the same addons could also share one inventory icon.
+
 ## 2.0.0
 
 - **Public attachment API.** Attachment contracts now live in `ImmersiveModularBackpacks.Attachments`, with

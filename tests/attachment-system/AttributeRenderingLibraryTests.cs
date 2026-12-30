@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using AttributeRenderingLibrary;
 using ImmersiveBackpacks.compat;
+using ImmersiveBackpacks.items;
 using ImmersiveBackpacks.points;
 using ImmersiveModularBackpacks.Attachments;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
+using Vintagestory.GameContent;
 
 namespace AttributeRenderingLibrary
 {
@@ -43,6 +45,7 @@ internal static class AttributeRenderingLibraryTests
             WornShapeFollowsTheVariant(api);
             AttachedShapeWins(api);
             PosesMatchTheTesselator(api);
+            BagBodyFollowsTheVariant();
             compat.Dispose();
             Assert(AttachmentCategories.Of(Quiver(("size", "large"))).SequenceEqual(["sack"]),
                 "One side closing must not remove the other side's settings.");
@@ -114,6 +117,29 @@ internal static class AttributeRenderingLibraryTests
         float[] expected = [p[0] + 0.6f, p[1] + 0.7f, p[2] + 0.8f];
         Assert(actual.Zip(expected).All(v => MathF.Abs(v.First - v.Second) < 1e-4f),
             $"A posed variant must sit where the placed one does: {string.Join(" ", expected)} / {string.Join(" ", actual)}");
+    }
+
+    private static void BagBodyFollowsTheVariant()
+    {
+        var oak = Variant(("wood", "oak"));
+        var worn = new Shape { Textures = new() { ["wood"] = "own/wood", ["metal"] = "own/metal" } };
+        ItemImmersiveBag.ApplyOwnTextures(oak, worn);
+        Assert(worn.Textures["wood"].Path == "block/oak" && worn.Textures["metal"].Path == "own/metal",
+            "A worn bag must show its own variant's textures.");
+
+        var bag = new Item { ItemId = 22, Code = new AssetLocation("test:bag") };
+        bag.CollectibleBehaviors = [new MeshBehavior(bag)];
+        Assert(ItemImmersiveBag.LookKey(With(new ItemStack(bag), [("wood", "oak")]))
+            != ItemImmersiveBag.LookKey(With(new ItemStack(bag), [("wood", "ash")])),
+            "Two variants of a bag must not share a cached mesh.");
+        Assert(ItemImmersiveBag.LookKey(new ItemStack(new Item { ItemId = 23, Code = new AssetLocation("test:plain") })) == "",
+            "A bag without variants has no look of its own.");
+    }
+
+    private sealed class MeshBehavior(CollectibleObject item) : CollectibleBehavior(item), IContainedMeshSource
+    {
+        public MeshData GenMesh(ItemSlot slot, ITextureAtlasAPI targetAtlas, BlockPos atBlockPos) => null;
+        public string GetMeshCacheKey(ItemSlot slot) => slot.Itemstack.Attributes.GetTreeAttribute("types")?.GetString("wood");
     }
 
     private const float D2R = MathF.PI / 180;
