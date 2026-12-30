@@ -4,7 +4,8 @@
 		"path": "/attributes/immersiveBackpackAttachment",
 		"value": {
 			"category": "sack",
-			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/linensack-hanging" } }
+			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/linensack-hanging" } },
+			"swingByPointTag": { "hanging": 18 }
 		},
 		"file": "game:itemtypes/wearable/bag/linensack.json"
 	},
@@ -17,7 +18,11 @@
 	{
 		"op": "add",
 		"path": "/attributes/immersiveBackpackAttachment",
-		"value": { "category": "sack" },
+		"value": {
+			"category": "sack",
+			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/linensack-hanging" } },
+			"swingByPointTag": { "hanging": 18 }
+		},
 		"file": "game:itemtypes/wearable/bag/miningbag.json"
 	},
 	{
@@ -31,7 +36,8 @@
 		"path": "/attributes/immersiveBackpackAttachment",
 		"value": {
 			"category": "sack",
-			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/miningbagsturdy-hanging" } }
+			"attachedShapeByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/miningbagsturdy-hanging" } },
+			"swingByPointTag": { "hanging": 18 }
 		},
 		"file": "game:itemtypes/wearable/bag/miningbagsturdy.json"
 	},
@@ -44,7 +50,12 @@
 	{
 		"op": "add",
 		"path": "/attributes/immersiveBackpackAttachment",
-		"value": { "category": "light" },
+		"value": {
+			"category": "light",
+			"swing": 25,
+			"swingByPointTag": { "hanging": 18 },
+			"hangerByPointTag": { "hanging": { "base": "immersivemodularbackpacks:item/bag/lantern-rope" } }
+		},
 		"file": "game:blocktypes/metal/lantern.json"
 	},
 	{

@@ -70,7 +70,7 @@ public class ToolstrapAttachmentBehavior(CollectibleObject collObj) : Collectibl
             var list = new List<IAttachmentPoint>();
             foreach (var slot in SlotDataLoader.Load(world.Api, coll, declared,
                          additionalTransform: toolTf))
-                list.Add(new ToolStorageAttachmentPoint(slot));
+                list.Add(new ToolStorageAttachmentPoint(slot, config["toolSwing"].AsFloat()));
             return list;
         }
 

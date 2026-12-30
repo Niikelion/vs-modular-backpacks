@@ -6,10 +6,12 @@ using Vintagestory.API.MathTools;
 namespace ImmersiveBackpacks.points;
 
 /// <summary>A toolstrap point that swaps its stored tool with the player's active hand.</summary>
-internal sealed class ToolStorageAttachmentPoint(in SlotData slot)
-    : CategoryAttachmentPoint(slot), IAttachmentPointInteraction
+internal sealed class ToolStorageAttachmentPoint(in SlotData slot, float swing = 0)
+    : CategoryAttachmentPoint(slot), IAttachmentPointInteraction, ISwingingAttachmentPoint
 {
     private static readonly Vec4f defaultColor = new(0xb3 / 255f, 0x97 / 255f, 0x5b / 255f, 0.55f);
+
+    public float Swing { get; } = swing;
 
     private readonly Vec4f interactionColor = ParseColor(slot.Config["interactionColor"].AsString());
 

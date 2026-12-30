@@ -121,6 +121,7 @@
           "scaleZ": 1.0,
           "uv": [0.0, 0.0]
         },
+        { "name": "swing_axis_x", "from": [0, 0, 0], "to": [0, 0, 0], "rotationOrigin": [3.5, 0, 0.65], "faces": {} },
         {
           "name": "slot_tool_0",
           "from": [2.0, -1.75, -0.6],

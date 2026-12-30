@@ -176,7 +176,7 @@ public class AttachmentTransform
         return matrix;
     }
 
-    private static float[] ExtractEuler(float[] matrix)
+    internal static float[] ExtractEuler(float[] matrix)
     {
         const float r2D = 180f / MathF.PI;
         float y = MathF.Asin(GameMath.Clamp(matrix[8], -1f, 1f));

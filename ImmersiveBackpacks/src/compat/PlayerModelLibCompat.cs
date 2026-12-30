@@ -54,5 +54,6 @@ public class PlayerModelLibCompat : ModSystem
 
         AttachmentComposer.ComposeChildrenInto(beh.PlayerEntity.World.Api, attachableShape,
             bag.BagNodeFor(slot.Itemstack, attachableShape, "worn"));
+        AttachmentSwing.Rig(attachableShape);
     }
 }

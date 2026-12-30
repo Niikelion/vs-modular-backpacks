@@ -17,6 +17,7 @@ internal static class BackpackAssetTests
         FrameLightsCanBeTurnedOff();
         EveryShapeHasEveryPoint();
         SacksHaveAHangingShape();
+        LanternsHaveARope();
 
         const string configPath = "/attributes/immersiveBackpackByType";
         var patches = JArray.Parse(File.ReadAllText(
@@ -89,6 +90,18 @@ internal static class BackpackAssetTests
             Assert(AttachmentMesh.AttachedShapeComposite(item, ["left"]) == null
                 && AttachmentMesh.AttachedShapeComposite(item) == null, "Other points must show the sack's own model.");
         }
+    }
+
+    private static void LanternsHaveARope()
+    {
+        var lantern = Asset("ImmersiveBackpacks/assets/immersivemodularbackpacks/patches/attachable-items.json")
+            .Single(p => (string)p["file"] == "game:blocktypes/metal/lantern.json" && p["value"]?["category"] != null)["value"];
+        var item = new ItemStack(new Item { Code = new("game:lantern"), Attributes = new(new JObject { ["immersiveBackpackAttachment"] = lantern }) });
+        string rope = AttachmentMesh.HangerComposite(item, ["left", "hanging"])?.Base.ToString();
+        Assert(rope != null, "A hanging lantern needs a rope.");
+        var elements = (JArray)Asset("ImmersiveBackpacks/assets/" + rope.Replace(":", "/shapes/") + ".json")["elements"];
+        Assert(elements.Count(e => AttachmentSwing.PartDegrees((string)e["name"]) > 0) == 1, "The lantern needs a place on its rope.");
+        Assert(AttachmentMesh.HangerComposite(item, ["left"]) == null, "Lanterns on a flap have no rope.");
     }
 
     // A worn shape without a marker silently hides whatever is attached there.

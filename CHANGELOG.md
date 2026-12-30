@@ -5,8 +5,13 @@
 - **Bundles take more than firewood.** Sticks, cloth, bones, or tool handles from Toolsmith and Armory fit too, one kind
   at a time, and the bundle looks like what is in it. Cloth of different colours can share a bundle.
 - **Bundles have six slots** instead of four. Existing ones grow too, and cargo behind an attached one stays where it was.
+- **Hanging addons swing.** Lanterns, sacks on the frame, tool straps and the tools on a roll sway as the wearer moves
+  and lift in a fall, for other players too.
+- **Lanterns and mining bags hang from a rope** on the frame, as the other sacks do.
 - **For add-on mods:** `ImmersiveSingleItemBag` can mix items that share a tag, and `ImmersiveEmptyBagShape` can show a
   model per kind of content.
+- **For add-on mods:** an addon swings when it sets `immersiveBackpackAttachment.swing`, and a tool holder's tools when it
+  sets `toolSwing`. `hangerByPointTag` adds a rope or hook, and a `swing_<degrees>` element is a part that swings on it.
 
 ## 2.0.1
 

@@ -236,6 +236,7 @@ def item(code):
         if not own_shape:
             sys.exit(f"{code} has no single shape file to render")
         return {
+            "code": code,
             "shape": fill(own_shape),
             "textures": {k: fill(v["base"]) for k, v in (by_type(config, "textures", code) or {}).items() if "base" in v},
             "gui": by_type(config, "guiTransform", code),
@@ -276,6 +277,8 @@ def addon(point, slot, code, context):
     origin = np.array(attachment.get("origin") or (0.5, 0, 0.5)) * 16
     m = slot @ transform(point.get(context)) @ local @ move(-origin)
     out = quads(s, m)
+    hangers = by_type(attachment, "hangerByPointTag", it["code"]) or {}
+    out += [q for t in tags if t in hangers for q in quads(shape(hangers[t]["base"]), m)]
 
     if tools:
         at = slots(s, m)

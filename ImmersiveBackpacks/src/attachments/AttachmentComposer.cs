@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
@@ -54,7 +55,34 @@ public static class AttachmentComposer
         }
 
         ComposeChildrenInto(api, shape, node);
+        HangFrom(LoadShape(api, AttachmentMesh.HangerComposite(node.Stack, PointTags(node))?.Base?.ToString(), "game"), shape);
         return shape;
+    }
+
+    /// <summary>Puts what an attachment hangs from around it, inside the hanger's <c>swing_</c> element if it has one.</summary>
+    internal static void HangFrom(Shape? hanger, Shape shape)
+    {
+        if (hanger?.Elements is not { Length: > 0 }) return;
+        PrefixShape(hanger, "hanger_");
+        MergeInto(shape.Textures ??= new(), hanger.Textures);
+        MergeInto(shape.TextureSizes ??= new(), hanger.TextureSizes);
+
+        var load = hanger.Elements.FirstOrDefault(e => AttachmentSwing.PartDegrees(e.Name) > 0);
+        if (load == null)
+        {
+            shape.Elements = [.. hanger.Elements, .. shape.Elements];
+            return;
+        }
+        foreach (var element in shape.Elements)
+        {
+            Shift(element.From, load.From!);
+            Shift(element.To, load.From!);
+            Shift(element.RotationOrigin, load.From!);
+            element.StepParentName = null;
+            element.ParentElement = load;
+        }
+        load.Children = [.. load.Children ?? [], .. shape.Elements];
+        shape.Elements = hanger.Elements;
     }
 
     /// <summary>
@@ -118,7 +146,8 @@ public static class AttachmentComposer
         var childOrigin = AttachmentMesh.ModelOrigin(child.Stack);
         return (childShape, WrapAddon(childShape.Elements,
             [pt.Origin.X * 16.0, pt.Origin.Y * 16.0, pt.Origin.Z * 16.0], tf,
-            [childOrigin.X * 16.0, childOrigin.Y * 16.0, childOrigin.Z * 16.0]));
+            [childOrigin.X * 16.0, childOrigin.Y * 16.0, childOrigin.Z * 16.0],
+            AttachmentSwing.WrapperName(AttachmentSwing.DegreesFor(child.Stack, pt))));
     }
 
     private static IReadOnlyList<string>? PointTags(IAttachment node) => (node as ItemAttachment)?.PointTags;
@@ -162,6 +191,8 @@ public static class AttachmentComposer
         var baseMesh = AttachmentMesh.Tessellate(capi, node.Stack, PointTags(node));
         if (baseMesh == null) return null;
         baseMesh = AttachmentMeshNormalizer.CloneForComposition(baseMesh);
+        if (AttachmentMesh.TessellateHanger(capi, node.Stack, PointTags(node)) is { } hanger)
+            baseMesh.AddMeshData(AttachmentMeshNormalizer.CloneForComposition(hanger));
 
         foreach (var pt in node.Points ?? [])
         {
@@ -325,7 +356,7 @@ public static class AttachmentComposer
     }
 
     private static ShapeElement WrapAddon(ShapeElement[] addonElements, double[] slotOrigin,
-        AttachmentTransform tf, double[] addonOrigin)
+        AttachmentTransform tf, double[] addonOrigin, string name)
     {
         // Shift so the addon's fixed model origin lands on the wrapper, displaced by the authored offset -
         // so the addon's origin (not its geometry centre) sits at the slot, matching the mesh path.
@@ -352,7 +383,7 @@ public static class AttachmentComposer
         ];
         var wrapper = new ShapeElement
         {
-            Name = "addon",
+            Name = name,
             From = (double[])pivot.Clone(),
             To = (double[])pivot.Clone(),
             RotationOrigin = pivot,

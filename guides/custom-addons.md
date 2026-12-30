@@ -230,7 +230,16 @@ Inside `attributes.immersiveBackpackAttachment`:
 | `attachedShape` | Another model while attached. |
 | `attachedShapeByPointTag` | Another model on points with a tag: `{ "hanging": { "base": "..." } }`. |
 | `placed`, `worn` | Extra transform for one view. |
+| `swing` | How far it swings on a moving wearer, in degrees. Lanterns use `25`. Without it the addon is fixed. |
+| `swingByPointTag` | Another swing on points with a tag: `{ "hanging": 18 }`. |
+| `hangerByPointTag` | A second model it hangs from on points with a tag, such as a rope: `{ "hanging": { "base": "..." } }`. |
 | `toolTransform`, `toolTransformByPointTag` | Tool holders only: transform for the tools they hold. |
+| `toolSwing` | Tool holders only: how far their tools swing, in degrees. |
+
+A swinging addon turns at the middle of its top. To let a part swing on the rest, such as a sack on its rope, put that part
+in an element without faces named `swing_<degrees>`. It turns around that element's `rotationOrigin`. In a hanger model,
+the addon itself goes into that element. An empty element named `swing_axis_x`, `_y` or `_z` limits the whole addon to
+turning around that axis through its `rotationOrigin`, like a door.
 
 Directly in `attributes`: `immersiveAttachedTransform`, the transform for every view and the one `.tfedit` changes.
 
