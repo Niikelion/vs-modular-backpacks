@@ -520,7 +520,8 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
             new GuiDialogBlockEntityInventory(title, Inventory, Pos, cols, Api as ICoreClientAPI));
     }
 
-    public ItemStack CreateDropItemStack(IWorldAccessor world)
+    /// <summary>The bag itself, without addons and cargo but with the attributes other mods keep on it.</summary>
+    internal ItemStack BodyStack(IWorldAccessor world)
     {
         // Null before the BE is initialised/synced (e.g. the block-info HUD picking the block the same frame
         // it appears, before FromTreeAttributes runs) - GetItem(null) would throw.
@@ -529,9 +530,16 @@ public class BlockEntityImmersiveBackpack : BlockEntityOpenableContainer, IAttac
         if (item == null) return null;
         var stack = new ItemStack(item);
 
-        // Before the managed keys below, so they always win.
         foreach (var (key, value) in ForeignStackAttributes)
             stack.Attributes[key] = value.Clone();
+        return stack;
+    }
+
+    public ItemStack CreateDropItemStack(IWorldAccessor world)
+    {
+        // The managed keys below are set last, so they always win.
+        var stack = BodyStack(world);
+        if (stack == null) return null;
 
         if (AttachedItems.Length > 0)
         {

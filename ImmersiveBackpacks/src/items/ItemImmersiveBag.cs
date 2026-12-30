@@ -290,8 +290,13 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         key = key * 31 + BackpackSlotLayout.CargoHash(SlotsTree(bagStack, create: false));
         // Live /tfedit tuning changes a transform without touching placement or contents, so fold it in too.
         key = key * 31 + AttachmentTransform.TuningGeneration;
+        key = key * 31 + LookKey(bagStack).GetHashCode();
         return key;
     }
+
+    /// <summary>Changes whenever a stack's own look (a variant's model or textures) does; for caching its mesh.</summary>
+    internal static string LookKey(ItemStack stack)
+        => stack.Collectible.GetCollectibleInterface<IContainedMeshSource>()?.GetMeshCacheKey(new DummySlot(stack)) ?? "";
 
     public override void OnUnloaded(ICoreAPI api)
     {
@@ -382,6 +387,19 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
             intoDict[texturePrefixCode + kv.Key] = new(kv.Value);
     }
 
+    // The bag's own per-stack textures. A behavior that varies them (Attribute Rendering Library) knows best,
+    // overlays included.
+    internal static void ApplyOwnTextures(ItemStack stack, Shape shape)
+    {
+        shape.Textures ??= new();
+        if (stack.Collectible.CollectibleBehaviors.OfType<IAttachableToEntity>().FirstOrDefault() is { } look)
+        {
+            look.CollectTextures(stack, shape, "", new());
+            return;
+        }
+        foreach (var (code, path) in AttachmentStackTextures.For(stack)) shape.Textures[code] = path;
+    }
+
     // ---- IWearableShapeSupplier --------------------------------------------
 
     Shape IWearableShapeSupplier.GetShape(ItemStack stack, Entity forEntity, string texturePrefixCode)
@@ -414,6 +432,8 @@ public class ItemImmersiveBag : Item, IAttachableToEntity, IWearableShapeSupplie
         var attached = GetAttachedShape(stack, slotCode);
         var combined = AttachmentComposer.LoadShape(capi, attached?.Base?.ToString(), Code.Domain);
         if (combined?.Elements == null || combined.Elements.Length == 0) return combined;
+
+        ApplyOwnTextures(stack, combined);
 
         AttachmentComposer.ComposeChildrenInto(capi, combined, BagNodeFor(stack, combined, "worn"));
 
